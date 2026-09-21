@@ -964,6 +964,235 @@ footer strong {
 
 
 
+
+/* =========================
+   NAV : point « Nouveau »
+   ========================= */
+nav a.nav-new { padding-right: 0.9rem; animation: navSheen 4s ease-in-out infinite; }
+@keyframes navSheen {
+  0%, 100% { background-position: 0% 0; }
+  50%      { background-position: 100% 0; }
+}
+.nav-badge {
+  position: absolute;
+  top: 5px; right: 1px;
+  width: 9px; height: 9px;
+  background: linear-gradient(135deg, var(--clr-primary), var(--clr-accent));
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(255, 0, 255, 0.65);
+  animation: badgePulse 2s ease-in-out infinite;
+}
+.nav-badge::after {
+  content: '';
+  position: absolute; inset: -3px;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 0, 255, 0.7);
+  animation: badgeRing 2s ease-out infinite;
+}
+@keyframes badgePulse {
+  0%, 100% { transform: scale(1);    box-shadow: 0 0 8px rgba(255, 0, 255, 0.45); }
+  50%      { transform: scale(1.08); box-shadow: 0 0 16px rgba(0, 216, 255, 0.8); }
+}
+@keyframes badgeRing {
+  0%   { transform: scale(0.9); opacity: 0.9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* Cinq entrées dans la barre : on garde tout sur une ligne et on resserre quand la fenêtre se réduit */
+.logo, nav a { white-space: nowrap; }
+@media (max-width: 1500px) {
+  nav ul { gap: 1.5rem; }
+  nav a { font-size: 0.88rem; }
+}
+@media (max-width: 1350px) {
+  nav ul { gap: 1.2rem; }
+  nav a { font-size: 0.82rem; letter-spacing: 0.3px; }
+}
+@media (max-width: 1100px) {
+  .logo { font-size: 1.05rem; flex: none; }
+  nav ul { gap: 0.9rem; }
+  nav a { font-size: 0.72rem; letter-spacing: 0; padding: 0.5rem 0.2rem; }
+  nav { overflow-x: auto; scrollbar-width: none; max-width: calc(100vw - 260px); padding-top: 12px; }
+  nav::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 900px) {
+  .logo { font-size: 0.9rem; }
+  nav { max-width: calc(100vw - 210px); }
+}
+@media (max-width: 560px) {
+  .logo { font-size: 0.78rem; }
+  nav { max-width: calc(100vw - 175px); }
+}
+
+/* =========================
+   VITRINE DU SIMULATEUR
+   ========================= */
+.sim-showcase {
+  position: relative;
+  padding: 5.2rem 2rem 4.2rem;
+  overflow: hidden;
+  text-align: left;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0) 0 0 / 28px 28px,
+    linear-gradient(160deg, #0a0a1c 0%, #15112b 55%, #0d0d1a 100%);
+  border-top: 1px solid rgba(0, 216, 255, 0.15);
+  border-bottom: 1px solid rgba(255, 0, 255, 0.15);
+}
+.sim-glow {
+  position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none;
+  animation: simDrift 14s ease-in-out infinite alternate;
+}
+.sim-glow-a { width: 480px; height: 480px; left: -140px; top: -120px; background: rgba(0, 216, 255, 0.22); }
+.sim-glow-b { width: 520px; height: 520px; right: -160px; bottom: -180px; background: rgba(255, 0, 255, 0.2); animation-delay: -6s; }
+@keyframes simDrift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(40px, 30px) scale(1.15); }
+}
+
+.sim-inner {
+  position: relative; z-index: 1;
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 4rem; align-items: center;
+}
+
+.sim-eyebrow {
+  position: absolute; top: -3rem; right: 0;
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--clr-primary);
+  background: rgba(0, 216, 255, 0.08);
+  border: 1px solid rgba(0, 216, 255, 0.35);
+  border-radius: 999px;
+}
+.sim-eyebrow i {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--clr-accent);
+  box-shadow: 0 0 10px var(--clr-accent);
+  animation: livePulse 1.4s ease-in-out infinite;
+}
+@keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.sim-title {
+  margin: 0 0 1rem;
+  font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+  line-height: 1.08; font-weight: 800; color: #fff;
+}
+.sim-title span {
+  background: linear-gradient(90deg, var(--clr-primary), var(--clr-accent));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.sim-lead { font-size: 1.1rem; color: rgba(255, 255, 255, 0.82); max-width: 34rem; }
+
+.sim-points { list-style: none; margin: 1.6rem 0 0; display: grid; gap: 0.8rem; max-width: 34rem; }
+.sim-points li {
+  display: flex; gap: 1.1rem; align-items: center;
+  padding: 1rem 1.2rem;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 20px;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: transform 0.4s var(--easing), background 0.4s, border-color 0.4s, box-shadow 0.4s;
+}
+.sim-points li:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 14px 34px rgba(0, 0, 0, 0.35);
+}
+.sim-points p { margin: 0; font-size: 0.98rem; line-height: 1.45; color: #a1a3b3; letter-spacing: -0.01em; }
+.sim-points strong { color: #f5f5f7; font-weight: 600; }
+.sim-ico {
+  flex: none; width: 3rem; height: 3rem; display: grid; place-items: center;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 0.4s var(--easing), box-shadow 0.4s;
+}
+.sim-ico svg {
+  width: 1.55rem; height: 1.55rem; fill: none; stroke: #fff; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.ico-blue   { background: linear-gradient(145deg, #4cc9ff, #2f6bff); }
+.ico-violet { background: linear-gradient(145deg, #9b7bff, #c04dff); }
+.ico-pink   { background: linear-gradient(145deg, #ff6bd6, #ff3d81); }
+.sim-points li:hover .sim-ico { transform: scale(1.08) rotate(-3deg); }
+.ico-blue.sim-ico   { box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 22px rgba(47, 107, 255, 0.45); }
+.ico-violet.sim-ico { box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 22px rgba(192, 77, 255, 0.45); }
+.ico-pink.sim-ico   { box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 22px rgba(255, 61, 129, 0.45); }
+
+.sim-window {
+  position: relative; display: block; text-decoration: none;
+  border-radius: 14px;
+  background: #0b0b1a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(0, 216, 255, 0.22), 0 0 90px rgba(255, 0, 255, 0.16);
+  transform: perspective(1400px) rotateY(-7deg) rotateX(2deg);
+  transition: transform 0.7s var(--easing), box-shadow 0.7s;
+}
+.sim-window:hover {
+  transform: perspective(1400px) rotateY(0) rotateX(0) translateY(-6px);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.65), 0 0 80px rgba(0, 216, 255, 0.38), 0 0 110px rgba(255, 0, 255, 0.28);
+}
+.sim-window-bar {
+  display: flex; align-items: center; gap: 7px;
+  padding: 0.6rem 0.9rem;
+  background: linear-gradient(180deg, #1a1a30, #12122a);
+  border-radius: 14px 14px 0 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sim-window-bar span {
+  padding: 0.15rem 0.9rem;
+  font: 500 0.72rem "Fira Code", monospace; color: #8b8fa8;
+  background: rgba(255, 255, 255, 0.05); border-radius: 999px;
+}
+.sim-window img { display: block; width: 100%; height: auto; border-radius: 0 0 14px 14px; }
+
+.sim-chip {
+  position: absolute;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.8rem; font-weight: 600; color: #e8ecff;
+  background: rgba(13, 13, 26, 0.78);
+  border: 1px solid rgba(0, 216, 255, 0.4);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  animation: simFloat 5s ease-in-out infinite;
+}
+.sim-chip b { color: var(--clr-primary); margin-left: 0.3rem; }
+.sim-chip-a { top: 22%; left: -1.6rem; }
+.sim-chip-b { bottom: 16%; right: -1.2rem; border-color: rgba(255, 0, 255, 0.45); animation-delay: -1.7s; }
+.sim-chip-b b { color: var(--clr-accent); }
+.sim-chip-c { top: -1rem; right: 2rem; animation-delay: -3.2s; }
+@keyframes simFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-9px); }
+}
+
+/* Apparition à l'arrivée dans la fenêtre (le JS ajoute .armed puis .in) */
+.sim-showcase.armed .sim-text,
+.sim-showcase.armed .sim-window { opacity: 0; transform: translateY(28px); }
+.sim-showcase.armed.in .sim-text { opacity: 1; transform: none; transition: opacity 0.8s ease, transform 0.8s var(--easing); }
+.sim-showcase.armed.in .sim-window { opacity: 1; transform: perspective(1400px) rotateY(-7deg) rotateX(2deg); transition: opacity 0.9s ease 0.15s, transform 0.9s var(--easing) 0.15s, box-shadow 0.7s; }
+.sim-showcase.armed.in .sim-window:hover { transform: perspective(1400px) rotateY(0) rotateX(0) translateY(-6px); }
+
+@media (max-width: 900px) {
+  .sim-showcase { padding: 4rem 1rem; }
+  .sim-inner { grid-template-columns: 1fr; gap: 3rem; }
+  .sim-eyebrow { position: static; justify-self: end; }
+  .sim-window { transform: none; }
+  .sim-showcase.armed.in .sim-window { transform: none; }
+  .sim-chip-a { left: 0.4rem; }
+  .sim-chip-b { right: 0.4rem; }
+  .sim-chip-c { right: 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav a.nav-new, .nav-badge, .nav-badge::after, .sim-glow, .sim-chip, .sim-eyebrow i { animation: none; }
+  .sim-showcase.armed .sim-text, .sim-showcase.armed .sim-window { opacity: 1; transform: none; }
+}
+
   </style>
   
 </head>
@@ -976,7 +1205,7 @@ footer strong {
       <ul class="menu">
         <li><a href="#home">Accueil</a></li>
         <li><a href="#mentions_legals">Mentions légales</a></li>
-        <li><a href="#ressources">Production et modélisations</a></li>
+        <li><a href="#utiliser-la-simulation" class="nav-new">La simulation quantique<span class="nav-badge" role="img" aria-label="Nouveau"></span></a></li>
         <li><a href="#faire-sa-simulation-quantique">Créer votre simulation </a></li>
         
       </ul>
@@ -1096,6 +1325,9 @@ Première incursion du deep learning dans les qubits : un pas décisif vers l’
   <ul>
     <li>Les images et vidéos provenant de Pixabay (libres de droits – voir attributs <code>alt</code> dans le code source).</li>
     <li>Le code généré automatiquement via Jupyter Notebook et pdoc.</li>
+    <li>Le jeu de données <strong>California Housing</strong>, utilisé pour l’apprentissage automatique (machine learning) de la simulation : ces données n’appartiennent pas à l’auteur du site et restent soumises aux conditions de leurs auteurs.
+      <br><em>Citation :</em> Pace, R. K. et Barry, R., « Sparse Spatial Autoregressions », <em>Statistics &amp; Probability Letters</em>, 33 (3), 1997, p. 291-297. Données issues du recensement américain de 1990, diffusées par StatLib et par
+      <a href="https://scikit-learn.org/stable/datasets/real_world.html#california-housing-dataset" target="_blank" rel="noopener noreferrer">scikit-learn</a> (<code>fetch_california_housing</code>).</li>
   </ul>
 
   <br>
@@ -1256,6 +1488,48 @@ Cette documentation regroupe les modules Python utilisés dans le projet, accomp
 
 </section>
 
+<!-- SECTION VITRINE : SIMULATEUR DE MACHINE LEARNING QUANTIQUE -->
+<section id="utiliser-la-simulation" class="sim-showcase">
+  <div class="sim-glow sim-glow-a"></div>
+  <div class="sim-glow sim-glow-b"></div>
+
+  <div class="sim-inner">
+    <span class="sim-eyebrow"><i></i>Nouveau · Simulateur interactif</span>
+    <div class="sim-text">
+      <h2 class="sim-title">La <span>simulation quantique</span></h2>
+      <p class="sim-lead">
+        Entraînez un modèle de machine learning quantique directement dans votre navigateur :
+        choisissez une fonction, écrivez votre circuit et regardez la courbe apprendre en direct.
+      </p>
+
+      <ul class="sim-points">
+        <li>
+          <span class="sim-ico ico-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></span>
+          <p><strong>Choisissez votre cible.</strong> Une courbe, votre propre formule ou le prix des maisons en Californie : décidez de ce que le modèle doit apprendre.</p>
+        </li>
+        <li>
+          <span class="sim-ico ico-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h5M14 8h7M3 16h10M19 16h2"/><rect x="8" y="4.8" width="6" height="6.4" rx="1.6"/><rect x="13" y="12.8" width="6" height="6.4" rx="1.6"/></svg></span>
+          <p><strong>Dessinez votre circuit.</strong> Un éditeur, un schéma qui se met à jour en direct et un dictionnaire de toutes les portes.</p>
+        </li>
+        <li>
+          <span class="sim-ico ico-pink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12c3.2-8 6-8 9 0s5.8 8 9 0"/><path d="M3 20.5h18"/></svg></span>
+          <p><strong>Regardez-le apprendre.</strong> La courbe, la perte, la précision et la sphère de Bloch évoluent à chaque pas.</p>
+        </li>
+      </ul>
+
+    </div>
+
+    <a class="sim-window" href="Simulations/Simulateur-QML/index.html" aria-label="Ouvrir le simulateur">
+      <div class="sim-window-bar"><span>Simulateur-QML</span></div>
+      <img src="src/simulateur.webp" width="1440" height="900" loading="lazy"
+           alt="Le simulateur : un circuit à un qubit dont la courbe magenta épouse la fonction sin(x)">
+      <span class="sim-chip sim-chip-a">Précision <b>100 %</b></span>
+      <span class="sim-chip sim-chip-b">Perte <b>0,00001</b></span>
+      <span class="sim-chip sim-chip-c">C++ · WebAssembly</span>
+    </a>
+  </div>
+</section>
+
 <!-- SECTION COURS INTENSIF QUANTIQUE -->
 <section id="faire-sa-simulation-quantique" class="section-faire-sa-simulation-quantique">
   <div class="course-wrapper">
@@ -1301,6 +1575,13 @@ Cette documentation regroupe les modules Python utilisés dans le projet, accomp
         }
       });
     }, { threshold: 0.2 });
+  const showcase = document.getElementById('utiliser-la-simulation');
+  if (showcase && 'IntersectionObserver' in window) {
+    showcase.classList.add('armed');
+    new IntersectionObserver((entries, o) => {
+      if (entries.some(e => e.isIntersecting)) { showcase.classList.add('in'); o.disconnect(); }
+    }, { threshold: 0.15 }).observe(showcase);
+  }
   document.querySelectorAll('.gallery-item').forEach(item => {
     const video = item.querySelector('video');
     item.addEventListener('mouseenter', () => video.play());

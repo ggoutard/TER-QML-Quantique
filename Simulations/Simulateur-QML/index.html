@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TER | Studio QML Quantique</title>
+  <link rel="icon" href="../../src/icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="script-css/style.css"/>
+  <link rel="stylesheet" href="script-css/engine-view.css"/>
+</head>
+<body>
+  <!-- Barre de Navigation Supérieure -->
+  <header>
+    <div class="logo"><a href="../../index.html">TER | Studio QML Quantique</a></div>
+    <nav>
+      <ul>
+        <li><a href="../../index.html#mentions_legals" id="nav-legal">Mentions légales</a></li>
+        <li><a href="#" id="nav-engine">Voir le moteur</a></li>
+        <li><a href="#" id="nav-info">Informations & Théorie</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Conteneur de l'Espace de Travail à 2 Colonnes -->
+  <main class="main-container">
+
+    <div class="qml-workspace">
+
+      <!-- ========================================================= -->
+      <!-- BLOC GAUCHE : Langage de Programmation Quantique & Portes -->
+      <!-- ========================================================= -->
+      <aside class="workspace-sidebar">
+        <div class="ide" id="ide">
+
+          <!-- Barre de titre / onglet -->
+          <div class="ide-titlebar">
+            <div class="ide-tabs">
+              <span class="ide-tab"><span class="ide-tab-icon">◈</span>circuit.qml</span>
+            </div>
+            <select id="circuit-preset" class="ide-select" aria-label="Modèle de circuit" title="Modèle de circuit · ★ recommandé = circuit conseillé pour la fonction cible (jamais appliqué automatiquement)">
+              <option value="1q_sin" selected title="W-S(x)-W : 1 encodage de x, 1 qubit">Encodage ×1 · 1 qubit</option>
+              <option value="1q_sin2" title="W-S(x)-W-S(x)-W : 2 encodages de x, 1 qubit">Encodage ×2 · 1 qubit</option>
+              <option value="1q_poly" title="L-L-L-W : 3 encodages de x, 1 qubit">Encodage ×3 · 1 qubit</option>
+              <option value="1q_deep" title="L-L-L-L-W : 4 encodages de x, 1 qubit">Encodage ×4 · 1 qubit</option>
+              <option value="2q_surface" title="Trois couches L par qubit, un qubit par variable, sans intrication">Ansatz parallèle · 2 qubits</option>
+              <option value="2q_cnot" title="Couches L reliées par une porte CNOT entre les deux qubits">Ansatz intriqué (CNOT) · 2 qubits</option>
+              <option value="custom">Personnalisé</option>
+            </select>
+          </div>
+
+          <!-- Éditeur : numéros de ligne + coloration syntaxique superposée au textarea natif -->
+          <div class="ide-editor">
+            <div class="ide-gutter" id="ide-gutter" aria-hidden="true"></div>
+            <div class="ide-scroll">
+              <div class="ide-inner" id="ide-inner">
+                <pre id="syntax-highlight-layer" class="syntax-highlight-layer" aria-hidden="true"><code id="syntax-highlight-code"></code></pre>
+                <textarea id="circuit-code" class="syntax-textarea" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code du circuit">W(v,v,v)-S(x)-W(v,v,v)</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Problèmes (visible seulement en cas de liaison rompue) -->
+          <div id="circuit-error-msg" class="ide-problem hidden" role="alert">
+            <span class="ide-problem-icon">⚠</span>
+            <span id="circuit-error-text"></span>
+          </div>
+
+          <!-- Schéma du circuit en blocs (généré depuis le code) -->
+          <div class="ide-diagram" id="ide-diagram">
+            <div class="ide-diagram-head">
+              <span>Circuit</span>
+              <span class="ide-diagram-hint">Cliquez un bloc pour le sélectionner dans le code</span>
+            </div>
+            <div class="ide-diagram-body" id="ide-diagram-body"></div>
+          </div>
+
+          <!-- Panneau du bas : catalogue de portes / dictionnaire des portes -->
+          <div class="ide-panel">
+            <div class="ide-panel-tabs" role="tablist">
+              <button type="button" class="ide-ptab active" data-panel="gates" role="tab">Portes</button>
+              <button type="button" class="ide-ptab" data-panel="dict" role="tab">Dictionnaire</button>
+            </div>
+
+            <div class="ide-panel-body" id="panel-gates">
+              <form class="ide-prompt" id="gate-form" autocomplete="off">
+                <span class="ide-sigil">❯</span>
+                <span class="ide-kw">porte</span>
+                <input type="text" id="custom-gate-name" class="ide-in-name" placeholder="NOM" maxlength="8" spellcheck="false" aria-label="Nom de la porte"/>
+                <span class="ide-eq">=</span>
+                <input type="text" id="custom-gate-def" class="ide-in-def" placeholder="RZ(v)-RX(v)-RZ(v)" spellcheck="false" aria-label="Définition de la porte"/>
+                <button type="submit" id="btn-save-custom-gate" class="ide-enter" title="Enregistrer la porte (Entrée)">⏎</button>
+              </form>
+              <div id="custom-gate-feedback" class="ide-out hidden"></div>
+              <div id="gates-catalog" class="gates-catalog"></div>
+            </div>
+
+            <div class="ide-panel-body hidden" id="panel-dict">
+              <div id="gates-dict" class="gates-dict"></div>
+            </div>
+          </div>
+
+          <!-- Barre d'état -->
+          <div class="ide-statusbar">
+            <div class="liaison-badge valid" id="liaison-status-badge">
+              <span class="badge-icon">✓</span><span class="badge-text">Liaisons valides</span>
+            </div>
+            <span class="ide-status-item" id="ide-pos">Ln 1, Col 1</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ========================================================= -->
+      <!-- BLOC DROIT : Visualisation & Contrôles d'Approximation    -->
+      <!-- ========================================================= -->
+      <section class="workspace-main">
+        
+        <!-- Graphique interactif d'approximation -->
+        <div class="panel-card chart-card" id="chart-card">
+          <div class="chart-header">
+            <div class="tb-group">
+              <div class="fn-picker">
+                <button type="button" id="btn-target" class="tb-btn tb-fn" aria-haspopup="true" aria-expanded="false" title="Choisir la fonction cible">
+                  <span class="tb-sigil">ƒ</span><span id="target-label">Polynôme deg. 3</span><span class="tb-caret">▾</span>
+                </button>
+
+                <div id="target-popover" class="fn-popover hidden" role="dialog" aria-label="Fonction cible">
+                  <div class="fn-title">Fonctions prédéfinies</div>
+                  <div class="fn-presets" id="fn-presets"></div>
+
+                  <div class="fn-title">Formule personnalisée</div>
+                  <form id="fn-form" class="fn-form" autocomplete="off">
+                    <label class="fn-line">
+                      <span class="fn-prefix">f(x) =</span>
+                      <input type="text" id="fn-expr" spellcheck="false" placeholder="sin(2*PI*x) * 0.5"/>
+                    </label>
+                    <div class="fn-domain">
+                      <label>x min <input type="number" id="fn-xmin" value="0" step="0.5"/></label>
+                      <label>x max <input type="number" id="fn-xmax" value="1" step="0.5"/></label>
+                      <button type="submit" class="tb-btn tb-apply">Appliquer</button>
+                    </div>
+                    <div id="fn-error" class="fn-error hidden" role="alert"></div>
+                    <div class="fn-hint">Fonctions de <code>Math</code> directes : sin, cos, exp, abs, PI…</div>
+                  </form>
+                </div>
+              </div>
+
+              <div class="chart-legend">
+                <span class="legend-item target"><span class="dot cyan"></span> <span id="legend-target">f(x)</span></span>
+                <span class="legend-item pred"><span class="dot magenta"></span> <span id="legend-pred">⟨Z(x)⟩</span></span>
+                <span class="legend-item points hidden" id="legend-points" title="Quartiers réels (les plus proches de la coupe en clair)"><span class="dot grey"></span> prix réels</span>
+              </div>
+            </div>
+
+            <div class="tb-group">
+              <button class="btn btn-primary btn-play" id="btn-train">
+                <span class="btn-icon">▶</span> Entraîner
+              </button>
+              <button class="btn btn-ghost btn-icon-only" id="btn-step" title="Un seul pas d'apprentissage">⏭</button>
+              <button class="btn btn-ghost btn-icon-only" id="btn-reset" title="Réinitialiser : circuit, paramètres, zoom et poids (état par défaut, non entraîné)">↺</button>
+            </div>
+          </div>
+
+          <div class="chart-hud">
+            <div class="hud-item"><span class="hud-label">Pas</span><strong id="metric-step">0 / 100</strong></div>
+            <div class="hud-item"><span class="hud-label">Loss (MSE)</span><strong id="metric-loss">--</strong></div>
+            <div class="hud-item"><span class="hud-label" id="hud-acc-label">Précision</span><strong id="metric-acc">--</strong></div>
+            <div class="hud-item hidden" id="hud-real" title="Part des quartiers dont le vrai prix (points gris) est prédit à moins de δ près (δ = seuil du diagnostic)"><span class="hud-label">Préc. réelle</span><strong id="metric-real">--</strong></div>
+            <div class="hud-item" title="Plus grand écart entre la cible et le modèle sur tout le domaine"><span class="hud-label">Écart max</span><strong id="metric-err">--</strong></div>
+            <div class="hud-item"><span class="hud-label">Temps / pas</span><strong id="metric-time">-- ms</strong></div>
+            <div class="train-progress" aria-hidden="true"><div id="train-progress-bar"></div></div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="canvas-function" width="940" height="380"></canvas>
+            <div class="chart-note hidden" id="chart-note" role="status"></div>
+            <div class="chart-slice hidden" id="hud-slice">
+              <span class="slice-axes" id="slice-axes"></span>
+              <label class="slice-row" title="Coupe du graphique : le revenu varie en abscisse, l'âge médian des maisons reste fixé à cette valeur">
+                <span class="hud-label" id="slice-label">Âge</span>
+                <input type="range" id="slice-slider" min="0" max="1" step="0.01" value="0.5"/>
+                <strong id="slice-value">26 ans</strong>
+              </label>
+            </div>
+            <div class="live-badge hidden" id="live-badge"><span class="live-dot"></span>Entraînement en direct</div>
+            <div class="chart-zoom-controls" role="group" aria-label="Zoom du graphique">
+              <button id="btn-zoom-out" class="zoom-btn" title="Dézoomer" aria-label="Dézoomer">−</button>
+              <span id="chart-zoom-level" class="zoom-level" title="Niveau de zoom">×1.0</span>
+              <button id="btn-zoom-in" class="zoom-btn" title="Zoomer" aria-label="Zoomer">+</button>
+              <button id="btn-zoom-reset" class="zoom-btn" title="Réinitialiser la vue (double-clic)" aria-label="Réinitialiser la vue">⟲</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hyperparamètres compacts -->
+        <div class="panel-card train-bar-card">
+          <div class="train-actions-row">
+            <div class="train-sliders">
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span>Gamma (&gamma;) :</span>
+                  <strong id="lblGamma">2.0</strong>
+                </div>
+                <input type="range" id="tempSlider" min="0.1" max="10.0" step="0.1" value="1.0"/>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span>Learning Rate (&alpha;) :</span>
+                  <strong id="lblLr">0.10</strong>
+                </div>
+                <input type="range" id="noiseSlider" min="0.01" max="0.50" step="0.01" value="0.18"/>
+              </div>
+            </div>
+
+            <button type="button" class="btn-details-toggle" id="btn-toggle-diagnostics">
+              ⚙ Diagnostic ▾
+            </button>
+          </div>
+
+          <!-- Volet déroulant compact des diagnostics & hyperparamètres avancés -->
+          <div id="diagnostics-drawer" class="diagnostics-drawer">
+            <div class="diagnostics-grid">
+              <div class="diag-controls">
+                <div class="diag-title">Entraînement</div>
+                <div class="field-row">
+                  <div class="field" title="Nombre d'exemples tirés au hasard à chaque pas d'apprentissage">
+                    <span class="field-label">Batch</span>
+                    <div class="stepper">
+                      <button type="button" data-dir="-1" tabindex="-1" aria-label="Diminuer le batch">−</button>
+                      <input type="number" id="input-batch" value="25" min="5" max="200" step="5" aria-label="Taille du batch"/>
+                      <button type="button" data-dir="1" tabindex="-1" aria-label="Augmenter le batch">+</button>
+                    </div>
+                  </div>
+                  <div class="field" title="Nombre maximal de pas d'apprentissage">
+                    <span class="field-label">Pas max</span>
+                    <div class="stepper">
+                      <button type="button" data-dir="-1" tabindex="-1" aria-label="Diminuer le nombre de pas">−</button>
+                      <input type="number" id="input-steps" value="100" min="10" max="500" step="10" aria-label="Nombre maximal de pas"/>
+                      <button type="button" data-dir="1" tabindex="-1" aria-label="Augmenter le nombre de pas">+</button>
+                    </div>
+                  </div>
+                  <div class="field" title="Un point est jugé juste quand l'écart avec la cible est inférieur à δ">
+                    <span class="field-label">Seuil <span class="lc">&delta;</span></span>
+                    <div class="stepper">
+                      <button type="button" data-dir="-1" tabindex="-1" aria-label="Diminuer le seuil">−</button>
+                      <input type="number" id="input-threshold" value="0.10" min="0.01" max="0.50" step="0.01" aria-label="Seuil de précision"/>
+                      <button type="button" data-dir="1" tabindex="-1" aria-label="Augmenter le seuil">+</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="field">
+                  <span class="field-label">Animation</span>
+                  <div class="seg" id="speed-seg" role="group" aria-label="Vitesse de l'animation">
+                    <button type="button" class="seg-btn" data-speed="max" title="Le plus vite possible, sans délai">Turbo</button>
+                    <button type="button" class="seg-btn" data-speed="medium" title="Un pas par image (60 images/s)">Fluide</button>
+                    <button type="button" class="seg-btn" data-speed="slow" title="Environ 120 ms par pas : on voit la courbe évoluer">Ralenti</button>
+                  </div>
+                  <select id="input-speed" class="hidden" aria-hidden="true" tabindex="-1">
+                    <option value="max">Turbo (Sans délai)</option>
+                    <option value="medium">Fluide 60 fps</option>
+                    <option value="slow" selected>Ralenti Pas-à-Pas</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Mini Graphe de Perte -->
+              <div class="diag-loss-box">
+                <div class="diag-title">Convergence MSE</div>
+                <canvas id="canvas-loss" width="300" height="90"></canvas>
+              </div>
+
+              <!-- Mini Sphère de Bloch -->
+              <div class="diag-bloch-box">
+                <div class="diag-title">État Quantique (|q0⟩)</div>
+                <div class="bloch-mini-flex">
+                  <canvas id="canvas-bloch" width="100" height="90"></canvas>
+                  <div class="bloch-mini-metrics">
+                    <div>P(|0⟩): <strong id="bloch-p0">100%</strong></div>
+                    <div>P(|1⟩): <strong id="bloch-p1">0%</strong></div>
+                    <div>⟨Z⟩: <strong id="bloch-expz">+1.000</strong></div>
+                    <span id="bloch-theta" class="hidden">0.00 rad</span>
+                    <span id="bloch-phi" class="hidden">0.00 rad</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- Volet « Voir le moteur » : diagramme des modules C++ et accès direct au code (engine-view.js) -->
+  <section id="enginePanel" class="engine-panel" aria-hidden="true" aria-label="Le moteur C++">
+    <button id="engineClose" class="engine-close" aria-label="Fermer le volet">×</button>
+
+
+    <div class="engine-body" id="engine-body">
+      <div class="engine-left">
+        <div class="engine-card">
+          <div class="engine-card-title">Dépendances entre modules</div>
+          <div id="engine-diagram" class="engine-diagram"></div>
+          <div id="engine-legend" class="engine-legend"></div>
+        </div>
+        <div class="engine-card engine-detail" id="engine-detail"></div>
+      </div>
+
+      <div class="engine-viewer">
+        <div class="viewer-bar">
+          <div class="file-tabs" id="engine-tabs" role="tablist"></div>
+        </div>
+        <div class="viewer-meta"><code id="engine-path"></code></div>
+        <div class="viewer-code" id="engine-code" tabindex="0" aria-label="Code source"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Volet d'informations théoriques et documentation (Modal plein écran) -->
+  <section id="infoPanel" class="info-panel" aria-hidden="true">
+    <div class="info-content">
+      <button id="infoClose" class="info-close" aria-label="Fermer le volet">×</button>
+
+      <h2>Comprendre et utiliser la simulation</h2>
+      <p class="info-lead">
+        Cette application <strong>apprend à un petit circuit quantique à reproduire une courbe</strong> <code>f(x)</code>.
+        Vous choisissez le circuit et la courbe à imiter, vous lancez l'entraînement, et vous voyez en direct le
+        modèle (magenta) se rapprocher de la cible (cyan).
+      </p>
+
+      <h2>1. Ce que calcule la simulation</h2>
+      <p>Pour chaque valeur de <code>x</code>, le circuit fait trois choses :</p>
+      <ol>
+        <li><strong>Encoder</strong> <code>x</code> : la porte contenant <code>x</code> tourne le qubit d'un angle <code>γ·x</code>.</li>
+        <li><strong>Transformer</strong> le qubit avec des rotations réglables, notées <code>v</code>. Ce sont les paramètres que l'entraînement modifie.</li>
+        <li><strong>Mesurer</strong> l'observable Z sur chaque fil. La somme des mesures est la <strong>prédiction</strong> du modèle pour <code>f(x)</code>.</li>
+      </ol>
+      <div class="info-formula">prédiction(x) = Σ des ⟨Z⟩ sur les fils   avec ⟨Z⟩ = |α|² − |β|² ∈ [−1 ; +1]</div>
+      <p>
+        L'entraînement cherche les valeurs de <code>v</code> pour lesquelles la prédiction colle à la fonction cible sur tout le domaine.
+        Les calculs (amplitudes complexes de chaque qubit, gradient, optimiseur Adam) sont réalisés dans votre navigateur par le moteur C++17 du projet, compilé en WebAssembly (« Voir le moteur » en affiche le code).
+      </p>
+
+      <h2>2. Lire l'écran</h2>
+      <ul>
+        <li><strong>Éditeur <code>circuit.qml</code></strong> (en haut à gauche) : le circuit, un fil par ligne. La barre du bas indique si les liaisons sont valides et la position du curseur.</li>
+        <li><strong>Circuit</strong> : le même circuit dessiné en blocs, avec la mesure à droite de chaque fil. Cliquer un bloc le sélectionne dans le code.</li>
+        <li><strong>Onglet Portes</strong> : la liste des portes (un clic l'insère dans le code) et l'ajout de portes personnalisées. L'onglet <strong>Dictionnaire</strong> explique le rôle de chaque porte (y compris celles que vous ajoutez) et indique combien de fois elle est utilisée dans le circuit ; cliquer son nom l'insère.</li>
+        <li><strong>Graphique</strong> : la courbe <strong>cyan</strong> est la fonction cible, la courbe <strong>magenta</strong> est le modèle, la zone violette est l'erreur entre les deux. Pendant l'entraînement, une traînée montre les états précédents du modèle.</li>
+        <li><strong>Mesures</strong> au-dessus du graphique : <em>Pas</em> (avancement), <em>Loss</em> (erreur moyenne), <em>Précision</em> (part des points assez proches de la cible), <em>Écart max</em> (plus grand écart, vert quand il est sous le seuil) et <em>Temps / pas</em>.</li>
+        <li><strong>Réglages</strong> sous le graphique : Gamma, Learning Rate et le volet <em>Diagnostic</em> (lot, pas maximum, seuil, vitesse, courbe de convergence, état du qubit 0).</li>
+      </ul>
+
+      <h2>3. Utiliser la simulation pas à pas</h2>
+      <ol>
+        <li><strong>Choisir un circuit</strong> dans la liste en haut de l'éditeur, ou l'écrire à la main (section 4).</li>
+        <li><strong>Choisir la fonction cible</strong> (le circuit en cours n'est jamais modifié : le circuit conseillé est seulement marqué <strong>★ recommandé</strong> dans la liste des circuits) avec le bouton <code>ƒ</code> : <code>sin(x)</code>, <code>cos(x)</code>, <code>(sin(x) − sin(2x)) / 2</code> (qui demande un circuit à deux encodages), <em>Prix des maisons (Californie)</em> (jeu de données réel à deux variables, section 8), ou une formule libre (ex : <code>0.5*sin(3*x)</code>) avec son intervalle <code>x min</code> / <code>x max</code>. Les fonctions de <code>Math</code> s'écrivent directement : <code>sin</code>, <code>cos</code>, <code>exp</code>, <code>abs</code>, <code>PI</code>…</li>
+        <li><strong>Régler</strong> Gamma (γ) et le Learning Rate (α) ; ouvrir <em>Diagnostic</em> pour le reste (section 5).</li>
+        <li><strong>Lancer</strong> avec <strong>▶ Entraîner</strong> (ou <code>Ctrl/Cmd + Entrée</code> dans l'éditeur). Le même bouton met en <strong>Pause</strong> puis <strong>Reprend</strong>. <strong>⏭</strong> exécute un seul pas.</li>
+        <li><strong>Observer</strong> : la loss doit baisser, la précision monter, et l'écart max devenir vert.</li>
+        <li><strong>Explorer</strong> : molette = zoom / dézoom sans limite (Maj = axe X seul, Alt = axe Y seul), glisser = déplacer, double-clic = tout recadrer. Les courbes sont recalculées sur la zone visible : en dézoomant, on voit la suite de la fonction et ce que fait le modèle hors du domaine d'entraînement (zone en pointillés).</li>
+        <li><strong>Recommencer</strong> avec <strong>↺</strong> : tout revient à l'état par défaut (circuit <code>W-S(x)-W</code>, cible <code>sin(x)</code>, γ = 1, α = 0,18) avec de nouveaux poids, non entraînés.</li>
+      </ol>
+
+      <h2>4. Écrire un circuit</h2>
+      <ul>
+        <li><strong>Une ligne = un fil</strong> (un qubit qui démarre à |0⟩). Les portes sont séparées par un tiret et s'appliquent de gauche à droite : <code>W(v,v,v)-S(x)-W(v,v,v)</code>.</li>
+        <li><code>v</code> : angle <strong>entraînable</strong>. <code>x</code> : l'<strong>entrée</strong> (envoyée sous la forme <code>γ·x</code>). Un nombre écrit à la place fixe l'angle : <code>RX(0.5)</code>.</li>
+        <li><strong>Plusieurs fils</strong> : une ligne par fil ; les portes de même position se retrouvent dans la même colonne. La même valeur <code>x</code> alimente tous les emplacements <code>x</code>.</li>
+        <li><strong>Intrication</strong> : <code>CNOT#1</code> (contrôle) sur un fil et <code>CNOT#2</code> (cible) sur l'autre, dans la même colonne. Idem pour <code>CZ#1/#2</code> et <code>SWAP#1/#2</code>.</li>
+      </ul>
+      <p>Exemple à deux fils avec intrication :</p>
+      <div class="info-formula">L(v,v,v,x)-CNOT#1-L(v,v,v,x)-W(v,v,v)<br>L(v,v,v,x)-CNOT#2-L(v,v,v,x)-W(v,v,v)</div>
+
+      <h3>Les portes disponibles</h3>
+      <ul>
+        <li><code>H</code>, <code>X</code>, <code>Y</code>, <code>Z</code>, <code>T</code>, <code>I</code> : portes usuelles à un qubit.</li>
+        <li><code>RX(v)</code>, <code>RY(v)</code>, <code>RZ(v)</code> : rotations autour d'un axe, d'angle <code>v</code>.</li>
+        <li><code>G(v)</code> = <code>RX(v)</code>.</li>
+        <li><code>S(x)</code> = <code>G(v)</code> : la porte d'<strong>encodage</strong> des données. Ici, <code>S</code> n'est pas la porte de phase.</li>
+        <li><code>W(v,v,v)</code> = <code>RZ(v)-RY(v)-RZ(v)</code> : une rotation quelconque du qubit.</li>
+        <li><code>L(v,v,v,x)</code> = <code>W(v,v,v)-G(x)</code> : une « couche » : rotation réglable puis encodage de <code>x</code>.</li>
+      </ul>
+      <h3>Personnaliser les portes</h3>
+      <p>
+        Dans l'onglet <em>Portes</em>, tapez <code>porte NOM = DÉFINITION</code> puis Entrée, par exemple <code>porte U = RZ(v)-RX(v)-RZ(v)</code>.
+        La nouvelle porte apparaît dans la liste et s'utilise comme les autres.
+        Le bouton <strong>✎</strong> modifie une porte composée (G, S, W, L ou la vôtre), <strong>↺</strong> restaure la définition d'origine d'une porte native, <strong>✕</strong> supprime une porte créée
+        (impossible si une autre porte l'utilise).
+      </p>
+      <h3>Vérification automatique</h3>
+      <p>
+        L'éditeur contrôle le circuit à chaque frappe : tiret en début ou fin de ligne, double tiret, parenthèse non fermée, porte inconnue, porte d'intrication sans sa partenaire.
+        Tant que le circuit est invalide, un message rouge s'affiche et <strong>l'entraînement est bloqué</strong>.
+      </p>
+
+      <h2>5. Les réglages</h2>
+      <ul>
+        <li><strong>Gamma (γ)</strong> : multiplie l'entrée (<code>γ·x</code>). Il fixe la <strong>fréquence</strong> des oscillations que le circuit peut produire (voir section 7).</li>
+        <li><strong>Learning Rate (α)</strong> : taille des pas de l'optimiseur. Trop grand, la courbe oscille ; trop petit, l'apprentissage est lent.</li>
+        <li><strong>Batch Size</strong> : nombre de points de la courbe utilisés pour calculer chaque pas.</li>
+        <li><strong>Pas Maximum</strong> : nombre de pas avant l'arrêt de l'entraînement.</li>
+        <li><strong>Seuil Précision (δ)</strong> : un point est « juste » si l'écart entre la cible et le modèle est inférieur à δ.</li>
+        <li><strong>Animation</strong> : <em>Turbo</em> (le plus vite possible), <em>Fluide</em> (un pas par image), <em>Ralenti</em> (un pas toutes les 120 ms pour suivre l'évolution).</li>
+      </ul>
+
+      <h2>6. Comment le modèle apprend</h2>
+      <p>À chaque pas :</p>
+      <ol>
+        <li>Un <strong>lot</strong> de points est tiré dans le domaine d'entraînement.</li>
+        <li>L'<strong>erreur</strong> du lot est calculée :</li>
+      </ol>
+      <div class="info-formula">Loss = ½ · moyenne( (f(x) − prédiction(x))² )</div>
+      <ol start="3">
+        <li>Le <strong>gradient</strong> de la loss par rapport à chaque paramètre <code>v</code> est estimé par différences finies centrales, avec δ = 10⁻⁵ :</li>
+      </ol>
+      <div class="info-formula">g_i = ( Loss(w + δ·e_i) − Loss(w − δ·e_i) ) / (2δ)</div>
+      <ol start="4">
+        <li>Les paramètres sont mis à jour par l'algorithme <strong>Adam</strong> (β₁ = 0,9 ; β₂ = 0,999 ; ε = 10⁻⁸) avec le pas α.</li>
+      </ol>
+      <p>
+        Les valeurs affichées (<em>Loss</em>, <em>Précision</em>, <em>Écart max</em>) ne portent pas sur le lot tiré au hasard : elles sont mesurées sur
+        au plus 100 points répartis sur <strong>tout le domaine</strong>, extrémités comprises. Elles décrivent donc ce que vous voyez sur la courbe.
+      </p>
+
+      <h2>7. Ce que le circuit peut (ou non) représenter</h2>
+      <p>
+        Chaque porte <code>x</code> ajoute une fréquence : un circuit qui encode <code>x</code> <em>n</em> fois produit une somme de sinus et de cosinus de fréquences
+        <code>γ, 2γ, …, nγ</code> (plus une constante). C'est une <strong>série de Fourier</strong> limitée à <em>n</em> harmoniques.
+      </p>
+      <div class="info-formula">1 encodage :  prédiction(x) = A + B·cos(γx) + C·sin(γx)</div>
+      <ul>
+        <li>Les circuits à un qubit de la liste s'appellent <strong>Encodage ×n</strong> : la donnée <code>x</code> est encodée <em>n</em> fois, avec des rotations entraînables entre chaque encodage. ×1 = <code>W-S(x)-W</code>, ×3 = <code>L-L-L-W</code>… Plus <em>n</em> est grand, plus le modèle peut reproduire de fréquences.</li>
+        <li><code>W-S(x)-W</code> n'a qu'un encodage : il ajuste très bien <code>sin(x)</code> ou <code>cos(x)</code> avec γ = 1.</li>
+        <li>Avec γ = 2, il ne peut plus faire <code>sin(x)</code> (fréquence 2 au lieu de 1) : essayez et regardez la courbe magenta.</li>
+        <li><code>sin(x) − sin(2x)</code> contient <strong>deux fréquences</strong> : il faut <strong>deux encodages</strong>, par exemple <code>W-S(x)-W-S(x)-W</code> (circuit « Encodage ×2 · 1 qubit »). Sa valeur monte en plus jusqu'à ≈ 1,76, ce qu'un qubit ne peut pas atteindre : la fonction prédéfinie est donc <strong>divisée par 2</strong>. Choisir cette fonction marque ce circuit <strong>★ recommandé</strong> dans la liste ; c'est à vous de le sélectionner.</li>
+        <li>Pour <code>sin(2x)</code> seul, gardez un seul encodage et réglez <strong>γ = 2</strong> : la fréquence produite est γ.</li>
+        <li>Les préréglages à base de <code>L</code> démarrent à <strong>γ = 1</strong> : avec γ = 2 leurs harmoniques seraient 2, 4, 6… et ils ne pourraient pas reproduire <code>sin(x)</code> ni <code>cos(x)</code> (la loss resterait bloquée). Si un circuit n'approxime pas, vérifiez d'abord que γ correspond aux fréquences de la cible.</li>
+        <li>Une mesure vaut au plus 1 en valeur absolue par fil : une cible qui sort de <code>[−1 ; 1]</code> (ou de <code>[−n ; n]</code> avec <em>n</em> fils) est hors de portée.</li>
+        <li>Hors du domaine d'entraînement, le modèle continue de <strong>osciller</strong> : il ne prolonge pas forcément la cible. Dézoomez pour le constater.</li>
+      </ul>
+
+      <h2>8. Un exemple réel : le prix des maisons en Californie</h2>
+      <p>
+        Le bouton <code>ƒ</code> propose aussi un jeu de données réel, <strong>California Housing</strong> (scikit-learn) : pour chaque quartier de Californie, on connaît le <strong>revenu médian</strong>, l'<strong>âge médian des maisons</strong> et le <strong>prix médian</strong> des maisons. Le modèle doit prédire le prix à partir des deux premières variables. La simulation en utilise 300 quartiers tirés au hasard parmi les 20 640 du jeu complet.
+      </p>
+      <ul>
+        <li><strong>Un qubit par variable.</strong> Les deux variables sont ramenées entre 0 et 1, le qubit 0 reçoit le revenu, le qubit 1 l'âge. Le circuit recommandé (★ dans la liste) est « Ansatz parallèle · 2 qubits » : trois couches <code>L</code> par qubit, 18 poids, avec γ = 1, α = 0,10 et 200 pas. Il faut le sélectionner soi-même ; avec un circuit d'un seul qubit, la deuxième variable serait ignorée.</li>
+        <li><strong>Ce que le modèle apprend.</strong> Comme dans les notebooks, la cible d'entraînement est la <em>tendance lissée</em> des prix : une régression polynomiale de degré 5 calculée sur les 20 640 quartiers. C'est la courbe <strong>cyan</strong> (« tendance »). Les vrais prix, eux, restent affichés en <strong>points gris</strong>.</li>
+        <li><strong>Un graphique en coupe.</strong> Le graphique n'a que deux axes : le revenu est en abscisse et le prix en ordonnée, tandis que l'âge des maisons est fixé par le curseur <em>Âge</em> (en haut à gauche du graphique). Déplacez-le : les deux courbes changent, et les points gris dont l'âge est proche de la coupe ressortent.</li>
+        <li><strong>Deux précisions.</strong> <em>Préc. tendance</em> mesure la fidélité à la courbe cyan : elle dépasse 90 % (au moins 94 % sur 30 essais, le plus souvent 99 %). <em>Préc. réelle</em> compare le modèle aux <strong>vrais prix</strong> : elle reste autour de <strong>50 %</strong> (de 45 à 57 % sur les mêmes essais). Dans les deux cas, un quartier est « juste » si l'écart est inférieur au seuil δ (0,10 sur le prix normalisé, soit environ ± 48 000 $).</li>
+        <li><strong>Pourquoi seulement 50 % sur les vrais prix ?</strong> Le revenu et l'âge n'expliquent qu'environ la moitié des variations de prix (la localisation, par exemple, compte beaucoup). Ce n'est pas une limite du circuit : un modèle classique très puissant (gradient boosting) plafonne à environ 56 % avec ces deux mêmes variables. Il ne faut donc pas lire la précision « tendance » comme la qualité d'une prédiction de prix.</li>
+      </ul>
+
+      <h2>9. Bon à savoir</h2>
+      <ul>
+        <li>Les poids de départ sont aléatoires : deux entraînements successifs ne donnent pas exactement la même courbe.</li>
+        <li>Une formule personnalisée doit renvoyer un nombre fini sur tout l'intervalle choisi, sinon un message d'erreur s'affiche dans le sélecteur de fonction.</li>
+        <li>Les portes d'intrication agissent sur deux fils : la matrice 4×4 de la porte s'applique au produit des deux qubits, puis les quatre amplitudes obtenues sont réparties entre les deux fils, comme dans les notebooks du projet. C'est une simplification pédagogique, pas une simulation complète d'état intriqué.</li>
+        <li>Le graphique affiche la sortie du modèle pour la valeur de γ actuellement réglée : changer γ pendant ou après l'entraînement déplace la courbe magenta.</li>
+      </ul>
+    </div>
+  </section>
+
+  <script src="script-js/qml.js"></script>
+  <script src="script-js/qml-engine.js"></script>
+  <script src="script-js/california.js"></script>
+  <script src="script-js/engine-sources.js"></script>
+  <script src="script-js/app.js"></script>
+  <script src="script-js/engine-view.js"></script>
+</body>
+</html>

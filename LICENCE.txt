@@ -8,6 +8,11 @@ est interdite sans l’autorisation écrite préalable de l’auteur.
 SONT EXCLUS DE CETTE PROTECTION :
 - Les images et vidéos provenant de Pixabay (libres de droits – voir attributs alt dans le code source).
 - Le code généré automatiquement via Jupyter Notebook et pdoc.
+- Le jeu de données California Housing, utilisé pour l’apprentissage automatique (machine learning)
+  de la simulation : il n’appartient pas à l’auteur du site et reste soumis aux conditions de ses auteurs.
+  Citation : Pace, R. K. et Barry, R., « Sparse Spatial Autoregressions », Statistics & Probability Letters,
+  33 (3), 1997, p. 291-297. Données issues du recensement américain de 1990, diffusées par StatLib et par
+  scikit-learn (fetch_california_housing) : https://scikit-learn.org/stable/datasets/real_world.html#california-housing-dataset
 
 DÉTAILS DES LICENCES JUPYTER NOTEBOOK ET PDOC :
 - Consultez le fichier LICENSE du dépôt GitHub ainsi que les dossiers
