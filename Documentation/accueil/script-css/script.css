@@ -553,3 +553,19 @@ iframe {
 .info-panel::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/* =========================
+   RESPONSIVE
+   ========================= */
+.short { display: none; }
+@media (max-width: 600px) {
+  header { padding: 0 1rem; }
+  .logo { font-size: 1rem; }
+  nav ul { gap: 0.9rem; }
+  nav a { font-size: 0.8rem; letter-spacing: 0; padding: 0.5rem 0.15rem; }
+  .full { display: none; }
+  .short { display: inline; }
+
+  .hero-content { max-width: 88vw; }
+  .info-panel { padding: 4.5rem 1.1rem 2rem; }
+}

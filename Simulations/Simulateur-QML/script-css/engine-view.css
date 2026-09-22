@@ -420,6 +420,94 @@
 
   .engine-left { overflow: visible; }
   .engine-viewer { min-height: 75vh; }
+
+  /* Le diagramme (texte à taille fixe en unités SVG) devient illisible s'il est
+     comprimé à la largeur de l'écran : on le garde à sa taille native et on le
+     rend défilable horizontalement plutôt que de l'écraser. Les cartes flex ne
+     rétrécissent pas sous la largeur de leur contenu par défaut (flex-shrink:0
+     hérité de "flex:none") : il faut l'autoriser explicitement, sinon c'est
+     toute la colonne qui s'élargit au lieu du seul diagramme.
+  */
+  .engine-left,
+  .engine-card {
+    min-width: 0;
+  }
+  .engine-diagram {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .engine-diagram svg {
+    width: 700px;
+    max-width: none;
+  }
+}
+
+/* --- Mobile : le code d'abord, le diagramme/la liste des modules dans un volet
+   latéral escamotable (au lieu d'empiler diagramme + détail + code) --- */
+.engine-modules-toggle { display: none; }
+
+@media (max-width: 700px) {
+  .engine-panel { padding: 3.4rem 0.8rem 0.8rem; }
+
+  .engine-modules-toggle {
+    display: block;
+    position: absolute;
+    top: 0.9rem;
+    left: 0.8rem;
+    padding: 0.4rem 0.7rem;
+    font: 600 0.78rem var(--font-ui);
+    color: #cbd5e1;
+    background: rgba(0, 216, 255, 0.1);
+    border: 1px solid rgba(0, 216, 255, 0.35);
+    border-radius: 8px;
+    cursor: pointer;
+    z-index: 25;
+  }
+
+  .engine-body {
+    display: block;
+    overflow: visible;
+    height: 100%;
+  }
+
+  .engine-viewer {
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* Le volet gauche (diagramme + détail du module) devient un tiroir qui glisse
+     par-dessus le code au lieu d'être empilé au-dessus : on va directement au
+     code, et on consulte les modules seulement si besoin. */
+  .engine-left {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: min(320px, 85vw);
+    height: 100%;
+    padding: 3.4rem 0.9rem 1rem;
+    background: #0a0a1e;
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.5);
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: 20;
+  }
+  .engine-left.open {
+    transform: translateX(0);
+  }
+
+  /* La liste détaillée des fonctions/classes du fichier encombre le tiroir sur
+     mobile sans apporter grand-chose de plus que le code lui-même : on la retire,
+     seul le rôle du module reste visible. */
+  .outline-group {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .engine-panel { padding: 3.2rem 0.8rem 1rem; }
+  .detail-links { grid-template-columns: 1fr; }
+  .outline-group ul { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

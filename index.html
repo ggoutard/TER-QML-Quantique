@@ -639,6 +639,12 @@ footer strong {
   border-radius: 2px;
   animation: pulseBar 2s ease-in-out infinite;
 }
+.intro-image {
+  display: flex;
+  margin-left: 20%;
+  margin-right: 0%;
+}
+
 .intro-image #achievement {
   width: 600px; /* ou une taille fixe */
   height: 400px;
@@ -738,6 +744,9 @@ footer strong {
 .educational-disclaimer p {
   margin: 0;
   text-align: justify;
+}
+.section-gallery {
+  overflow: hidden;
 }
 .section-gallery::before,
 .section-gallery::after {
@@ -1193,6 +1202,95 @@ nav a.nav-new { padding-right: 0.9rem; animation: navSheen 4s ease-in-out infini
   .sim-showcase.armed .sim-text, .sim-showcase.armed .sim-window { opacity: 1; transform: none; }
 }
 
+/* =========================
+   MENU MOBILE (burger)
+   ========================= */
+.nav-toggle {
+  display: none;
+  order: 3;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 34px; height: 34px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  z-index: 1100;
+}
+.nav-toggle span {
+  display: block;
+  width: 100%; height: 2px;
+  background: linear-gradient(90deg, var(--clr-primary), var(--clr-accent));
+  border-radius: 2px;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+@media (max-width: 700px) {
+  header { padding: 0 1rem; }
+  .nav-toggle { display: flex; }
+  .logo { font-size: 1.5rem; }
+  nav { max-width: none; overflow: visible; padding-top: 0; }
+  nav ul.menu {
+    position: fixed;
+    top: 64px; left: 0;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+    background: rgba(10,10,30,0.97);
+    backdrop-filter: blur(12px);
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+  }
+  nav ul.menu.open {
+    max-height: 70vh;
+    overflow-y: auto;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.4);
+  }
+  nav ul.menu li { width: 100%; }
+  nav ul.menu a {
+    display: block;
+    padding: 1rem 1.5rem;
+    font-size: 1rem;
+    letter-spacing: normal;
+  }
+  nav ul.menu a::after { display: none; }
+  .nav-badge { top: 50%; transform: translateY(-50%); right: 1.5rem; }
+}
+
+/* =========================
+   MISE EN PAGE RESPONSIVE (images, blocs texte+image)
+   ========================= */
+@media (max-width: 768px) {
+  .intro-image {
+    flex-direction: column;
+    margin-left: 0;
+    margin-right: 0;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .intro-image #achievement,
+  .intro-image #idea {
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    margin: 0;
+  }
+  .resource-section,
+  .resource-section.reverse {
+    margin-left: 5%;
+    margin-right: 5%;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+}
+
   </style>
   
 </head>
@@ -1201,13 +1299,16 @@ nav a.nav-new { padding-right: 0.9rem; animation: navSheen 4s ease-in-out infini
   <header>
 
     <div class="logo">TER | QML Quantique</div>
+    <button class="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-menu">
+      <span></span><span></span><span></span>
+    </button>
     <nav>
-      <ul class="menu">
+      <ul class="menu" id="main-menu">
         <li><a href="#home">Accueil</a></li>
         <li><a href="#mentions_legals">Mentions légales</a></li>
         <li><a href="#utiliser-la-simulation" class="nav-new">La simulation quantique<span class="nav-badge" role="img" aria-label="Nouveau"></span></a></li>
         <li><a href="#faire-sa-simulation-quantique">Créer votre simulation </a></li>
-        
+
       </ul>
     </nav>
   </header>
@@ -1250,8 +1351,8 @@ Première incursion du deep learning dans les qubits : un pas décisif vers l’
       </p>
     </div>
 
-    <div style="display: flex; margin-left: 20%; margin-right: 0%;" class="intro-image">
-      <p class="section-about__text">      Chaque notebook est une étape d’ascension — du socle des fondamentaux jusqu’aux sommets expérimentaux. Ce projet trace le sentier d’une aventure intellectuelle où chaque ligne de code, chaque idée, chaque test devient une prise sur la paroi abrupte du savoir. L’objectif ? Élever la compréhension, rendre la science vivante, et offrir à chacun les outils pour gravir sa propre montagne algorithmique.
+    <div class="intro-image">
+      <p class="section-about__text">      Chaque notebook est une étape d’ascension, du socle des fondamentaux jusqu’aux sommets expérimentaux. Ce projet trace le sentier d’une aventure intellectuelle où chaque ligne de code, chaque idée, chaque test devient une prise sur la paroi abrupte du savoir. L’objectif ? Élever la compréhension, rendre la science vivante, et offrir à chacun les outils pour gravir sa propre montagne algorithmique.
 </p>
       <img id="achievement" src="src/achievement-5597527_1920.png" alt='from Pixabay'>
     </div>
@@ -1280,7 +1381,7 @@ Première incursion du deep learning dans les qubits : un pas décisif vers l’
    
    L’ensemble de ce travail a été structuré sous forme de notebooks, organisés en modules progressifs, comme support de cours. Cette approche vise à favoriser la compréhension pas à pas, la reproductibilité des résultats, et l’acquisition de compétences pratiques en apprentissage machine quantique. 
     <br><br>
-    <div style="display: flex; margin-left: 20%; margin-right: 0%;" class="intro-image">
+    <div class="intro-image">
       <p class="section-about__text">     L’idée maîtresse qui a façonné ce projet repose sur un engagement inébranlable envers la clarté et la rigueur, tout en honorant la recherche originelle. Il ne s’agit pas de simplement reproduire des résultats, mais de s’immerger pleinement : apprendre avec curiosité, expérimenter sans crainte, et partager ouvertement chaque découverte. Chaque étape de ce travail reflète notre volonté d’aller au-delà du simple copier-coller scientifique pour faire naître une compréhension vivante et collective de l’innovation quantique.
 </p>
       <img id="idea" src="src/ideas-5597530_1920.png" title="https://pixabay.com/fr/illustrations/id%C3%A9es-ic%C3%B4ne-en-pensant-r%C3%A9flexion-5597530/">
@@ -1400,7 +1501,7 @@ Première incursion du deep learning dans les qubits : un pas décisif vers l’
     <div class="resource-text">
       <h3 class="pictureTittle">Espace d'apprentissage</h3>
       <p class="section-about__text">
-       Une série de notebooks guidés, pensée comme une véritable ascension algorithmique — du socle des principes fondamentaux jusqu’aux hauteurs théoriques les plus audacieuses. Chaque module est conçu pour accompagner pas à pas l’apprenant dans sa découverte du machine learning quantique, à travers des expériences concrètes, des manipulations interactives, et des éclairages sur la logique profonde des modèles. 
+       Une série de notebooks guidés, pensée comme une véritable ascension algorithmique, du socle des principes fondamentaux jusqu’aux hauteurs théoriques les plus audacieuses. Chaque module est conçu pour accompagner pas à pas l’apprenant dans sa découverte du machine learning quantique, à travers des expériences concrètes, des manipulations interactives, et des éclairages sur la logique profonde des modèles. 
       </p>
       <a href="./Notebook/accueil/index.html" class="resource-link">Voir les notebooks</a>
     </div>
@@ -1431,8 +1532,6 @@ Cette documentation regroupe les modules Python utilisés dans le projet, accomp
     <div class="gallery-item">
       <a
         href="Simulations/Ordinateur-Quantique/index.html"
-        target="_blank"
-        rel="noopener noreferrer"
         class="video-link"
       >
         <video
@@ -1458,8 +1557,6 @@ Cette documentation regroupe les modules Python utilisés dans le projet, accomp
 <div class="gallery-item">
   <a
     href="Simulations/Qubit-Visualisation/index.html"
-    target="_blank"
-    rel="noopener noreferrer"
     class="video-link"
   >
     <video
@@ -1558,7 +1655,7 @@ Cette documentation regroupe les modules Python utilisés dans le projet, accomp
   </main>
 
   <footer>
-    <p><strong>TER | QML Quantique</strong> — @ 2025 </p>
+    <p><strong>TER | QML Quantique</strong> — @ 2026 </p>
   </footer>
 
   <script>
@@ -1590,6 +1687,22 @@ Cette documentation regroupe les modules Python utilisés dans le projet, accomp
       video.currentTime = 0;
     });
   });
+
+  // Menu mobile (burger)
+  const navToggle = document.querySelector('.nav-toggle');
+  const navMenu = document.getElementById('main-menu');
+  if (navToggle && navMenu) {
+    navToggle.addEventListener('click', () => {
+      const isOpen = navMenu.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+    navMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
 </script>
 
 

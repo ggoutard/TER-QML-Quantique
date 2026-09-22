@@ -16,7 +16,7 @@
 
   <header>
 
-    <div class="logo"><a href="../">TER | QML Quantique</a></div>
+    <div class="logo"><a href="../"><span class="full">TER | QML Quantique</span><span class="short">TER | QML</span></a></div>
     <nav>
       <ul class="menu">
         <li><a href="#home">Haut de page</a></li>
@@ -370,7 +370,7 @@ L’architecture de notre projet repose sur une organisation modulaire, pensée 
   industriels, embarqués ou haute performance.
 </p>
 
-<pre style="text-align: left; background: #0f0f0f; color: #e0e0e0; padding: 20px; border-radius: 8px; max-width: 900px; margin: 0 auto 24px; font-family: monospace; font-size: 0.95em;">
+<pre style="text-align: left; background: #0f0f0f; color: #e0e0e0; padding: 20px; border-radius: 8px; max-width: 900px; margin: 0 auto 24px; font-family: monospace; font-size: 0.95em; overflow-x: auto;">
 quantum-sim/
 ├── qubit.py                # Définition de la classe Qubit : état, manipulation, normalisation
 ├── gates_dict.py           # Dictionnaire des portiques quantiques : matrices unitaires, alias, signatures
@@ -383,15 +383,15 @@ quantum-sim/
 </p>
 
 <ul style="max-width: 900px; margin: 0 auto 24px; line-height: 1.8; text-align: justify;">
-  <li><strong>qubit.py</strong> — Définit la structure et le comportement d’un qubit : initialisation, remise à zéro, mesure en base Z, lecture d’état et normalisation dans l’espace de Hilbert.</li>
+  <li><strong>qubit.py</strong> : Définit la structure et le comportement d’un qubit : initialisation, remise à zéro, mesure en base Z, lecture d’état et normalisation dans l’espace de Hilbert.</li>
 
-  <li><strong>gates_dict.py</strong> — Regroupe les portes quantiques sous forme de matrices unitaires (X, H, RX, CNOT, etc.), avec leurs alias et signatures pour une utilisation standardisée.</li>
+  <li><strong>gates_dict.py</strong> : Regroupe les portes quantiques sous forme de matrices unitaires (X, H, RX, CNOT, etc.), avec leurs alias et signatures pour une utilisation standardisée.</li>
 
-  <li><strong>syntax_manager.py</strong> — Interprète la notation symbolique des circuits : parsing, validation, conversion en instructions exécutables, et gestion des erreurs de syntaxe.</li>
+  <li><strong>syntax_manager.py</strong> : Interprète la notation symbolique des circuits : parsing, validation, conversion en instructions exécutables, et gestion des erreurs de syntaxe.</li>
 
-  <li><strong>simulator_core.py</strong> — Coordonne l’application des portes sur les qubits : construction des blocs logiques, suivi de la profondeur du circuit, et propagation des états.</li>
+  <li><strong>simulator_core.py</strong> : Coordonne l’application des portes sur les qubits : construction des blocs logiques, suivi de la profondeur du circuit, et propagation des états.</li>
 
-  <li><strong>executor.py</strong> — Pilote l’exécution complète du circuit : instanciation des composants, gestion des mesures, collecte des résultats et interface avec les modules d’analyse.</li>
+  <li><strong>executor.py</strong> : Pilote l’exécution complète du circuit : instanciation des composants, gestion des mesures, collecte des résultats et interface avec les modules d’analyse.</li>
 </ul>
 
 
@@ -433,8 +433,8 @@ quantum-sim/
   La classe <strong>Qubit</strong> incarne notre unité de calcul quantique fondamentale : 
   elle regroupe en un seul objet les deux amplitudes complexes (α et β) qui définissent 
   l’état d’un qubit. Grâce à cette encapsulation, on n’a plus à passer manuellement le 
-  vecteur d’état à chaque appel de méthode ; l’accès aux informations clés—angles θ et φ, 
-  probabilités de mesure P(0) et P(1)—se fait directement via l’objet.  
+  vecteur d’état à chaque appel de méthode ; l’accès aux informations clés (angles θ et φ, 
+  probabilités de mesure P(0) et P(1)) se fait directement via l’objet.  
   Cette organisation modulaire rend le code plus lisible, assure la cohérence des 
   traitements et simplifie la chaîne d’opérations, qu’il s’agisse de simulations 
   pédagogiques ou d’expériences quantiques plus poussées.
@@ -761,9 +761,9 @@ class DictionaryGate:
 <h2 class="section-title">La mesure d'un qubit</h2>
 
 
-<p class="section-about__text" style="max-width: 900px; margin: 0 auto 24px; line-height: 1.8; text-align: justify;"> La réduction du dictionnaire de portes à une instruction mathématique fondamentale, comme l’espérance de Pauli-Z, constitue une abstraction puissante dans le cadre du calcul quantique appliqué à l’apprentissage profond. Par abus de langage, on parle souvent de "mesure" pour désigner cette espérance, bien qu’elle ne corresponde pas à une mesure projective au sens strict. Cette valeur continue, comprise entre −1 et +1, devient un signal différentiable, exploitable comme sortie dans un modèle de classification binaire quantique. Elle permet d’encoder la réponse d’un qubit sans effondrer son état, ce qui est essentiel pour les architectures de type QNN (Quantum Neural Network). <br><br> Mais cette approche ne se limite pas au deep learning. L’espérance d’un observable peut aussi servir dans des domaines comme la chimie quantique, où elle représente l’énergie moyenne d’un système ou la densité électronique locale. Ainsi, une même opération — ici, l’application de la porte Z suivie du calcul de ⟨Z⟩ — peut être interprétée comme une sortie logique, une probabilité, une énergie ou une signature spectroscopique, selon le contexte. Cette polyvalence fait de l’espérance quantique une brique universelle pour la modélisation, l’optimisation et l’interprétation des phénomènes quantiques dans des secteurs aussi variés que l’intelligence artificielle, la physique des matériaux ou la biologie moléculaire. </p>
+<p class="section-about__text" style="max-width: 900px; margin: 0 auto 24px; line-height: 1.8; text-align: justify;"> La réduction du dictionnaire de portes à une instruction mathématique fondamentale, comme l’espérance de Pauli-Z, constitue une abstraction puissante dans le cadre du calcul quantique appliqué à l’apprentissage profond. Par abus de langage, on parle souvent de "mesure" pour désigner cette espérance, bien qu’elle ne corresponde pas à une mesure projective au sens strict. Cette valeur continue, comprise entre −1 et +1, devient un signal différentiable, exploitable comme sortie dans un modèle de classification binaire quantique. Elle permet d’encoder la réponse d’un qubit sans effondrer son état, ce qui est essentiel pour les architectures de type QNN (Quantum Neural Network). <br><br> Mais cette approche ne se limite pas au deep learning. L’espérance d’un observable peut aussi servir dans des domaines comme la chimie quantique, où elle représente l’énergie moyenne d’un système ou la densité électronique locale. Ainsi, une même opération (ici, l’application de la porte Z suivie du calcul de ⟨Z⟩) peut être interprétée comme une sortie logique, une probabilité, une énergie ou une signature spectroscopique, selon le contexte. Cette polyvalence fait de l’espérance quantique une brique universelle pour la modélisation, l’optimisation et l’interprétation des phénomènes quantiques dans des secteurs aussi variés que l’intelligence artificielle, la physique des matériaux ou la biologie moléculaire. </p>
 
-<p class="section-about__text" style="max-width: 900px; margin: 0 auto 24px; line-height: 1.8; text-align: justify;"> Pour rester cohérent avec les usages en apprentissage profond quantique, nous avons choisi d’appeler cette méthode <strong>mesure</strong>, par abus de langage. En réalité, elle ne réalise pas une mesure projective au sens physique — c’est-à-dire un tirage aléatoire suivi d’un effondrement de l’état — mais plutôt le calcul de l’espérance de l’observable Pauli-Z. Cette valeur continue, comprise entre −1 et +1, est utilisée comme signal de sortie dans les modèles quantiques, notamment pour des tâches de classification, de régression ou d’optimisation. Ce glissement sémantique est volontaire : il permet d’unifier les interfaces entre les qubits simulés et les architectures classiques, tout en conservant une interprétation physique rigoureuse. </p>
+<p class="section-about__text" style="max-width: 900px; margin: 0 auto 24px; line-height: 1.8; text-align: justify;"> Pour rester cohérent avec les usages en apprentissage profond quantique, nous avons choisi d’appeler cette méthode <strong>mesure</strong>, par abus de langage. En réalité, elle ne réalise pas une mesure projective au sens physique (c’est-à-dire un tirage aléatoire suivi d’un effondrement de l’état), mais plutôt le calcul de l’espérance de l’observable Pauli-Z. Cette valeur continue, comprise entre −1 et +1, est utilisée comme signal de sortie dans les modèles quantiques, notamment pour des tâches de classification, de régression ou d’optimisation. Ce glissement sémantique est volontaire : il permet d’unifier les interfaces entre les qubits simulés et les architectures classiques, tout en conservant une interprétation physique rigoureuse. </p>
 
 
   <!-- Colonne de droite : code Python de la classe Qubit -->
@@ -810,14 +810,14 @@ class Qubit:
 
 <p class="section-about__text" style="max-width: 900px; margin: 0 auto 24px; line-height: 1.8; text-align: justify;"> Inspirée du démonstrateur de circuits quantiques développé par l’UTC, nous proposons une syntaxe simple et structurée pour décrire les opérations appliquées aux qubits dans un circuit. Cette syntaxe vise à rendre explicite la logique quantique mise en œuvre, tout en facilitant l’évaluation et la visualisation des interactions entre qubits. <br><br> Le principe est le suivant : chaque ligne représente l’évolution d’un qubit individuel. Les opérations sont notées de gauche à droite, séparées par des tirets (<code>-</code>), et chaque symbole correspond à une porte quantique. Par exemple, <code>X</code> pour la porte Pauli-X, <code>H</code> pour Hadamard, <code>I</code> pour l’identité. <br><br> Pour les portes multi-qubits, comme la porte <strong>CNOT</strong>, on utilise une notation indexée pour indiquer les rôles des qubits. Le qubit de contrôle reçoit la notation <code>CNOT#1</code>, et le qubit cible reçoit <code>CNOT#2</code>, chacun sur sa ligne respective. Cette convention permet de représenter clairement les dépendances entre qubits sans ambiguïté. <br><br> Voici quelques exemples illustrant cette syntaxe : </p>
 
-<pre style="background-color: #1a1e2f; color: #d4d4d4; padding: 16px; border-radius: 8px; max-width: 900px; margin: 0 auto 24px;">
+<pre style="background-color: #1a1e2f; color: #d4d4d4; padding: 16px; border-radius: 8px; max-width: 900px; margin: 0 auto 24px; overflow-x: auto;">
 RX(v) - I - CNOT#1
 I       - H - CNOT#2
 </pre>
 
 <p class="section-about__text" style="max-width: 900px; margin: 0 auto 24px; line-height: 1.8; text-align: justify;"> Dans cet exemple, le premier qubit reçoit une porte Hadamard, puis reste inchangé, puis devient le contrôle d’une porte CNOT. Le second qubit reçoit une porte X, puis devient la cible de la même CNOT, avant de subir une porte Hadamard. <br><br> Il est également possible d’appliquer plusieurs fois la même porte, comme dans : </p>
 
-<pre style="background-color: #1a1e2f; color: #d4d4d4; padding: 16px; border-radius: 8px; max-width: 900px; margin: 0 auto 24px;">
+<pre style="background-color: #1a1e2f; color: #d4d4d4; padding: 16px; border-radius: 8px; max-width: 900px; margin: 0 auto 24px; overflow-x: auto;">
 I - I - I - I </pre>
 
 <p class="section-about__text" style="max-width: 900px; margin: 0 auto 24px; line-height: 1.8; text-align: justify;"> Ce schéma représente un qubit qui reste inchangé pendant quatre étapes. Cette notation linéaire, inspirée du site de l’UTC, permet de construire des circuits complexes tout en gardant une lisibilité maximale. Elle constitue une base solide pour formaliser la logique quantique dans des environnements de simulation, d’apprentissage ou d’optimisation. </p>
@@ -939,7 +939,7 @@ class QuantumParserLexer:
   </code></pre>
 </div>
 <p class="section-about__text" style="max-width: 900px; margin: 0 auto 24px; line-height: 1.8; text-align: justify;">
-En appelant <code>_parse()</code> dès la fin de <code>__init__</code> — où <code>self.raw_code</code> et <code>self.GATES</code> ont été initialisés — le parser entre immédiatement en phase d’analyse. À chaque itération, <code>_parse</code> fait appel à <code>_parse_token</code> pour découper et normaliser les jetons issus du programme. Cette coordination entre la configuration initiale et le traitement lexical garantit que chaque instruction (porte, paramètres, marqueur de contrôle) est correctement extraite et préparée pour la construction finale du circuit.
+En appelant <code>_parse()</code> dès la fin de <code>__init__</code> (où <code>self.raw_code</code> et <code>self.GATES</code> ont été initialisés), le parser entre immédiatement en phase d’analyse. À chaque itération, <code>_parse</code> fait appel à <code>_parse_token</code> pour découper et normaliser les jetons issus du programme. Cette coordination entre la configuration initiale et le traitement lexical garantit que chaque instruction (porte, paramètres, marqueur de contrôle) est correctement extraite et préparée pour la construction finale du circuit.
 </p>
 
 
@@ -1325,9 +1325,13 @@ Vous avez d’abord posé les fondations de votre simulateur quantique : défini
 
 Vous avez désormais franchi le seuil d’une odyssée quantique où la compréhension des phénomènes coexiste avec la création algorithmique. Forts de cette maîtrise, vous détenez la clé pour forger un « génome » d’algorithmes : un organisme numérique où chaque qubit en superposition explore des architectures inédites, où la sélection et la mutation s’opèrent au rythme de l’intrication, et où la convergence du deep learning devient une symphonie vivante.
 <br><br>
-À l’intersection de la génétique algorithmique et de la physique quantique, vous installez un mécanisme de réflexion informationnelle — un miroir dynamique capable d’affiner sans cesse ses propres modèles. Plus qu’une simple simulation, c’est un acte de création : un voyage intérieur et infiniment ouvert, où chaque itération fait naître un peu plus de lumière dans les arcanes du possible. Plongez, maintenant, dans cette nouvelle ère : celle où la convergence ne se cherche plus, elle se cultive et se pérennise au cœur même de l’intrication.
+À l’intersection de la génétique algorithmique et de la physique quantique, vous installez un mécanisme de réflexion informationnelle : un miroir dynamique capable d’affiner sans cesse ses propres modèles. Plus qu’une simple simulation, c’est un acte de création : un voyage intérieur et infiniment ouvert, où chaque itération fait naître un peu plus de lumière dans les arcanes du possible. Plongez, maintenant, dans cette nouvelle ère : celle où la convergence ne se cherche plus, elle se cultive et se pérennise au cœur même de l’intrication.
 </section>
 </section>
+
+  <footer>
+    <p><strong>TER | QML Quantique</strong> — @ 2026 </p>
+  </footer>
 
 </body>
 </html>

@@ -89,6 +89,7 @@
       flex: 1;
       display: flex;
       overflow: hidden;
+      position: relative;
     }
 
     /* Volet latéral */
@@ -242,10 +243,9 @@
     /* Bouton de toggle */
     #toggleBtn {
       display: none;
-      position: absolute;
-      top: 20px;
-      left: 300px;
+      flex-shrink: 0;
       font-size: 1.6rem;
+      line-height: 1;
       cursor: pointer;
       color: #eee;
       user-select: none;
@@ -258,26 +258,47 @@
     }
 
     /* Responsive */
+    @media (min-width: 769px) {
+      #content {
+        padding-top: 150px;        /* espace vide au-dessus de l’iframe (bureau) */
+      }
+    }
+    .short { display: none; }
     @media (max-width: 768px) {
+      body > header {
+        padding: 12px 16px;
+      }
+      body > header .logo a { font-size: 1rem; }
+      nav ul { gap: 10px; }
+      nav ul li a { font-size: 0.8rem; }
+      .full { display: none; }
+      .short { display: inline; }
+
       #sidebar {
         position: absolute;
-        left: -100%;
-        height: 100%;
+        top: 64px;
+        left: 0;
+        width: 260px;
+        max-width: 80vw;
+        height: calc(100% - 64px);
+        transform: translateX(-100%);
       }
       #sidebar.open {
-        transform: translateX(100%);
+        transform: translateX(0);
       }
       #toggleBtn {
         display: block;
       }
       #content {
-        padding: 80px 20px 20px;
+        padding: 24px 12px 12px;
+      }
+      iframe#viewer {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        border-radius: 10px;
       }
     }
-    #content {
- 
-  padding-top: 150px;        /* espace vide au-dessus de l’iframe */
-}
   </style>
 </head>
 <body>
@@ -285,14 +306,15 @@
   <!-- Bandeau supérieur -->
   <header>
     <div class="logo">
-      <a href="../../">TER | QML Quantique</a>
+      <a href="../../"><span class="full">TER | QML Quantique</span><span class="short">TER | QML</span></a>
     </div>
     <nav>
       <ul>
-        <li><a href="../../#mentions_legals">Mentions légales</a></li>
-        <li><a href="#informations">À propos de la galerie de notebooks</a></li>
+        <li><a href="../../#mentions_legals"><span class="full">Mentions légales</span><span class="short">Légal</span></a></li>
+        <li><a href="#informations"><span class="full">À propos de la galerie de notebooks</span><span class="short">À propos</span></a></li>
       </ul>
     </nav>
+    <div id="toggleBtn" onclick="toggleSidebar()">☰</div>
   </header>
 
   <!-- Conteneur principal : sidebar + contenu -->
@@ -320,7 +342,9 @@
     </div>
   </div>
 
-  <div id="toggleBtn" onclick="toggleSidebar()">☰</div>
+  <footer style="flex: 0 0 auto; padding: 0.4rem; text-align: center; color: #777; font-size: 0.75rem; background: rgba(10,10,30,0.85);">
+    <strong style="color: var(--clr-primary);">TER | QML Quantique</strong> — @ 2026
+  </footer>
 
   <script>
     const EXIT_DURATION = 300;

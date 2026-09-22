@@ -514,9 +514,14 @@ footer strong {
 }
 
 /* RESPONSIVE */
+.short { display: none; }
 @media (max-width: 768px) {
   section { padding: 4rem 1rem; }
   nav ul { gap: 1rem; }
+  header { padding: 0 1rem; }
+  .logo { font-size: 1.1rem; }
+  .full { display: none; }
+  .short { display: inline; }
 }
 .section-about {
   background: rgba(10,10,30,0.7);

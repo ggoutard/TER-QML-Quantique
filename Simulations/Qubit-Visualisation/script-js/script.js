@@ -45,12 +45,21 @@ scene1.rotation.x = -Math.PI / 2;
 
 const camera1 = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 100);
 // Position de la caméra pour voir X et Y "vers nous"
-camera1.position.set(6, 6, 0); // Vue oblique depuis X/Y
+// Sur mobile, l'écran est étroit (format portrait) : le champ de vision horizontal se
+// retrouve resserré, donnant une impression de zoom. On recule la caméra pour compenser.
+const isMobileView = window.matchMedia('(max-width: 600px)').matches;
+const camDist = isMobileView ? 13 : 6;
+camera1.position.set(camDist, camDist, 0); // Vue oblique depuis X/Y
 camera1.lookAt(0, 0, 0);
 const renderer1 = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer1.setSize(innerWidth, innerHeight);
 renderer1.domElement.style.position = 'relative';
-renderer1.domElement.style.left     = '-20%';
+// Sur desktop, le panneau de contrôle occupe le côté droit : on décale la sphère vers la gauche
+// pour qu'elle reste visuellement centrée dans l'espace libre. Sur mobile, ce panneau passe en bas
+// de l'écran (pleine largeur), donc ce décalage n'a plus lieu d'être : la sphère reste centrée,
+// et on la remonte un peu pour l'éloigner du panneau du bas.
+renderer1.domElement.style.left = isMobileView ? '0' : '-20%';
+renderer1.domElement.style.top = isMobileView ? '-8%' : '0';
 simContainer.appendChild(renderer1.domElement);
 
 
@@ -455,27 +464,46 @@ infoClose.addEventListener('click',()=>{
   infoPanel.setAttribute('aria-hidden','true');
 });
 
-// drag to rotate
+// drag to rotate (souris + tactile)
 let dragging=false, sx=0, sy=0;
-window.addEventListener('mousedown',e=>{
-  if(e.target.closest('button'))return;
-  dragging=true; sx=e.clientX; sy=e.clientY;
-});
-window.addEventListener('mousemove', e => {
+
+function dragStart(x, y, target){
+  if(target && target.closest('button'))return;
+  dragging=true; sx=x; sy=y;
+}
+function dragMove(x, y){
   if (!dragging) return;
 
-  const dx = e.clientX - sx;
-  const dy = e.clientY - sy;
+  const dx = x - sx;
+  const dy = y - sy;
 
   // Si Z est le haut, on tourne autour de Y (horizontal) et Z (vertical)
   pivot.rotation.y += dy * 0.005;  // rotation horizontale
   pivot.rotation.z += dx * 0.005; // rotation verticale (Z est le haut)
 
-  sx = e.clientX;
-  sy = e.clientY;
-});
+  sx = x;
+  sy = y;
+}
+function dragEnd(){ dragging=false; }
 
-window.addEventListener('mouseup',()=>dragging=false);
+window.addEventListener('mousedown', e => dragStart(e.clientX, e.clientY, e.target));
+window.addEventListener('mousemove', e => dragMove(e.clientX, e.clientY));
+window.addEventListener('mouseup', dragEnd);
+
+window.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  if (!t) return;
+  dragStart(t.clientX, t.clientY, e.target);
+}, { passive: true });
+window.addEventListener('touchmove', e => {
+  if (!dragging) return;
+  const t = e.touches[0];
+  if (!t) return;
+  e.preventDefault(); // empêche le scroll de la page pendant la rotation
+  dragMove(t.clientX, t.clientY);
+}, { passive: false });
+window.addEventListener('touchend', dragEnd);
+window.addEventListener('touchcancel', dragEnd);
 
 // resize
 window.addEventListener('resize',()=>{

@@ -15,12 +15,12 @@
 <body>
   <!-- Barre de Navigation Supérieure -->
   <header>
-    <div class="logo"><a href="../../index.html">TER | Studio QML Quantique</a></div>
+    <div class="logo"><a href="../../index.html"><span class="full">TER | Studio QML Quantique</span><span class="short">TER | QML</span></a></div>
     <nav>
       <ul>
-        <li><a href="../../index.html#mentions_legals" id="nav-legal">Mentions légales</a></li>
-        <li><a href="#" id="nav-engine">Voir le moteur</a></li>
-        <li><a href="#" id="nav-info">Informations & Théorie</a></li>
+        <li><a href="../../index.html#mentions_legals" id="nav-legal"><span class="full">Mentions légales</span><span class="short">Légal</span></a></li>
+        <li><a href="#" id="nav-engine"><span class="full">Voir le moteur</span><span class="short">Moteur</span></a></li>
+        <li><a href="#" id="nav-info"><span class="full">Informations & Théorie</span><span class="short">Infos</span></a></li>
       </ul>
     </nav>
   </header>
@@ -28,7 +28,13 @@
   <!-- Conteneur de l'Espace de Travail à 2 Colonnes -->
   <main class="main-container">
 
-    <div class="qml-workspace">
+    <!-- Mobile : bascule entre l'éditeur et le graphique (les deux panneaux se glissent au doigt) -->
+    <div class="mobile-tabs" id="mobile-tabs" role="tablist">
+      <button type="button" class="mobile-tab active" data-target="workspace-sidebar" role="tab" aria-selected="true">Éditeur</button>
+      <button type="button" class="mobile-tab" data-target="workspace-main" role="tab" aria-selected="false">Graphique</button>
+    </div>
+
+    <div class="qml-workspace" id="qml-workspace">
 
       <!-- ========================================================= -->
       <!-- BLOC GAUCHE : Langage de Programmation Quantique & Portes -->
@@ -300,10 +306,10 @@
   <!-- Volet « Voir le moteur » : diagramme des modules C++ et accès direct au code (engine-view.js) -->
   <section id="enginePanel" class="engine-panel" aria-hidden="true" aria-label="Le moteur C++">
     <button id="engineClose" class="engine-close" aria-label="Fermer le volet">×</button>
-
+    <button id="engineModulesToggle" class="engine-modules-toggle" aria-label="Voir la liste des modules" aria-expanded="false">☰ Modules</button>
 
     <div class="engine-body" id="engine-body">
-      <div class="engine-left">
+      <div class="engine-left" id="engine-left">
         <div class="engine-card">
           <div class="engine-card-title">Dépendances entre modules</div>
           <div id="engine-diagram" class="engine-diagram"></div>
@@ -468,11 +474,16 @@
     </div>
   </section>
 
+  <footer style="position: fixed; left: 0; bottom: 0; width: 100%; z-index: 50; padding: 0.3rem; text-align: center; color: #777; font-size: 0.72rem; background: rgba(10,10,30,0.6); pointer-events: none;">
+    <strong style="color: var(--clr-primary);">TER | QML Quantique</strong> — @ 2026
+  </footer>
+
   <script src="script-js/qml.js"></script>
   <script src="script-js/qml-engine.js"></script>
   <script src="script-js/california.js"></script>
   <script src="script-js/engine-sources.js"></script>
   <script src="script-js/app.js"></script>
   <script src="script-js/engine-view.js"></script>
+  <script src="script-js/mobile-ui.js"></script>
 </body>
 </html>
