@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le modèle d&#x27;approximation quantique · TER QML</title>
+<meta name="description" content="Le modèle amélioré : des couches d&#x27;encodage et des portes entraînables pour approcher des fonctions plus complexes que le sinus.">
+<meta name="theme-color" content="#0B1224">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=202611291432">
+<link rel="stylesheet" href="../assets/page.css?v=202611291432">
+<script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,packages:{"[+]":["braket"]}},loader:{load:["[tex]/braket"]},options:{ignoreHtmlClass:"tex2jax_ignore"},chtml:{scale:0.98}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html" aria-current="page">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a></nav></header>
+<section class="tete"><div class="tete__tache" aria-hidden="true"></div><div class="tete__in">
+<span class="tete__k">Étape 09 / 12 · Partie III · Circuits</span>
+<h1>Le modèle d&#x27;approximation quantique</h1><p>Le modèle amélioré : des couches d&#x27;encodage et des portes entraînables pour approcher des fonctions plus complexes que le sinus.</p></div></section>
+<div class="chap">
+<details class="sommaire" open><summary>Les 12 étapes</summary><nav aria-label="Étapes du cours"><ol><li><a href="01-le-qubit.html"><b>01</b>Le qubit</a></li><li><a href="02-les-portes-quantiques.html"><b>02</b>Les portes quantiques</a></li><li><a href="03-l-encodage-des-donnees.html"><b>03</b>L&#x27;encodage des données</a></li><li><a href="04-la-serie-de-fourier.html"><b>04</b>La série de Fourier</a></li><li><a href="05-la-serie-de-fourier-quantique.html"><b>05</b>De l&#x27;encodage quantique à la série de Fourier quantique</a></li><li><a href="06-premier-modele-a-un-qubit.html"><b>06</b>Premier modèle à un seul qubit</a></li><li><a href="07-les-circuits-quantiques.html"><b>07</b>Les circuits quantiques</a></li><li><a href="08-les-portes-entremelees.html"><b>08</b>Les portes entremêlées</a></li><li><a href="09-le-modele-d-approximation.html" aria-current="page"><b>09</b>Le modèle d&#x27;approximation quantique</a></li><li><a href="10-l-expressivite.html"><b>10</b>L&#x27;expressivité des modèles quantiques</a></li><li><a href="11-l-ansatz.html"><b>11</b>L&#x27;ansatz</a></li><li><a href="12-vers-le-deep-learning.html"><b>12</b>Vers le deep learning</a></li></ol></nav></details>
+<main id="contenu" class="nb">
+<div class="md"><p>Pour montrer l'efficacite de ce modèle nous partirons uniquement sur notre base de modèle mono-qubit avec torch.</p>
+<p>La gestion des poids lui ait automatique et notre gestionaire de circuit quantique lui est en pytorch.</p>
+<p>L'utilisation de pytorch pour le dévellopement de ce modèle et plus que justifier</p>
+</div>
+<div class="md"><h2 id="Le-Mod%C3%A8le-mono-qubit-am%C3%A9lior%C3%A9">Le Modèle mono-qubit amélioré</h2>
+</div>
+<div class="md"><p>Dans une section précedante nous avons remarquer la limite d'expressivité du modèle quantique mono-qubit.</p>
+<p>Et si cette limite ne venais pas du fait que l'on utilise qu'un simple qubit mais plutot de la simplicité du circuit ?</p>
+<p>C'est la thèse que soutient le document de référence.</p>
+</div>
+<div class="md"><p>Nous allons définir le premier modèle mais avant tout nous allons redéfinir les porte essentielle pour le circuit :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[1]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.quantum_circuit <span class="py-k">import</span> *
+
+quantum_circuit.clear_gates()
+
+<span class="py-c"># On définit G(X)</span>
+
+quantum_circuit.add_door(<span class="py-s">"G"</span>, <span class="py-s">"RX(v)"</span>)
+
+<span class="py-c"># On définit S(X)</span>
+
+quantum_circuit.add_door(<span class="py-s">"S"</span>, <span class="py-s">"G(v)"</span>)
+
+<span class="py-c"># On définit W(theta)</span>
+
+quantum_circuit.add_door(<span class="py-s">"W"</span>, <span class="py-s">"RZ(v)-RY(v)-RZ(v)"</span>)
+
+quantum_circuit.add_door(<span class="py-s">"L"</span>, <span class="py-s">"W(v,v,v)-S(v)"</span>)
+
+quantum_circuit.display_gates()</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>| Name     | Code/Function                                 |
+|----------|-----------------------------------------------|
+| I        | quantum_door.I                                |
+| *        | quantum_door.I                                |
+| X        | quantum_door.Pauli_X                          |
+| Y        | quantum_door.Pauli_Y                          |
+| Z        | quantum_door.Pauli_Z                          |
+| H        | quantum_door.Hadamard                         |
+| S        | composite_gate                                |
+| T        | quantum_door.T                                |
+| RX       | quantum_door.RX                               |
+| RY       | quantum_door.RY                               |
+| RZ       | quantum_door.RZ                               |
+| CNOT     | quantum_entangling_gate.CNOT                  |
+| CX       | quantum_entangling_gate.CNOT                  |
+| CCNOT    | quantum_entangling_gate.CCNOT                 |
+| CCX      | quantum_entangling_gate.CCNOT                 |
+| CZ       | quantum_entangling_gate.CZ                    |
+| SWAP     | quantum_entangling_gate.SWAP                  |
+| ISWAP    | quantum_entangling_gate.ISWAP                 |
+| CSWAP    | quantum_entangling_gate.CSWAP                 |
+| GHZ      | quantum_entangling_gate.GHZ                   |
+| G        | composite_gate                                |
+| W        | composite_gate                                |
+| L        | composite_gate                                |</pre></div></figure>
+<div class="md"><p>Maintenant que les portes sont ajoutées, nous allons redéfinir notre modèle quantique mono-qubit, mais adapté à notre simulateur quantique.</p>
+<p>On reprend notre Adam coder en version numpy :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[2]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">class</span> <span class="py-f">AdamOptimizer</span>:
+    <span class="py-k">def</span> <span class="py-f">__init__</span>(<span class="py-b">self</span>, learning_rate=<span class="py-n">0.01</span>, beta1=<span class="py-n">0.9</span>, beta2=<span class="py-n">0.999</span>, epsilon=<span class="py-n">1e-8</span>, delta=<span class="py-n">1e-5</span>):
+        <span class="py-b">self</span>.learning_rate = learning_rate
+        <span class="py-b">self</span>.beta1 = beta1
+        <span class="py-b">self</span>.beta2 = beta2
+        <span class="py-b">self</span>.epsilon = epsilon
+        <span class="py-b">self</span>.delta = delta
+        <span class="py-b">self</span>.t = <span class="py-n">0</span>
+        <span class="py-b">self</span>.m = <span class="py-k">None</span>
+        <span class="py-b">self</span>.v = <span class="py-k">None</span>
+
+    <span class="py-k">def</span> <span class="py-f">compute_gradient</span>(<span class="py-b">self</span>, f, w):
+        grad = <span class="py-b">np</span>.zeros_like(w)
+        <span class="py-k">for</span> idx <span class="py-k">in</span> <span class="py-b">np</span>.ndindex(w.shape):
+            w_plus = <span class="py-b">np</span>.copy(w)
+            w_minus = <span class="py-b">np</span>.copy(w)
+            w_plus[idx] += <span class="py-b">self</span>.delta
+            w_minus[idx] -= <span class="py-b">self</span>.delta
+            grad[idx] = (f(w_plus) - f(w_minus)) / (<span class="py-n">2</span> * <span class="py-b">self</span>.delta)
+        <span class="py-k">return</span> grad
+
+    <span class="py-k">def</span> <span class="py-f">step</span>(<span class="py-b">self</span>, f, w):
+        <span class="py-k">if</span> <span class="py-b">self</span>.m <span class="py-k">is</span> <span class="py-k">None</span>:
+            <span class="py-b">self</span>.m = <span class="py-b">np</span>.zeros_like(w)
+        <span class="py-k">if</span> <span class="py-b">self</span>.v <span class="py-k">is</span> <span class="py-k">None</span>:
+            <span class="py-b">self</span>.v = <span class="py-b">np</span>.zeros_like(w)
+        <span class="py-b">self</span>.t += <span class="py-n">1</span>
+        grad = <span class="py-b">self</span>.compute_gradient(f, w)
+        <span class="py-b">self</span>.m = <span class="py-b">self</span>.beta1 * <span class="py-b">self</span>.m + (<span class="py-n">1</span> - <span class="py-b">self</span>.beta1) * grad
+        <span class="py-b">self</span>.v = <span class="py-b">self</span>.beta2 * <span class="py-b">self</span>.v + (<span class="py-n">1</span> - <span class="py-b">self</span>.beta2) * (grad ** <span class="py-n">2</span>)
+        m_hat = <span class="py-b">self</span>.m / (<span class="py-n">1</span> - <span class="py-b">self</span>.beta1 ** <span class="py-b">self</span>.t)
+        v_hat = <span class="py-b">self</span>.v / (<span class="py-n">1</span> - <span class="py-b">self</span>.beta2 ** <span class="py-b">self</span>.t)
+        w_new = w - <span class="py-b">self</span>.learning_rate * m_hat / (<span class="py-b">np</span>.sqrt(v_hat) + <span class="py-b">self</span>.epsilon)
+        <span class="py-k">return</span> w_new</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button></figure>
+<div class="md"><p>Nous allons reprendre notre modèle mono-qubit mais adapter pour interagir avec notre simulation :</p>
+<p>NB : pour tous détails, consultez les commentaires dans cette section de code ; si une section n'est pas claire, c'est qu'elle a été abordée dans la section du premier modèle quantique.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[3]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">import</span> matplotlib.pyplot <span class="py-k">as</span> <span class="py-b">plt</span>
+
+<span class="py-k">class</span> <span class="py-f">QuantumModel</span>:
+
+    <span class="py-k">def</span> <span class="py-f">__init__</span>(<span class="py-b">self</span>, circuit, gamma):
+
+        <span class="py-b">self</span>.circuit = circuit
+
+        <span class="py-c"># Comptage dynamique du nombre de couches représenté par la forme "v,v,v"</span>
+        <span class="py-b">self</span>.num_layers = <span class="py-b">len</span>(re.findall(<span class="py-s">r"v(?:\s*,\s*v){2}"</span>, circuit))
+
+        <span class="py-b">self</span>.gamma = gamma
+        <span class="py-b">self</span>.weights = <span class="py-n">0.1</span> * <span class="py-b">np</span>.random.randn(<span class="py-b">self</span>.num_layers,<span class="py-n">3</span>)
+        quantum_circuit(circuit.replace(<span class="py-s">'x'</span>, <span class="py-s">'v'</span>)).draw()
+
+
+    <span class="py-c"># interface d'utilisation du simulateur</span>
+    <span class="py-k">def</span> <span class="py-f">_simulate_circuit</span>(<span class="py-b">self</span>, x, weights):
+
+        <span class="py-c"># on récupère les positions pour envoyer les valeurs dynamiquement dans le circuit</span>
+        tokens = re.findall(<span class="py-s">r"v|x"</span>, <span class="py-b">self</span>.circuit)
+
+        <span class="py-c"># on convertit le circuit pour qu'il soit utilisable par le simulateur</span>
+        circuit_str = <span class="py-b">self</span>.circuit.replace(<span class="py-s">'x'</span>, <span class="py-s">'v'</span>)
+
+        <span class="py-c"># On initialise le simulateur</span>
+        simulator = quantum_circuit(circuit_str)
+
+        <span class="py-c"># On convertit tous les poids sous forme de liste pour les aligner dans le circuit quantique</span>
+        flat_weights = weights.flatten()
+
+        <span class="py-c"># liste des valeurs de remplacement avec l'index d'avancement</span>
+        replacement_values = []
+        weight_index = <span class="py-n">0</span>
+
+        <span class="py-c"># position par position, on positionne les valeurs selon les choix exposés dans le circuit</span>
+        <span class="py-k">for</span> token <span class="py-k">in</span> tokens:
+            <span class="py-k">if</span> token == <span class="py-s">'x'</span>:
+                replacement_values.append(<span class="py-b">float</span>(<span class="py-b">self</span>.gamma * x))
+            <span class="py-k">else</span>:
+                replacement_values.append(<span class="py-b">float</span>(flat_weights[weight_index]))
+                weight_index += <span class="py-n">1</span>
+
+        <span class="py-c"># On les introduit dans le circuit</span>
+        simulator.replace_values(replacement_values)
+
+        <span class="py-c"># On récupère les qubits de mesures après leur passage dans le circuit</span>
+        qubits = simulator.apply_circuit()  <span class="py-c"># Renvoie la liste des états de chacun des qubits</span>
+
+        pauliZ = <span class="py-b">np</span>.array([[<span class="py-n">1</span>,  <span class="py-n">0</span>],
+                   [<span class="py-n">0</span>, -<span class="py-n">1</span>]], dtype=complex)
+
+        <span class="py-k">def</span> <span class="py-f">expval_z</span>(psi):
+            psi = psi / <span class="py-b">np</span>.linalg.norm(psi)   <span class="py-c"># s’assure que psi est normalisé</span>
+            <span class="py-k">return</span> <span class="py-b">np</span>.vdot(psi, pauliZ @ psi).real
+        mesure = <span class="py-b">np</span>.<span class="py-b">sum</span>([(expval_z(q)) <span class="py-k">for</span> q <span class="py-k">in</span> qubits])
+
+        <span class="py-k">return</span> mesure
+
+
+
+    <span class="py-c"># fonction de forward dans le ciruit</span>
+    <span class="py-k">def</span> <span class="py-f">forward</span>(<span class="py-b">self</span>, x):
+        outputs = []
+        <span class="py-c"># On place tous les x dans le circuit, les uns après les autres, pour l'entraînement</span>
+        <span class="py-k">for</span> x_i <span class="py-k">in</span> x:
+            outputs.append(<span class="py-b">self</span>._simulate_circuit(x_i, <span class="py-b">self</span>.weights))
+        <span class="py-k">return</span> <span class="py-b">np</span>.array(outputs)
+
+    <span class="py-k">def</span> <span class="py-f">square_loss</span>(<span class="py-b">self</span>, targets, predictions):
+        loss = <span class="py-b">np</span>.mean((targets - predictions)**<span class="py-n">2</span>)
+        <span class="py-k">return</span> <span class="py-n">0.5</span> * loss
+
+    <span class="py-k">def</span> <span class="py-f">compute_loss</span>(<span class="py-b">self</span>, x_batch, y_batch, weights=<span class="py-k">None</span>):
+        <span class="py-k">if</span> weights <span class="py-k">is</span> <span class="py-k">None</span>:
+            weights = <span class="py-b">self</span>.weights
+
+        preds = []
+
+        <span class="py-c"># Application du circuit sur chaque élément de x_batch</span>
+        <span class="py-k">for</span> x_i <span class="py-k">in</span> x_batch:
+            preds.append(<span class="py-b">self</span>._simulate_circuit(x_i, weights))
+
+        <span class="py-c"># Retourne la perte quadratique</span>
+        <span class="py-k">return</span> <span class="py-b">self</span>.square_loss(y_batch, preds)
+
+    <span class="py-k">def</span> <span class="py-f">load_weights</span>(<span class="py-b">self</span>, weights):
+        <span class="py-b">self</span>.weights = weights.copy()
+
+
+    <span class="py-k">def</span> <span class="py-f">train</span>(<span class="py-b">self</span>, target_function, linespace=(-<span class="py-n">6</span>,<span class="py-n">6</span>), number_points=<span class="py-n">100</span>,
+          steps=<span class="py-n">1000</span>, learning_rate=<span class="py-n">0.3</span>, batch_size=<span class="py-n">25</span>, plot=<span class="py-k">True</span>):
+
+        x = <span class="py-b">np</span>.linspace(linespace[<span class="py-n">0</span>], linespace[<span class="py-n">1</span>], number_points, dtype=<span class="py-b">np</span>.float32)
+        y = <span class="py-b">np</span>.array([target_function(x_) <span class="py-k">for</span> x_ <span class="py-k">in</span> x], dtype=<span class="py-b">np</span>.float32)
+        optimizer = AdamOptimizer(learning_rate=learning_rate)
+        cost_history = []
+
+        <span class="py-k">for</span> step <span class="py-k">in</span> <span class="py-b">range</span>(steps):
+            indices = <span class="py-b">np</span>.random.choice(<span class="py-b">len</span>(x), batch_size, replace=<span class="py-k">False</span>)
+            x_batch = x[indices]
+            y_batch = y[indices]
+
+            <span class="py-k">def</span> <span class="py-f">loss_closure</span>(w):
+                <span class="py-k">return</span> <span class="py-b">self</span>.compute_loss(x_batch, y_batch, weights=w)
+
+            <span class="py-b">self</span>.weights = optimizer.step(loss_closure, <span class="py-b">self</span>.weights)
+            loss_value = <span class="py-b">self</span>.compute_loss(x_batch, y_batch)
+            cost_history.append(loss_value)
+            <span class="py-k">if</span>((step+<span class="py-n">1</span>) % <span class="py-n">10</span> == <span class="py-n">0</span>):
+                <span class="py-b">print</span>(<span class="py-s">f"Step {step + 1}: Loss = {loss_value:.6f}"</span>)
+
+
+        <span class="py-k">if</span> plot:
+            <span class="py-b">plt</span>.figure(figsize=(<span class="py-n">12</span>, <span class="py-n">5</span>))
+
+            <span class="py-b">plt</span>.subplot(<span class="py-n">1</span>, <span class="py-n">2</span>, <span class="py-n">1</span>)
+            <span class="py-b">plt</span>.plot(<span class="py-b">range</span>(<span class="py-b">len</span>(cost_history)), cost_history, label=<span class="py-s">"Loss"</span>, linewidth=<span class="py-n">2</span>)
+            <span class="py-b">plt</span>.title(<span class="py-s">"Évolution de la Loss (Adam)"</span>)
+            <span class="py-b">plt</span>.xlabel(<span class="py-s">"Itération"</span>)
+            <span class="py-b">plt</span>.ylabel(<span class="py-s">"Loss"</span>)
+            <span class="py-b">plt</span>.legend()
+
+            <span class="py-b">plt</span>.subplot(<span class="py-n">1</span>, <span class="py-n">2</span>, <span class="py-n">2</span>)
+            <span class="py-b">plt</span>.plot(x, y, label=<span class="py-s">"Fonction cible"</span>, linewidth=<span class="py-n">2</span>)
+            <span class="py-b">plt</span>.plot(x, <span class="py-b">self</span>.forward(x), <span class="py-s">'--'</span>, label=<span class="py-s">"Prédiction"</span>, linewidth=<span class="py-n">2</span>)
+            <span class="py-b">plt</span>.title(<span class="py-s">"Approximation de la fonction"</span>)
+            <span class="py-b">plt</span>.xlabel(<span class="py-s">"x"</span>)
+            <span class="py-b">plt</span>.ylabel(<span class="py-s">"Valeur"</span>)
+            <span class="py-b">plt</span>.legend()
+
+            <span class="py-b">plt</span>.tight_layout()
+            <span class="py-b">plt</span>.show()
+
+        <span class="py-k">return</span> cost_history, <span class="py-b">self</span>.weights</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button></figure>
+<div class="md"><p>Nous définissons une fonction d'approximation pour simplifier la mise en place d'exemples, qui va initialiser les fonctions, les modèles et leur entraînement rapidement en regroupant tous les hyperparamètres.</p>
+<ul>
+<li><em>function</em> : fonction à approximer</li>
+<li><em>circuit</em> : circuit support dans le simulateur</li>
+<li><em>linespace</em> : espace de la fonction à approximer</li>
+<li><em>number_points</em> : nombre de points dans la fonction</li>
+<li><em>gamma</em> : gamma</li>
+<li><em>steps</em> : nombre d'étapes d'entraînement</li>
+<li><em>learning_rate</em> : taux d'apprentissage du modèle</li>
+</ul>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[4]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">def</span> <span class="py-f">approximate</span>(
+        function,
+        circuit,
+        linespace,
+        number_points,
+        gamma,
+        steps,
+        learning_rate,
+    ):
+
+    quantum_model = QuantumModel(circuit, gamma)
+    quantum_model.train(function, linespace=linespace, number_points=number_points,
+                          steps=steps, learning_rate=learning_rate, batch_size=<span class="py-n">25</span>, plot=<span class="py-k">True</span>)</code></pre></figure>
+<div class="md"><p>Nous définissons le circuit pour une fonction sinus de base comme dans le premier modèle  :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[5]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">def</span> <span class="py-f">sin</span>(x):
+    <span class="py-k">return</span> <span class="py-b">np</span>.sin(x)
+
+<span class="py-c"># Définition du circuit avec un layer pour approximer la fonction sinus</span>
+num_layer = <span class="py-n">1</span>
+circuit = (<span class="py-s">"L(v,v,v,x)-"</span> * num_layer) + <span class="py-s">"W(v,v,v)"</span>
+
+<span class="py-c"># Lancement de l'approximation</span>
+
+approximate(
+        sin,
+        circuit,
+        linespace = (-<span class="py-n">6</span>,<span class="py-n">6</span>),
+        number_points = <span class="py-n">100</span>,
+        gamma = <span class="py-n">1</span>,
+        steps = <span class="py-n">100</span>,
+        learning_rate = <span class="py-n">0.3</span>,
+    )</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]—[W(0j,—0j,—0j)]—&gt; M
+
+Step 10: Loss = 0.066257
+Step 20: Loss = 0.005692
+Step 30: Loss = 0.008230
+Step 40: Loss = 0.000472
+Step 50: Loss = 0.001271
+Step 60: Loss = 0.000409
+Step 70: Loss = 0.000045
+Step 80: Loss = 0.000004
+Step 90: Loss = 0.000016
+Step 100: Loss = 0.000010</pre><figure><img src="img/09-01.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 5"></figure></div></figure>
+<div class="md"><h2 id="Introduction-d'une-fonction-plus-compexe-%C3%A0-approximer">Introduction d'une fonction plus complexe à approximer</h2>
+</div>
+<div class="md"><p>Nous définissons une fonction inspirée du document en question pour réaliser son approximation :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[6]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+<span class="py-k">def</span> <span class="py-f">coefficients_conjugue_symetrique</span>(x):
+    n_values = <span class="py-b">np</span>.arange(-<span class="py-n">5</span>, <span class="py-n">6</span>)
+    c_n = <span class="py-b">np</span>.array([
+        <span class="py-n">2</span> * (<span class="py-n">0.05</span> + <span class="py-n">0.05j</span>) <span class="py-k">if</span> n &lt; <span class="py-n">0</span> <span class="py-k">else</span> (<span class="py-n">0</span> <span class="py-k">if</span> n == <span class="py-n">0</span> <span class="py-k">else</span> <span class="py-n">2</span> * (<span class="py-n">0.05</span> - <span class="py-n">0.05j</span>))
+        <span class="py-k">for</span> n <span class="py-k">in</span> n_values
+    ])
+    fourier_sum = <span class="py-b">np</span>.<span class="py-b">sum</span>(c_n * <span class="py-b">np</span>.exp(<span class="py-n">2j</span> * n_values * x))
+    f_value = <span class="py-b">np</span>.real(fourier_sum)
+    <span class="py-k">return</span> f_value * <span class="py-n">0.65</span>
+
+<span class="py-c"># Génération des valeurs de x</span>
+x_values = <span class="py-b">np</span>.linspace(<span class="py-n">0</span>,<span class="py-n">6</span>,<span class="py-n">400</span>)
+y_values = <span class="py-b">np</span>.array([coefficients_conjugue_symetrique(x) <span class="py-k">for</span> x <span class="py-k">in</span> x_values])
+
+<span class="py-c"># Affichage avec Matplotlib</span>
+<span class="py-b">plt</span>.figure(figsize=(<span class="py-n">8</span>, <span class="py-n">5</span>))
+<span class="py-b">plt</span>.plot(x_values, y_values, label=<span class="py-s">"Approximation de Fourier"</span>, linewidth=<span class="py-n">2</span>)
+<span class="py-b">plt</span>.title(<span class="py-s">"Affichage de la fonction à coefficients conjuguées symetriques"</span>)
+<span class="py-b">plt</span>.xlabel(<span class="py-s">"x"</span>)
+<span class="py-b">plt</span>.ylabel(<span class="py-s">"Valeur de la fonction"</span>)
+<span class="py-b">plt</span>.legend()
+<span class="py-b">plt</span>.grid()
+<span class="py-b">plt</span>.show()</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><figure><img src="img/09-02.webp" width="702" height="471" loading="lazy" alt="Graphique produit par la cellule 6"></figure></div></figure>
+<div class="md"><p>On lance l'approximation avec le modèle précédent avec un $\theta$ à 10 causé par les 10 oscillations.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[7]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>approximate(
+        coefficients_conjugue_symetrique,
+        circuit,
+        linespace = (<span class="py-n">0</span>,<span class="py-n">6</span>),
+        number_points = <span class="py-n">400</span>,
+        gamma = <span class="py-n">10</span>,
+        steps = <span class="py-n">200</span>,
+        learning_rate = <span class="py-n">0.05</span>,
+    )</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]—[W(0j,—0j,—0j)]—&gt; M
+
+Step 10: Loss = 0.197139
+Step 20: Loss = 0.196813
+Step 30: Loss = 0.162784
+Step 40: Loss = 0.147704
+Step 50: Loss = 0.041963
+Step 60: Loss = 0.032243
+Step 70: Loss = 0.020899
+Step 80: Loss = 0.053562
+Step 90: Loss = 0.034246
+Step 100: Loss = 0.034923
+Step 110: Loss = 0.033683
+Step 120: Loss = 0.038403
+Step 130: Loss = 0.034334
+Step 140: Loss = 0.020911
+Step 150: Loss = 0.014681
+Step 160: Loss = 0.020456
+Step 170: Loss = 0.027672
+Step 180: Loss = 0.044442
+Step 190: Loss = 0.044118
+Step 200: Loss = 0.049012</pre><figure><img src="img/09-03.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 7"></figure></div></figure>
+<div class="md"><p>L'approximation n'est pas possible, comme vu dans le document de référence.</p>
+<p>On augmente le nombre de layer à 3 avec un gamme reduit à 4</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[8]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition du circuit avec un layer pour approximer la à coefficients conjuguées</span>
+num_layer = <span class="py-n">3</span>
+circuit = (<span class="py-s">"L(v,v,v,x)-"</span> * num_layer) + <span class="py-s">"W(v,v,v)"</span>
+
+<span class="py-c"># Lancement de l'approximation</span>
+
+approximate(
+        coefficients_conjugue_symetrique,
+        circuit,
+        linespace = (<span class="py-n">0</span>,<span class="py-n">6</span>),
+        number_points = <span class="py-n">400</span>,
+        gamma = <span class="py-n">4</span>,
+        steps = <span class="py-n">200</span>,
+        learning_rate = <span class="py-n">0.05</span>,
+    )</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—[W(0j,—0j,—0j)]—&gt; M
+
+Step 10: Loss = 0.139005
+Step 20: Loss = 0.044723
+Step 30: Loss = 0.038059
+Step 40: Loss = 0.026363
+Step 50: Loss = 0.048655
+Step 60: Loss = 0.033963
+Step 70: Loss = 0.029931
+Step 80: Loss = 0.030135
+Step 90: Loss = 0.030490
+Step 100: Loss = 0.021197
+Step 110: Loss = 0.026872
+Step 120: Loss = 0.019856
+Step 130: Loss = 0.024205
+Step 140: Loss = 0.020365
+Step 150: Loss = 0.013713
+Step 160: Loss = 0.031079
+Step 170: Loss = 0.031211
+Step 180: Loss = 0.020459
+Step 190: Loss = 0.026033
+Step 200: Loss = 0.038684</pre><figure><img src="img/09-04.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 8"></figure></div></figure>
+<div class="md"><p>La encore la modèle n'est pas assez performant pour approximer la fonction on passse avec un layer fixé à 5 et un gamma fixé à 2</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[9]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition du circuit avec un layer pour approximer la fonction à coefficients conjuguées</span>
+num_layer = <span class="py-n">5</span>
+circuit = (<span class="py-s">"L(v,v,v,x)-"</span> * num_layer) + <span class="py-s">"W(v,v,v)"</span>
+
+<span class="py-c"># Lancement de l'approximation</span>
+
+approximate(
+        coefficients_conjugue_symetrique,
+        circuit,
+        linespace = (<span class="py-n">0</span>,<span class="py-n">6</span>),
+        number_points = <span class="py-n">400</span>,
+        gamma = <span class="py-n">2</span>,
+        steps = <span class="py-n">200</span>,
+        learning_rate = <span class="py-n">0.05</span>,
+    )</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—[W(0j,—0j,—0j)]—&gt; M
+
+Step 10: Loss = 0.032747
+Step 20: Loss = 0.035440
+Step 30: Loss = 0.011273
+Step 40: Loss = 0.004322
+Step 50: Loss = 0.002460
+Step 60: Loss = 0.001147
+Step 70: Loss = 0.000487
+Step 80: Loss = 0.000118
+Step 90: Loss = 0.000046
+Step 100: Loss = 0.000006
+Step 110: Loss = 0.000014
+Step 120: Loss = 0.000003
+Step 130: Loss = 0.000001
+Step 140: Loss = 0.000001
+Step 150: Loss = 0.000001
+Step 160: Loss = 0.000000
+Step 170: Loss = 0.000000
+Step 180: Loss = 0.000000
+Step 190: Loss = 0.000000
+Step 200: Loss = 0.000000</pre><figure><img src="img/09-05.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 9"></figure></div></figure>
+<div class="md"><p>La complexité d'un circuit peut permettre d'offrir la possibilité d'approximer des fonctions plus complexes, mais nous pouvons l'améliorer et le rendre plus rapide en séparant les calculs entre plusieurs couches de qubits.</p>
+</div>
+<div class="md"><h2 id="Les-circuits-multi-qubits">Les circuits multi-qubits</h2>
+</div>
+<div class="md"><p>Maintenant, nous allons passer à l'approximation de modèle avec des circuits avec plusieurs qubits.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[10]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>circuit =  <span class="py-s">"""
+L(v,v,v,x)-CX#1-L(v,v,v,x)-I
+L(v,v,v,x)-CX#2-L(v,v,v,x)-CX#1
+L(v,v,v,x)-I-L(v,v,v,x)-CX#2
+"""</span>
+
+
+<span class="py-c"># Lancement de l'approximation</span>
+
+approximate(
+        sin,
+        circuit,
+        linespace = (-<span class="py-n">6</span>,<span class="py-n">6</span>),
+        number_points = <span class="py-n">100</span>,
+        gamma = <span class="py-n">1</span>,
+        steps = <span class="py-n">100</span>,
+        learning_rate = <span class="py-n">0.8</span>,
+    )</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]—————————&gt; M
+|1⟩—[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]——⊕——&gt; M    
+|2⟩—[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]——⬤——&gt; M
+
+Step 10: Loss = 0.019981
+Step 20: Loss = 0.004049
+Step 30: Loss = 0.001505
+Step 40: Loss = 0.000124
+Step 50: Loss = 0.000110
+Step 60: Loss = 0.000045
+Step 70: Loss = 0.000030
+Step 80: Loss = 0.000010
+Step 90: Loss = 0.000004
+Step 100: Loss = 0.000001</pre><figure><img src="img/09-06.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 10"></figure></div></figure>
+<div class="md"><p>On voit bien que l'approximation est correcte.</p>
+<p>On essaie à présent d'approximer la fonction à coefficients conjugées symetriques</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[11]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>approximate(
+        coefficients_conjugue_symetrique,
+        circuit,
+        linespace = (<span class="py-n">0</span>,<span class="py-n">6</span>),
+        number_points = <span class="py-n">400</span>,
+        gamma = <span class="py-n">4</span>,
+        steps = <span class="py-n">200</span>,
+        learning_rate = <span class="py-n">0.05</span>,
+    )</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]—————————&gt; M
+|1⟩—[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]——⊕——&gt; M    
+|2⟩—[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]——⬤——&gt; M
+
+Step 10: Loss = 0.040061
+Step 20: Loss = 0.033915
+Step 30: Loss = 0.043713
+Step 40: Loss = 0.024378
+Step 50: Loss = 0.035843
+Step 60: Loss = 0.028110
+Step 70: Loss = 0.011891
+Step 80: Loss = 0.023405
+Step 90: Loss = 0.033903
+Step 100: Loss = 0.019982
+Step 110: Loss = 0.041390
+Step 120: Loss = 0.029274
+Step 130: Loss = 0.030662
+Step 140: Loss = 0.024480
+Step 150: Loss = 0.025422
+Step 160: Loss = 0.020977
+Step 170: Loss = 0.029703
+Step 180: Loss = 0.027254
+Step 190: Loss = 0.018109
+Step 200: Loss = 0.016111</pre><figure><img src="img/09-07.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 11"></figure></div></figure>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[12]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>circuit = <span class="py-s">"""
+L(v,v,v,x)-CX#1-L(v,v,v,x)-I-L(v,v,v,x)-I-L(v,v,v,x)-I-L(v,v,v,x)
+L(v,v,v,x)-CX#2-L(v,v,v,x)-I-L(v,v,v,x)-CX#1-L(v,v,v,x)-I-L(v,v,v,x)
+L(v,v,v,x)-I    -L(v,v,v,x)-CX#1-L(v,v,v,x)-CX#2-L(v,v,v,x)-I-L(v,v,v,x)
+L(v,v,v,x)-I    -L(v,v,v,x)-CX#2-L(v,v,v,x)-I    -L(v,v,v,x)-CX#1-L(v,v,v,x)
+L(v,v,v,x)-I    -L(v,v,v,x)-I    -L(v,v,v,x)-I    -L(v,v,v,x)-CX#2-L(v,v,v,x)
+"""</span>
+
+approximate(
+    coefficients_conjugue_symetrique,
+    circuit,
+    linespace = (<span class="py-n">0</span>,<span class="py-n">6</span>),
+    number_points = <span class="py-n">400</span>,
+    gamma = <span class="py-n">2</span>,
+    steps = <span class="py-n">120</span>,
+    learning_rate = <span class="py-n">0.05</span>
+)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]—&gt; M
+|1⟩—[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]—&gt; M    
+|2⟩—[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]—&gt; M    
+|3⟩—[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]—&gt; M    
+|4⟩—[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]—&gt; M
+
+Step 10: Loss = 0.016972
+Step 20: Loss = 0.006287
+Step 30: Loss = 0.001992
+Step 40: Loss = 0.000892
+Step 50: Loss = 0.000354
+Step 60: Loss = 0.000878
+Step 70: Loss = 0.000283
+Step 80: Loss = 0.000390
+Step 90: Loss = 0.000191
+Step 100: Loss = 0.000065
+Step 110: Loss = 0.000093
+Step 120: Loss = 0.000052</pre><figure><img src="img/09-08.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 12"></figure></div></figure>
+<nav class="suite" aria-label="Chapitres voisins"><a class="precedent" href="08-les-portes-entremelees.html"><span>← Étape 08</span>Les portes entremêlées</a><a class="suivant" href="10-l-expressivite.html"><span>Étape 10 →</span>L&#x27;expressivité des modèles quantiques</a></nav>
+</main></div>
+<footer class="pied-page"><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
+<script src="../assets/coloration.js?v=202611291432"></script>
+<script src="../assets/python.js?v=202611291432"></script>
+<script src="../assets/cours.js?v=202611291432"></script>
+</body>
+</html>

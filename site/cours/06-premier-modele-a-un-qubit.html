@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Premier modèle à un seul qubit · TER QML</title>
+<meta name="description" content="Un premier modèle complet à un seul qubit, W · S(x) · W, entraîné pour approcher une fonction, en NumPy puis en PyTorch.">
+<meta name="theme-color" content="#0B1224">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=202611291432">
+<link rel="stylesheet" href="../assets/page.css?v=202611291432">
+<script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,packages:{"[+]":["braket"]}},loader:{load:["[tex]/braket"]},options:{ignoreHtmlClass:"tex2jax_ignore"},chtml:{scale:0.98}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html" aria-current="page">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a></nav></header>
+<section class="tete"><div class="tete__tache" aria-hidden="true"></div><div class="tete__in">
+<span class="tete__k">Étape 06 / 12 · Partie II · De l&#x27;encodage à Fourier</span>
+<h1>Premier modèle à un seul qubit</h1><p>Un premier modèle complet à un seul qubit, W · S(x) · W, entraîné pour approcher une fonction, en NumPy puis en PyTorch.</p></div></section>
+<div class="chap">
+<details class="sommaire" open><summary>Les 12 étapes</summary><nav aria-label="Étapes du cours"><ol><li><a href="01-le-qubit.html"><b>01</b>Le qubit</a></li><li><a href="02-les-portes-quantiques.html"><b>02</b>Les portes quantiques</a></li><li><a href="03-l-encodage-des-donnees.html"><b>03</b>L&#x27;encodage des données</a></li><li><a href="04-la-serie-de-fourier.html"><b>04</b>La série de Fourier</a></li><li><a href="05-la-serie-de-fourier-quantique.html"><b>05</b>De l&#x27;encodage quantique à la série de Fourier quantique</a></li><li><a href="06-premier-modele-a-un-qubit.html" aria-current="page"><b>06</b>Premier modèle à un seul qubit</a></li><li><a href="07-les-circuits-quantiques.html"><b>07</b>Les circuits quantiques</a></li><li><a href="08-les-portes-entremelees.html"><b>08</b>Les portes entremêlées</a></li><li><a href="09-le-modele-d-approximation.html"><b>09</b>Le modèle d&#x27;approximation quantique</a></li><li><a href="10-l-expressivite.html"><b>10</b>L&#x27;expressivité des modèles quantiques</a></li><li><a href="11-l-ansatz.html"><b>11</b>L&#x27;ansatz</a></li><li><a href="12-vers-le-deep-learning.html"><b>12</b>Vers le deep learning</a></li></ol></nav></details>
+<main id="contenu" class="nb">
+<div class="md"><p>Nous avons démontré mathématiquement que la fonction d'encodage peut être exprimée comme une série de Fourier avec des portes quantiques.</p>
+<p>C'est dans cette partie que nous allons définir toutes les subtilités du modèle pour approximer une fonction.</p>
+<p>Mais un seul qubit ne peut pas traiter suffisamment de poids pour approximer n'importe quel type de fonction.</p>
+<p>Pour l'heure, on ne peut qu'approximer une fonction trigonométrique élémentaire ($\cos(x)$ ou $\sin(x)$), comme pour la série de Fourier implémentée dans la section précédente, à cause du nombre de poids que l'on peut traiter sur le modèle.</p>
+<p>Cette section va être articulée autour de trois implémentations de modèles que l'on va comparer selon deux axes : la performance et la rapidité.</p>
+</div>
+<div class="md"><h2 id="D%C3%A9finition-du-mod%C3%A8le-quantique-avec-un-qubit">Définition du modèle quantique avec un qubit</h2>
+</div>
+<div class="md"><p>Notre modèle quantique est identique à celui que l'on peut retrouver dans l'article rédigé par son auteur, mais la grande différence est que la gestion des circuits quantiques et de notre simple qubit est manuelle.</p>
+<p>Vous pouvez retrouver son implémentation <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://github.com/XanaduAI/expressive_power_of_quantum_models/blob/master/tutorial_expressivity_fourier_series.ipynb">ici</a>. Nous allons en produire deux versions : une version avec notre gestion manuelle des poids et une autre version avec la gestion des poids par PyTorch.</p>
+<h3 id="$S(x)$">$S(x)$</h3><p>$S(x)$, pour notre modèle c'est simplement notre fonction $G(x)$ définie avec l'opérateur $H$, avec son $\sigma$ fixé sur $x$ pour obtenir $R_x$.</p>
+<p>On fait le scale sur les inputs $x$ avec $\gamma$ et on l'applique sur le qubit.</p>
+<p>Maintenant, présentons notre porte d'encodage $S(x)$ :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[1]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.quantum_doors <span class="py-k">import</span> *
+<span class="py-k">from</span> source.quantum_fourier_serie <span class="py-k">import</span> *
+
+<span class="py-c"># Définition de S(x)</span>
+<span class="py-k">def</span> <span class="py-f">S</span>(qubit, x, gamma):
+    <span class="py-k">return</span> quantum_door.RX(qubit, quantum_encoding.x_tilde(x, gamma))</code></pre></figure>
+<div class="md"><p>Et sa version Torch :</p>
+<p><strong>Nb : Toutes les portes présentées dans les anciens notebooks sont refaites dans une version Torch. Elles sont reconnaissables grâce au préfixe "torch" dans le nom des méthodes.</strong></p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[2]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">def</span> <span class="py-f">torch_S</span>(qubit, x, gamma):
+    <span class="py-k">return</span> quantum_door.torch_RX(qubit, quantum_encoding.x_tilde(x, gamma))</code></pre></figure>
+<div class="md"><h2 id="La-boucle-de-contr%C3%B4le-classique">La boucle de contrôle classique</h2><p>On va prendre $U(x)$ et faire les rotations avec les différentes portes qui la composent selon les poids sur le qubit choisi pour entraîner le modèle.</p>
+<p>Pour rappel :</p>
+<p>$$ U(x) = W^{(2)} G(x) W^{(1)} $$</p>
+<p>On va faire passer le qubit dans chacune de ses portes et chaque porte $W$ correspond à un triplet d'angles : ($\phi$, $\theta$, $\omega$).</p>
+<p>Pour observer le qubit, on va opérer une mesure de <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://qnlab-ustc.github.io/SimQN/tutorials.models.qubit.html">l'observable Pauli-Z</a>. En termes simples, on prend la partie réelle du passage par produit scalaire hermitien du qubit par la matrice Pauli-Z.</p>
+<p><strong>Nb</strong> : On peut utiliser d'autres matrices de sortie, mais il faut savoir que la matrice Pauli-Z reste l'une des plus communes pour réaliser une observation sur l'état des qubits après leur avoir appliqué des opérations.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[3]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+<span class="py-c"># Définition de la boucle de traitement de données quantiques</span>
+
+<span class="py-k">def</span> <span class="py-f">serial_quantum_model</span>(qubit, weights, gamma, x=<span class="py-k">None</span>):
+
+    <span class="py-c"># On applique les portes sur le qubit avec les poids qui lui sont associés</span>
+
+    <span class="py-k">for</span> param <span class="py-k">in</span> weights[:-<span class="py-n">1</span>]:
+
+        qubit = quantum_encoding.W(qubit, param)
+
+        qubit = S(qubit, x, gamma)
+
+    qubit = quantum_encoding.W(qubit, weights[-<span class="py-n">1</span>])
+
+    <span class="py-c"># On effectue une mesure de l'observable Pauli-Z</span>
+    <span class="py-k">return</span> <span class="py-b">np</span>.real(<span class="py-b">np</span>.vdot(qubit, quantum_door.Pauli_Z(qubit)))</code></pre></figure>
+<div class="md"><p>Et sa version Torch :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[4]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">def</span> <span class="py-f">torch_serial_quantum_model</span>(qubit, weights, gamma, x=<span class="py-k">None</span>):
+
+    <span class="py-c"># On applique les portes sur le qubit avec les poids qui lui sont associés</span>
+    <span class="py-k">for</span> param <span class="py-k">in</span> weights[:-<span class="py-n">1</span>]:
+        qubit = quantum_encoding.torch_W(qubit, param)
+        qubit = torch_S(qubit, x, gamma)
+
+    qubit = quantum_encoding.torch_W(qubit, weights[-<span class="py-n">1</span>])
+
+    <span class="py-c"># On effectue une mesure de l'observable Pauli-Z</span>
+    expectation = <span class="py-b">torch</span>.real(<span class="py-b">torch</span>.vdot(qubit, quantum_door.torch_Pauli_Z(qubit)))
+    <span class="py-k">return</span> expectation</code></pre></figure>
+<div class="md"><h2 id="D%C3%A9finition-du-mod%C3%A8le-quantique-sur-la-base-de-Fourier">Définition du modèle quantique sur la base de Fourier</h2>
+</div>
+<div class="md"><p>Avec la reformulation de $U(x)$ que nous avons faite dans la section précédente, la formule de Fourier nous sert directement de modèle,<br>
+étant équivalente à $U(x)$, qui est un modèle quantique à part entière.</p>
+<p><strong>Nb : À la différence du modèle quantique classique à un qubit $U(x)$, notre modèle reposant sur la série de Fourier n'opère pas avec un qubit.<br>
+Il approxime lui-même en se basant sur les angles appliqués aux poids qui lui sont transmis, et sa fonction de coût repose uniquement sur une fonction Adam que nous présenterons après.</strong></p>
+<p>En voici une implémntation :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[5]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">def</span> <span class="py-f">fourier_model</span>(qubit, weights, gamma, x=<span class="py-k">None</span>):
+    <span class="py-k">return</span> quatum_fourrier_serie.fourier(x,weights[<span class="py-n">0</span>],weights[-<span class="py-n">1</span>],gamma).real</code></pre></figure>
+<div class="md"><h2 id="Fonctions-%C3%A9l%C3%A9mentaires-du-mod%C3%A8le">Fonctions élémentaires du modèle</h2>
+</div>
+<div class="md"><h3 id="Fonction-de-square_loss-et-cost">Fonction de square_loss et cost</h3>
+</div>
+<div class="md"><p>Dans un souci expérimental, pour pouvoir retrouver la même valeur que celle obtenue par la personne référente qui a rédigé cet article. Nous nous permettons de copier-coller ses fonctions de cost et square_loss afin de nous comparer d'un point de vue reproductibilité et de mise en condition. Le but de tester notre implémentation et la validité de nos résultats.</p>
+<p>La boucle d'entraînement de notre modèle est par ailleurs grandement inspirée de celle implémentée dans son GitHub de référence. Il va de soi que l'utilisation de PennyLane est absente dans notre cas.</p>
+<p>Le code de référence peut être retrouver ici : <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://github.com/XanaduAI/expressive_power_of_quantum_models/blob/master/tutorial_expressivity_fourier_series.ipynb">https://github.com/XanaduAI/expressive_power_of_quantum_models/blob/master/tutorial_expressivity_fourier_series.ipynb</a></p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[6]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">def</span> <span class="py-f">square_loss</span>(targets, predictions):
+    loss = <span class="py-n">0</span>
+    <span class="py-k">for</span> t, p <span class="py-k">in</span> <span class="py-b">zip</span>(targets, predictions):
+        loss = loss + (t - p) ** <span class="py-n">2</span>
+    loss = loss / <span class="py-b">len</span>(targets)
+    <span class="py-k">return</span> <span class="py-n">0.5</span>*loss
+
+<span class="py-k">def</span> <span class="py-f">cost</span>(qubit, weights, gamma,x, y, encoding_model):
+    predictions = [encoding_model(qubit, weights, gamma, x_i) <span class="py-k">for</span> x_i <span class="py-k">in</span> x]
+    <span class="py-k">return</span> square_loss(y, predictions).real</code></pre></figure>
+<div class="md"><h3 id="Fonction-d'optimisation-des-poids">Fonction d'optimisation des poids</h3>
+</div>
+<div class="md"><p>Dans le cadre de notre simulation, nous prenons la décision de mettre en place un AdamOptimizer fait "main", afin de le comparer avec une gestion des poids via Torch.</p>
+<p>Par conséquent, nous devons coder une fonction pour calibrer les poids ; elle reste classique mais optimisée pour le calibrage des poids matriciels dans notre cas.</p>
+<p>Elle ne prend pas en compte la structure quantique.</p>
+<p>Nous mettrons un autre modèle basé sur PyTorch par la suite.</p>
+<p>Pour l'heure, notre fonction de booste est inspirer de <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://docs.pennylane.ai/en/stable/_modules/pennylane/optimize/adam.html">Adaboost-pennylanne</a></p>
+<p>Voici la structure du mdèle d'optimisation :</p>
+<ul>
+<li>self.learning_rate : comme son nom l'indique son taux d'apprentissage, la vitesse de mise à jour des poids dans le modèle</li>
+<li>self.beta1 : variable qui sert à lisser l'apprentissage</li>
+<li>self.beta2 : comme beta1, il sert à lisser l'apprentissage</li>
+<li>self.epsilon :  nombre de stabilisation numérique</li>
+<li>self.delta :  perturbation pour le calcul du gradient</li>
+<li>self.counterTurn : conteur d'itteration pour les mise à jour</li>
+<li>self.averageExponetiel : moyenne exponentielle des gradeitn qui est cumulé sur les itteration</li>
+<li>self.averageExmpentielControlled : moyenne exponenatielle maitriser par le lissage de l'apprentissage</li>
+</ul>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[7]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+<span class="py-k">class</span> <span class="py-f">AdamOptimizer</span>:
+
+    <span class="py-c"># Initialisation du modèle avec ses composantes</span>
+    <span class="py-k">def</span> <span class="py-f">__init__</span>(<span class="py-b">self</span>, learning_rate=<span class="py-n">0.01</span>, beta1=<span class="py-n">0.9</span>, beta2=<span class="py-n">0.999</span>, eps=<span class="py-n">1e-8</span>, delta=<span class="py-n">1e-5</span>):
+        <span class="py-b">self</span>.learning_rate = learning_rate
+        <span class="py-b">self</span>.beta1 = beta1
+        <span class="py-b">self</span>.beta2 = beta2
+        <span class="py-b">self</span>.epsilon = eps
+        <span class="py-b">self</span>.delta = delta
+        <span class="py-b">self</span>.counterTurn = <span class="py-n">0</span>
+        <span class="py-b">self</span>.averageExponetiel = <span class="py-k">None</span>
+        <span class="py-b">self</span>.averageExmpentielControlled = <span class="py-k">None</span>
+
+    <span class="py-c"># Calcul des gradients</span>
+    <span class="py-k">def</span> <span class="py-f">compute_gradient</span>(<span class="py-b">self</span>, f, w):
+
+        <span class="py-c"># On initialise le gradient à zéro</span>
+        grad = <span class="py-b">np</span>.zeros_like(w)
+
+        <span class="py-c"># On calcule les gradients pour chaque poids</span>
+        <span class="py-k">for</span> idx <span class="py-k">in</span> <span class="py-b">np</span>.ndindex(w.shape):
+
+            <span class="py-c"># On détermine les valeurs perturbées pour le poids actuel</span>
+            w_plus = <span class="py-b">np</span>.copy(w)
+            w_minus = <span class="py-b">np</span>.copy(w)
+            w_plus[idx] += <span class="py-b">self</span>.delta
+            w_minus[idx] -= <span class="py-b">self</span>.delta
+
+            f_plus = f(w_plus)
+            f_minus = f(w_minus)
+
+            <span class="py-c"># On calcule le gradient pour le poids concerné</span>
+            grad[idx] = (f_plus - f_minus) / (<span class="py-n">2</span> * <span class="py-b">self</span>.delta)
+
+        <span class="py-k">return</span> grad
+
+    <span class="py-k">def</span> <span class="py-f">step</span>(<span class="py-b">self</span>, f, w):
+
+        <span class="py-c"># On initialise les moyennes si elles ne sont pas encore définies</span>
+        <span class="py-k">if</span> <span class="py-b">self</span>.averageExponetiel <span class="py-k">is</span> <span class="py-k">None</span>:
+            <span class="py-b">self</span>.averageExponetiel = <span class="py-b">np</span>.zeros_like(w)
+        <span class="py-k">if</span> <span class="py-b">self</span>.averageExmpentielControlled <span class="py-k">is</span> <span class="py-k">None</span>:
+            <span class="py-b">self</span>.averageExmpentielControlled = <span class="py-b">np</span>.zeros_like(w)
+
+        <span class="py-c"># On incrémente le compteur d'itérations</span>
+        <span class="py-b">self</span>.counterTurn += <span class="py-n">1</span>
+
+        <span class="py-c"># On récupère les gradients calculés</span>
+        grad = <span class="py-b">self</span>.compute_gradient(f, w)
+
+        <span class="py-c"># On calcule la moyenne exponentielle des gradients et celle des carrés des gradients</span>
+        <span class="py-b">self</span>.averageExponetiel = <span class="py-b">self</span>.beta1 * <span class="py-b">self</span>.averageExponetiel + (<span class="py-n">1</span> - <span class="py-b">self</span>.beta1) * grad
+        <span class="py-b">self</span>.averageExmpentielControlled = <span class="py-b">self</span>.beta2 * <span class="py-b">self</span>.averageExmpentielControlled + (<span class="py-n">1</span> - <span class="py-b">self</span>.beta2) * (grad ** <span class="py-n">2</span>)
+
+        <span class="py-c"># Correction des biais sur les moyennes</span>
+        m_hat = <span class="py-b">self</span>.averageExponetiel / (<span class="py-n">1</span> - <span class="py-b">self</span>.beta1 ** <span class="py-b">self</span>.counterTurn)
+        v_hat = <span class="py-b">self</span>.averageExmpentielControlled / (<span class="py-n">1</span> - <span class="py-b">self</span>.beta2 ** <span class="py-b">self</span>.counterTurn)
+
+        <span class="py-c"># Mise à jour des poids</span>
+        w_new = w - <span class="py-b">self</span>.learning_rate * m_hat / (<span class="py-b">np</span>.sqrt(v_hat) + <span class="py-b">self</span>.epsilon)
+        <span class="py-k">return</span> w_new</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button></figure>
+<div class="md"><h3 id="Fonctions-d'approximation-des-fonctions">Fonctions d'approximation des fonctions</h3>
+</div>
+<div class="md"><p>La fonction d'approximation n'est pas générique dans ce cas-ci.</p>
+<p>Elle va structurer un socle commun pour la mise en place de la comparaison des divers modèles entre celui de l'article, le nôtre et son approximation par série de Fourier.</p>
+<p>Les paramètres :</p>
+<ul>
+<li><em>function</em> : la fonction que l'on cherche à approximer</li>
+<li><em>gamma</em> : le coefficient de mise à l'échelle des données</li>
+<li><em>steps</em> : nombre de tours pour l'entraînement</li>
+<li><em>encoding_model</em> : le type de modèle que l'on souhaite faire fonctionner</li>
+</ul>
+<p>Dans la méthode, on fixe le <em>num_layers</em> à 3 pour les 3 angles ($\phi$, $\theta$, $\omega$) et <em>batch_size</em> à 25. Ce sont des paramètres immuables pour la comparaison des modèles dans le contexte de notre expérimentation.</p>
+<p>On initialise les poids comme dans l'implémentation de l'article et on va mettre en place une récupération des coûts pour pouvoir les représenter sous forme de graphe.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[8]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-c"># Définition de la fonction approximate_function</span>
+
+<span class="py-k">def</span> <span class="py-f">approximate_function</span>(function, gamma, steps, encoding_model):
+
+    <span class="py-c"># On fixe les hyperparamètres du modèle</span>
+    x = <span class="py-b">np</span>.linspace(-<span class="py-n">6</span>, <span class="py-n">6</span>, <span class="py-n">70</span>)
+    target_y = <span class="py-b">np</span>.array([function(x_) <span class="py-k">for</span> x_ <span class="py-k">in</span> x])
+
+    qubit_fondamental = <span class="py-b">np</span>.array([<span class="py-n">1</span>, <span class="py-n">0</span>])
+
+    num_layers = <span class="py-n">3</span>
+    batch_size = <span class="py-n">25</span>
+
+    cst = []
+
+    <span class="py-c"># On initialise l'Adam Optimiseur quantique</span>
+    opt = AdamOptimizer(learning_rate=<span class="py-n">0.3</span>)
+    weights = <span class="py-n">2</span> * <span class="py-b">np</span>.pi * <span class="py-b">np</span>.random.random(size=(<span class="py-n">2</span>, num_layers))
+
+    <span class="py-c"># On effectue la boucle d'entraînement</span>
+    <span class="py-k">for</span> step <span class="py-k">in</span> <span class="py-b">range</span>(steps):
+
+        <span class="py-c"># On initialise les batchs</span>
+        batch_index = <span class="py-b">np</span>.random.randint(<span class="py-n">0</span>, <span class="py-b">len</span>(x), batch_size)
+        x_batch = x[batch_index]
+        y_batch = target_y[batch_index]
+
+        <span class="py-c"># On régule et stocke les nouveaux poids</span>
+        weights = opt.step(<span class="py-k">lambda</span> w: cost(qubit_fondamental, w, gamma, x_batch, y_batch, encoding_model), weights)
+
+        <span class="py-c"># On calcule le coût et on le stocke</span>
+        c = cost(qubit_fondamental, weights, gamma, x, target_y, encoding_model)
+        cst.append(c)
+        <span class="py-k">if</span> (step + <span class="py-n">1</span>) % <span class="py-n">10</span> == <span class="py-n">0</span>:
+            <span class="py-b">print</span>(<span class="py-s">"Cost at step {:3d}: {:.6f}"</span>.format(step + <span class="py-n">1</span>, c))
+
+    <span class="py-c"># On retourne l'historique et les poids du modèle</span>
+    <span class="py-k">return</span> cst, weights</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button></figure>
+<div class="md"><h2 id="Les-mod%C3%A8les-bas%C3%A9s-sur-PyTorch">Les modèles basés sur PyTorch</h2>
+</div>
+<div class="md"><p>De cette fonction générique, on va construire un nouveau modèle : un pour le modèle quantique à un qubit basé sur la gestion des poids avec PyTorch.</p>
+<p><strong>NB : Nous ne produisons pas de vectorisation dans cette structure pour la gestion des inputs, cela serait simplement inutile, car chaque opération qui modifie le qubit dépend du précédent.</strong></p>
+<p>Voici son implémentation :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[9]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">import</span> <span class="py-b">torch</span>
+<span class="py-k">import</span> <span class="py-b">torch</span>.nn <span class="py-k">as</span> nn
+<span class="py-k">import</span> <span class="py-b">torch</span>.optim <span class="py-k">as</span> optim
+<span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+device = <span class="py-b">torch</span>.device(<span class="py-s">"cuda"</span> <span class="py-k">if</span> <span class="py-b">torch</span>.cuda.is_available() <span class="py-k">else</span> <span class="py-s">"cpu"</span>)
+
+<span class="py-k">class</span> <span class="py-f">QuantumApproximate</span>(nn.Module):
+
+
+    <span class="py-k">def</span> <span class="py-f">__init__</span>(<span class="py-b">self</span>, encoding_model, gamma, num_layers=<span class="py-n">3</span>):
+        <span class="py-b">super</span>().__init__()
+
+        <span class="py-c"># On fixe les hyperparamètres du modèle</span>
+        <span class="py-b">self</span>.num_layers = num_layers
+        <span class="py-b">self</span>.weights = nn.Parameter(<span class="py-n">2</span> * <span class="py-b">torch</span>.pi * <span class="py-b">torch</span>.rand(<span class="py-n">2</span>, <span class="py-b">self</span>.num_layers))
+        <span class="py-b">self</span>.gamma = gamma
+        <span class="py-b">self</span>.encoding_model = encoding_model
+        <span class="py-b">self</span>.register_buffer(<span class="py-s">'qubit'</span>, <span class="py-b">torch</span>.tensor([<span class="py-n">1.0</span>, <span class="py-n">0.0</span>], dtype=<span class="py-b">torch</span>.complex64))
+
+
+    <span class="py-c"># Fonction de forward qui prend notre modèle Torch comme référence</span>
+    <span class="py-k">def</span> <span class="py-f">forward</span>(<span class="py-b">self</span>, x: <span class="py-b">torch</span>.Tensor) -&gt; <span class="py-b">torch</span>.Tensor:
+        outputs = []
+        <span class="py-k">for</span> x_i <span class="py-k">in</span> x:
+            state = <span class="py-b">self</span>.encoding_model(<span class="py-b">self</span>.qubit, <span class="py-b">self</span>.weights, <span class="py-b">self</span>.gamma, x_i)
+            outputs.append(<span class="py-b">torch</span>.real(state))
+        encoded = <span class="py-b">torch</span>.stack(outputs)
+        <span class="py-k">return</span> encoded * <span class="py-b">self</span>.weights.<span class="py-b">sum</span>()
+
+    <span class="py-c"># fonctions de coups inspirer de l'implementation sur github</span>
+    <span class="py-c"># ********</span>
+    <span class="py-k">def</span> <span class="py-f">square_loss</span>(<span class="py-b">self</span>, targets, predictions):
+        loss = <span class="py-b">torch</span>.tensor(<span class="py-n">0.0</span>, dtype=predictions[<span class="py-n">0</span>].dtype, device=predictions[<span class="py-n">0</span>].device)
+        <span class="py-k">for</span> t, p <span class="py-k">in</span> <span class="py-b">zip</span>(targets, predictions):
+            t_tensor = t <span class="py-k">if</span> <span class="py-b">torch</span>.is_tensor(t) <span class="py-k">else</span> <span class="py-b">torch</span>.tensor(t, dtype=predictions[<span class="py-n">0</span>].dtype, device=predictions[<span class="py-n">0</span>].device)
+            loss += (t_tensor - p) ** <span class="py-n">2</span>
+        loss = loss / <span class="py-b">len</span>(targets)
+        <span class="py-k">return</span> <span class="py-n">0.5</span> * loss.real
+
+    <span class="py-k">def</span> <span class="py-f">cost</span>(<span class="py-b">self</span>, pred_y: <span class="py-b">torch</span>.Tensor, y: <span class="py-b">torch</span>.Tensor) -&gt; <span class="py-b">torch</span>.Tensor:
+        <span class="py-k">return</span> <span class="py-b">self</span>.square_loss(y, pred_y)
+    <span class="py-c"># ********</span>
+
+    <span class="py-c"># Fonction d'entraînement</span>
+    <span class="py-k">def</span> <span class="py-f">fit</span>(<span class="py-b">self</span>, function, steps: <span class="py-b">int</span>, lr: <span class="py-b">float</span> = <span class="py-n">0.3</span>, batch_size: <span class="py-b">int</span> = <span class="py-n">25</span>):
+
+        x = <span class="py-b">np</span>.linspace(-<span class="py-n">6</span>, <span class="py-n">6</span>, <span class="py-n">70</span>, dtype=<span class="py-b">np</span>.float32)
+        y = <span class="py-b">np</span>.array([function(x_) <span class="py-k">for</span> x_ <span class="py-k">in</span> x], dtype=<span class="py-b">np</span>.float32)
+
+    <span class="py-c"># On fixe l'optimiseur Torch le plus proche de notre modèle de référence</span>
+        optimizer = optim.Adagrad(<span class="py-b">self</span>.parameters(), lr=lr, eps=<span class="py-n">1e-8</span>)
+        cost_history = []
+
+        <span class="py-k">for</span> step <span class="py-k">in</span> <span class="py-b">range</span>(steps):
+            indices = <span class="py-b">np</span>.random.choice(<span class="py-b">len</span>(x), batch_size, replace=<span class="py-k">False</span>)
+            x_batch = <span class="py-b">torch</span>.from_numpy(x[indices])
+            y_batch = <span class="py-b">torch</span>.from_numpy(y[indices])
+
+            optimizer.zero_grad()
+            preds = <span class="py-b">self</span>(x_batch)
+            loss = <span class="py-b">self</span>.cost(preds, y_batch) / <span class="py-n">2</span>
+            loss.backward()
+            optimizer.step()
+
+            cost_history.append(loss.item())
+            <span class="py-k">if</span> (step + <span class="py-n">1</span>) % <span class="py-n">10</span> == <span class="py-n">0</span>:
+                <span class="py-b">print</span>(<span class="py-s">f"Step {step+1}: Loss = {loss.item():.6f}"</span>)
+
+        <span class="py-k">return</span> cost_history, <span class="py-b">self</span>.weights
+
+
+    <span class="py-c"># Fonction pour charger les poids</span>
+
+    <span class="py-k">def</span> <span class="py-f">load_weights</span>(<span class="py-b">self</span>, weights):
+
+        <span class="py-k">if</span> <span class="py-b">isinstance</span>(weights, <span class="py-b">np</span>.ndarray):
+            w = <span class="py-b">torch</span>.from_numpy(weights).to(<span class="py-b">self</span>.weights.device).type_as(<span class="py-b">self</span>.weights)
+        <span class="py-k">elif</span> <span class="py-k">not</span> <span class="py-b">torch</span>.is_tensor(weights):
+            w = <span class="py-b">torch</span>.tensor(weights, dtype=<span class="py-b">self</span>.weights.dtype, device=<span class="py-b">self</span>.weights.device)
+        <span class="py-k">else</span>:
+            w = weights.to(<span class="py-b">self</span>.weights.device)
+
+        <span class="py-k">with</span> <span class="py-b">torch</span>.no_grad():
+            <span class="py-b">self</span>.weights.copy_(w)</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button></figure>
+<div class="md"><h3 id="Construction-de-fonctions-g%C3%A9n%C3%A9riques-pour-construire-et-entra%C3%AEner-les-mod%C3%A8les">Construction de fonctions génériques pour construire et entraîner les modèles</h3><p>On construit ces méthodes de la manière suivante pour faciliter la présentation, l'implémentation et l'analyse des résultats.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[10]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">def</span> <span class="py-f">quantum_spectral_approximation</span>(fonction, gamma, steps, <span class="py-b">torch</span> = <span class="py-k">False</span>):
+    <span class="py-k">if</span>(<span class="py-b">torch</span>):
+        model = QuantumApproximate(torch_serial_quantum_model,gamma)
+        <span class="py-k">return</span> model.fit(fonction,steps)
+    <span class="py-k">else</span>:
+        <span class="py-k">return</span> approximate_function(fonction,gamma,steps,serial_quantum_model)
+
+<span class="py-k">def</span> <span class="py-f">quantum_variational_fourier_encoding</span>(fonction, gamma, steps, <span class="py-b">torch</span> = <span class="py-k">False</span>):
+    <span class="py-k">return</span> approximate_function(fonction,gamma,steps,fourier_model)</code></pre></figure>
+<div class="md"><h3 id="La-fonction-de-visualisation-des-r%C3%A9sultats">La fonction de visualisation des résultats</h3><p>On va construire la fonction pour afficher la courbe de coût et le rendu de l'approximation de la fonction sinus.</p>
+<p>Les paramètres :</p>
+<ul>
+<li><em>function</em> : la fonction que l'on cherche à approximer</li>
+<li><em>cst</em> : l'historique des coûts sorti suite à l'approximation du modèle</li>
+<li><em>weight</em> : les poids à la sortie du modèle</li>
+<li><em>gamma</em> : le coefficient de mise à l'échelle des données</li>
+<li><em>steps</em> : nombre de tours pour l'entraînement</li>
+<li><em>encoding_model</em> : le type de modèle que l'on souhaite faire fonctionner</li>
+</ul>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[11]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> matplotlib.pyplot <span class="py-k">as</span> <span class="py-b">plt</span>
+
+<span class="py-k">def</span> <span class="py-f">show_loss_approximate</span>(function, cst, weights, gamma, encoding_model):
+
+    x = <span class="py-b">np</span>.linspace(-<span class="py-n">6</span>, <span class="py-n">6</span>, <span class="py-n">70</span>)
+    target_y = <span class="py-b">np</span>.array([function(x_) <span class="py-k">for</span> x_ <span class="py-k">in</span> x])
+
+    qubit_fondamental = <span class="py-b">np</span>.array([<span class="py-n">1</span>, <span class="py-n">0</span>])
+
+    <span class="py-b">plt</span>.figure(figsize=(<span class="py-n">12</span>, <span class="py-n">5</span>))
+    <span class="py-b">plt</span>.subplot(<span class="py-n">1</span>, <span class="py-n">2</span>, <span class="py-n">1</span>)
+    <span class="py-b">plt</span>.plot(cst)
+    <span class="py-b">plt</span>.title(<span class="py-s">"Évolution de la Loss"</span>)
+    <span class="py-b">plt</span>.xlabel(<span class="py-s">"Itération"</span>)
+    <span class="py-b">plt</span>.ylabel(<span class="py-s">"Loss"</span>)
+
+    predictions = [encoding_model(qubit_fondamental, weights, gamma, x_i) <span class="py-k">for</span> x_i <span class="py-k">in</span> x]
+    <span class="py-b">plt</span>.subplot(<span class="py-n">1</span>, <span class="py-n">2</span>, <span class="py-n">2</span>)
+    <span class="py-b">plt</span>.plot(x, target_y, label=<span class="py-s">"f(x)"</span>, linewidth=<span class="py-n">2</span>)
+    <span class="py-b">plt</span>.plot(x, predictions, <span class="py-s">'--'</span>, label=<span class="py-s">"Prédiction"</span>, linewidth=<span class="py-n">2</span>)
+    <span class="py-b">plt</span>.title(<span class="py-s">"Approximation de f(x)"</span>)
+    <span class="py-b">plt</span>.xlabel(<span class="py-s">"x"</span>)
+    <span class="py-b">plt</span>.ylabel(<span class="py-s">"Valeur"</span>)
+    <span class="py-b">plt</span>.legend()
+
+    <span class="py-b">plt</span>.tight_layout()
+    <span class="py-b">plt</span>.show()</code></pre></figure>
+<div class="md"><p>Et sa version torch :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[12]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">def</span> <span class="py-f">torch_show_loss_approximate</span>(function, cst, weights, gamma, encoding_model):
+
+    x = <span class="py-b">np</span>.linspace(-<span class="py-n">6</span>, <span class="py-n">6</span>, <span class="py-n">70</span>, dtype=<span class="py-b">np</span>.float32)
+    target_y = <span class="py-b">np</span>.array([function(x_) <span class="py-k">for</span> x_ <span class="py-k">in</span> x], dtype=<span class="py-b">np</span>.float32)
+
+    num_layers = weights.shape[<span class="py-n">1</span>]
+
+    model = QuantumApproximate(encoding_model, gamma, num_layers=num_layers)
+    model.load_weights(weights)
+
+    model.eval()
+    x_tensor = <span class="py-b">torch</span>.from_numpy(x)
+
+    <span class="py-k">with</span> <span class="py-b">torch</span>.no_grad():
+        predictions = model(x_tensor).detach().cpu().numpy()
+
+    <span class="py-b">plt</span>.figure(figsize=(<span class="py-n">12</span>, <span class="py-n">5</span>))
+
+    <span class="py-b">plt</span>.subplot(<span class="py-n">1</span>, <span class="py-n">2</span>, <span class="py-n">1</span>)
+    <span class="py-b">plt</span>.plot(cst, label=<span class="py-s">"Loss"</span>, linewidth=<span class="py-n">2</span>)
+    <span class="py-b">plt</span>.title(<span class="py-s">"Évolution de la Loss"</span>)
+    <span class="py-b">plt</span>.xlabel(<span class="py-s">"Itération"</span>)
+    <span class="py-b">plt</span>.ylabel(<span class="py-s">"Loss"</span>)
+    <span class="py-b">plt</span>.legend()
+
+    <span class="py-b">plt</span>.subplot(<span class="py-n">1</span>, <span class="py-n">2</span>, <span class="py-n">2</span>)
+    <span class="py-b">plt</span>.plot(x, target_y, label=<span class="py-s">"f(x)"</span>, linewidth=<span class="py-n">2</span>)
+    <span class="py-b">plt</span>.plot(x, predictions, <span class="py-s">'--'</span>, label=<span class="py-s">"Prédiction"</span>, linewidth=<span class="py-n">2</span>)
+    <span class="py-b">plt</span>.title(<span class="py-s">"Approximation de f(x)"</span>)
+    <span class="py-b">plt</span>.xlabel(<span class="py-s">"x"</span>)
+    <span class="py-b">plt</span>.ylabel(<span class="py-s">"Valeur"</span>)
+    <span class="py-b">plt</span>.legend()
+
+    <span class="py-b">plt</span>.tight_layout()
+    <span class="py-b">plt</span>.show()</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button></figure>
+<div class="md"><p>Comme pour la fonction d'approximation, on va faire une fonction propre à chacune des deux modèles pour afficher leurs résultats.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[13]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">def</span> <span class="py-f">show_loss_approximate_spectral</span>(function, cst,weights, gamma, <span class="py-b">torch</span> = <span class="py-k">False</span>):
+    <span class="py-k">if</span>(<span class="py-b">torch</span>):
+        torch_show_loss_approximate(function, cst,weights, gamma,torch_serial_quantum_model)
+    <span class="py-k">else</span> :
+        show_loss_approximate(function, cst,weights, gamma,serial_quantum_model)
+
+<span class="py-k">def</span> <span class="py-f">show_loss_approximate_fourrier</span>(function, cst,weights, gamma, <span class="py-b">torch</span> = <span class="py-k">False</span>):
+    show_loss_approximate(function, cst,weights, gamma,fourier_model)</code></pre></figure>
+<div class="md"><h2 id="D%C3%A9finition-de-la-fonction-%C3%A0-approximer">Définition de la fonction à approximer</h2>
+</div>
+<div class="md"><p>Nous construisons notre dataset d'entraînement du modèle sur la sortie de la fonction sinus que nous allons essayer d'approximer.</p>
+<p>On va l'afficher, montrer les points que l'on va garder pour le dataset afin d'assurer sa reproductibilité d'un point de vue expérimental.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[14]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+<span class="py-c"># La fonction objectif</span>
+<span class="py-k">def</span> <span class="py-f">fonction</span>(x):
+    <span class="py-k">return</span> <span class="py-b">np</span>.sin(x)
+
+<span class="py-c"># Génération des points qui servent d'entraînement pour le modèle</span>
+x = <span class="py-b">np</span>.linspace(-<span class="py-n">6</span>, <span class="py-n">6</span>, <span class="py-n">70</span>)
+y = <span class="py-b">np</span>.array([fonction(x_) <span class="py-k">for</span> x_ <span class="py-k">in</span> x])
+
+<span class="py-c"># On affiche la fonction sinus avec les points sélectionnés pour l'entraînement</span>
+<span class="py-b">plt</span>.figure(figsize=(<span class="py-n">8</span>, <span class="py-n">5</span>))
+<span class="py-b">plt</span>.scatter(x, y, facecolors=<span class="py-s">"lightblue"</span>, edgecolors=<span class="py-s">"blue"</span>, label=<span class="py-s">"Points sélectionnés"</span>, s=<span class="py-n">80</span>)
+<span class="py-b">plt</span>.plot(x, y, label=<span class="py-s">"sin(x)"</span>, color=<span class="py-s">"blue"</span>, linewidth=<span class="py-n">2</span>)
+
+<span class="py-b">plt</span>.title(<span class="py-s">"Approximation de sin(x) avec points sélectionnés"</span>)
+<span class="py-b">plt</span>.xlabel(<span class="py-s">"x"</span>)
+<span class="py-b">plt</span>.ylabel(<span class="py-s">"sin(x)"</span>)
+<span class="py-b">plt</span>.ylim(-<span class="py-n">1.2</span>, <span class="py-n">1.2</span>)
+<span class="py-b">plt</span>.grid(<span class="py-k">True</span>, linestyle=<span class="py-s">"--"</span>, alpha=<span class="py-n">0.6</span>)
+<span class="py-b">plt</span>.legend()
+<span class="py-b">plt</span>.show()</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><figure><img src="img/06-01.webp" width="702" height="471" loading="lazy" alt="Graphique produit par la cellule 14"></figure></div></figure>
+<div class="md"><h2 id="Approximation-des-fonctions">Approximation des fonctions</h2>
+</div>
+<div class="md"><h4 id="La-fonction-sinus-avec-$-%5Cgamma-=-1$">La fonction sinus avec $ \gamma = 1$</h4><p>$$
+f(x) = sin(x)
+$$</p>
+</div>
+<div class="md"><p>Résultat dans l'article :</p>
+</div>
+<div class="md"><p><img alt="image.png" src="img/06-02.webp" width="751" height="321" loading="lazy" class="nb__img"></p>
+</div>
+<div class="md"><p>On procède à l'entraînement, comme dans son document de référence, avec $\gamma = 1$ et un nombre de tours d'entraînement fixé à deux sur la fonction sinus.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[15]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">import</span> time
+
+<span class="py-c"># Hyper-paramètres</span>
+
+gamma = <span class="py-n">1</span>
+
+steps = <span class="py-n">1000</span>
+
+<span class="py-c"># Fonction objectif à approximer</span>
+<span class="py-k">def</span> <span class="py-f">fonction</span>(x):
+    <span class="py-k">return</span> <span class="py-b">np</span>.sin(x)
+
+
+<span class="py-c"># Chronométrage des différents types d'exécution</span>
+
+start_time = time.time()
+cst, weights = quantum_spectral_approximation(fonction, gamma, steps, <span class="py-b">torch</span>=<span class="py-k">True</span>)
+end_time = time.time()
+<span class="py-b">print</span>(<span class="py-s">f"Temps d'exécution (torch=True) : {end_time - start_time:.5f} secondes"</span>)
+
+show_loss_approximate_spectral(fonction, cst, weights, gamma, <span class="py-b">torch</span>= <span class="py-k">True</span>)
+
+steps = <span class="py-n">60</span>
+
+start_time = time.time()
+cst, weights = quantum_spectral_approximation(fonction, gamma, steps)
+end_time = time.time()
+<span class="py-b">print</span>(<span class="py-s">f"Temps d'exécution (torch=False) : {end_time - start_time:.5f} secondes"</span>)
+
+
+<span class="py-c"># Affichage de la courbe</span>
+show_loss_approximate_spectral(fonction, cst, weights, gamma)</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>Step 10: Loss = 9.671556
+Step 20: Loss = 4.760469
+Step 30: Loss = 6.788553
+Step 40: Loss = 10.465374
+Step 50: Loss = 3.101820
+Step 60: Loss = 1.869620
+Step 70: Loss = 1.955603
+Step 80: Loss = 1.726492
+Step 90: Loss = 1.317810
+Step 100: Loss = 1.091678
+Step 110: Loss = 0.792759
+Step 120: Loss = 0.405626
+Step 130: Loss = 0.347824
+Step 140: Loss = 0.188716
+Step 150: Loss = 0.111073
+Step 160: Loss = 0.093954
+Step 170: Loss = 0.064908
+Step 180: Loss = 0.052650
+Step 190: Loss = 0.059652
+Step 200: Loss = 0.038368
+Step 210: Loss = 0.045910
+Step 220: Loss = 0.042415
+Step 230: Loss = 0.040924
+Step 240: Loss = 0.039542
+Step 250: Loss = 0.046555
+Step 260: Loss = 0.035873
+Step 270: Loss = 0.040540
+Step 280: Loss = 0.034646
+Step 290: Loss = 0.038353
+Step 300: Loss = 0.046558
+Step 310: Loss = 0.036139
+Step 320: Loss = 0.035582
+Step 330: Loss = 0.045515
+Step 340: Loss = 0.043339
+Step 350: Loss = 0.042291
+Step 360: Loss = 0.040859
+Step 370: Loss = 0.044213
+Step 380: Loss = 0.043758
+Step 390: Loss = 0.031286
+Step 400: Loss = 0.047633
+Step 410: Loss = 0.039085
+Step 420: Loss = 0.042066
+Step 430: Loss = 0.037918
+Step 440: Loss = 0.033378
+Step 450: Loss = 0.036627
+Step 460: Loss = 0.052380
+Step 470: Loss = 0.041085
+Step 480: Loss = 0.038594
+Step 490: Loss = 0.043489
+Step 500: Loss = 0.035088
+Step 510: Loss = 0.036705
+Step 520: Loss = 0.038028
+Step 530: Loss = 0.045139
+Step 540: Loss = 0.051229
+Step 550: Loss = 0.039683
+Step 560: Loss = 0.038844
+Step 570: Loss = 0.031365
+Step 580: Loss = 0.041015
+Step 590: Loss = 0.044601
+Step 600: Loss = 0.042477
+Step 610: Loss = 0.036366
+Step 620: Loss = 0.045478
+Step 630: Loss = 0.040968
+Step 640: Loss = 0.049141
+Step 650: Loss = 0.043562
+Step 660: Loss = 0.039194
+Step 670: Loss = 0.040959
+Step 680: Loss = 0.034844
+Step 690: Loss = 0.049650
+Step 700: Loss = 0.034209
+Step 710: Loss = 0.038485
+Step 720: Loss = 0.033891
+Step 730: Loss = 0.041472
+Step 740: Loss = 0.028440
+Step 750: Loss = 0.042459
+Step 760: Loss = 0.043688
+Step 770: Loss = 0.042518
+Step 780: Loss = 0.047491
+Step 790: Loss = 0.042979
+Step 800: Loss = 0.037985
+Step 810: Loss = 0.049844
+Step 820: Loss = 0.042373
+Step 830: Loss = 0.033358
+Step 840: Loss = 0.030570
+Step 850: Loss = 0.038084
+Step 860: Loss = 0.034806
+Step 870: Loss = 0.045586
+Step 880: Loss = 0.032586
+Step 890: Loss = 0.035755
+Step 900: Loss = 0.041913
+Step 910: Loss = 0.035363
+Step 920: Loss = 0.046462
+Step 930: Loss = 0.039305
+Step 940: Loss = 0.044216
+Step 950: Loss = 0.042019
+Step 960: Loss = 0.046929
+Step 970: Loss = 0.046664
+Step 980: Loss = 0.038168
+Step 990: Loss = 0.041061
+Step 1000: Loss = 0.036842
+Temps d'exécution (torch=True) : 9.81258 secondes</pre><figure><img src="img/06-03.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 15"></figure><pre>Cost at step  10: 0.023829
+Cost at step  20: 0.002291
+Cost at step  30: 0.001388
+Cost at step  40: 0.000218
+Cost at step  50: 0.000004
+Cost at step  60: 0.000014
+Temps d'exécution (torch=False) : 0.67702 secondes</pre><figure><img src="img/06-04.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 15"></figure></div></figure>
+<div class="md"><p>Maintenant, nous faisons la même opération mais sur la série de Fourier quantique.</p>
+<p>On peut souligner la présence d'un facteur 2 devant le paramètre $\tilde{x}$ :</p>
+<p>$$
+    f(x) = c_0 \;+\; 2\,\lvert c_2\rvert\;\cos\!\bigl(2\tilde{x} - \arg(c_2)\bigr)
+$$
+On devra donc diviser par deux notre $\gamma$ pour obtenir le même gamma pour le traitement.</p>
+<p>Donc, on a $\gamma = 0.5$.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[16]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Hyper-paramètres</span>
+
+gamma = .<span class="py-n">5</span>
+
+steps = <span class="py-n">100</span>
+
+<span class="py-c"># Fonction objectif à approximer</span>
+<span class="py-k">def</span> <span class="py-f">fonction</span>(x):
+    <span class="py-k">return</span> <span class="py-b">np</span>.sin(x)
+
+cst, weights = quantum_variational_fourier_encoding(fonction, gamma, steps)
+<span class="py-b">print</span>(<span class="py-s">f"Temps d'exécution de show_loss_approximate_spectral : {end_time - start_time:.5f} secondes"</span>)
+
+
+<span class="py-c"># Affichage de la courbe</span>
+show_loss_approximate_fourrier(fonction, cst, weights, gamma)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>Cost at step  10: 0.038160
+Cost at step  20: 0.001365
+Cost at step  30: 0.004186
+Cost at step  40: 0.000744
+Cost at step  50: 0.000431
+Cost at step  60: 0.000232
+Cost at step  70: 0.000029
+Cost at step  80: 0.000012
+Cost at step  90: 0.000010
+Cost at step 100: 0.000001
+Temps d'exécution de show_loss_approximate_spectral : 0.67702 secondes</pre><figure><img src="img/06-05.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 16"></figure></div></figure>
+<div class="md"><p>Comme dans l'article, on observe que, effectivement, la série de Fourier et les modèles reposant sur un seul qubit parviennent à approximer avec précision la fonction sinus pour des hyperparamètres identiques.</p>
+<p>On observe que le modèle à un qubit avec PyTorch est plus long, mais cela est dû à une certaine méconnaissance de ma part sur cette méthode qui facilite les calculs grâce à la grande diversité de la bibliothèque et au fait qu'elle est orientée pour le GPU de la machine. Ce qui peut allonger le temps de calcul si ce dernier est moins performant que le processeur.</p>
+<p>Nous pouvons attester que la série de Fourier tronquée, basée sur des qubits, peut approximer la fonction élémentaire sinusoïdale tout comme les modèles de deep learning quantique.</p>
+</div>
+<div class="md"><h4 id="La-fonction-sinus-avec-$-%5Cgamma-=-2$">La fonction sinus avec $ \gamma = 2$</h4><p>$$
+f(x) = sin(x)
+$$</p>
+</div>
+<div class="md"><p>Résultat dans l'article :</p>
+</div>
+<div class="md"><p><img alt="image.png" src="img/06-06.webp" width="895" height="317" loading="lazy" class="nb__img"></p>
+</div>
+<div class="md"><p>On procède à l'entraînement, comme dans son document de référence, avec $\gamma = 2$ sur le mdèle à un qubit.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[17]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Hyper-paramètres</span>
+
+gamma = <span class="py-n">2</span>
+
+steps = <span class="py-n">100</span>
+
+<span class="py-c"># Fonction objectif à approximer</span>
+<span class="py-k">def</span> <span class="py-f">fonction</span>(x):
+    <span class="py-k">return</span> <span class="py-b">np</span>.sin(x)
+
+<span class="py-c"># Chronométrage des différents types d'exécution</span>
+start_time = time.time()
+cst, weights = quantum_spectral_approximation(fonction, gamma, steps, <span class="py-b">torch</span>=<span class="py-k">True</span>)
+end_time = time.time()
+<span class="py-b">print</span>(<span class="py-s">f"Temps d'exécution (torch=True) : {end_time - start_time:.5f} secondes"</span>)
+
+show_loss_approximate_spectral(fonction, cst, weights, gamma, <span class="py-b">torch</span>= <span class="py-k">True</span>)
+
+
+start_time = time.time()
+cst, weights = quantum_spectral_approximation(fonction, gamma, steps)
+end_time = time.time()
+<span class="py-b">print</span>(<span class="py-s">f"Temps d'exécution (torch=False) : {end_time - start_time:.5f} secondes"</span>)
+
+<span class="py-c"># Affichage de la courbe</span>
+show_loss_approximate_spectral(fonction, cst, weights, gamma)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>Step 10: Loss = 7.626418
+Step 20: Loss = 6.995486
+Step 30: Loss = 3.382908
+Step 40: Loss = 2.127098
+Step 50: Loss = 0.919323
+Step 60: Loss = 0.533485
+Step 70: Loss = 0.172633
+Step 80: Loss = 0.343849
+Step 90: Loss = 0.183181
+Step 100: Loss = 0.166008
+Temps d'exécution (torch=True) : 0.87119 secondes</pre><figure><img src="img/06-07.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 17"></figure><pre>Cost at step  10: 0.279994
+Cost at step  20: 0.284066
+Cost at step  30: 0.272038
+Cost at step  40: 0.271274
+Cost at step  50: 0.267604
+Cost at step  60: 0.280036
+Cost at step  70: 0.257978
+Cost at step  80: 0.267778
+Cost at step  90: 0.268478
+Cost at step 100: 0.281865
+Temps d'exécution (torch=False) : 1.08532 secondes</pre><figure><img src="img/06-08.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 17"></figure></div></figure>
+<div class="md"><p>On continue avec le modèle sur la base de série de Fourier avec $\gamma = 2$</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[18]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Hyper-paramètres</span>
+
+gamma = <span class="py-n">1</span>
+
+steps = <span class="py-n">100</span>
+
+<span class="py-c"># Retour des poids et courbe suite à l'entraînement</span>
+
+cst , weights = quantum_variational_fourier_encoding(fonction,gamma, steps)
+
+<span class="py-c"># Affichage de la courbe</span>
+
+show_loss_approximate_fourrier(fonction,cst,weights, gamma)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>Cost at step  10: 0.278444
+Cost at step  20: 0.258193
+Cost at step  30: 0.260835
+Cost at step  40: 0.257911
+Cost at step  50: 0.258312
+Cost at step  60: 0.260030
+Cost at step  70: 0.258522
+Cost at step  80: 0.257925
+Cost at step  90: 0.257895
+Cost at step 100: 0.257895</pre><figure><img src="img/06-09.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 18"></figure></div></figure>
+<div class="md"><p>Comme dans l'article, on remarque que le modèle avec un (\gamma) fixé au double de sa valeur précédente empêche catégoriquement la convergence du modèle pour l'approximation d'une fonction classique. Alors qu'avant cela n'aurait posé aucun problème. Cela montre la sensibilité au hyperparamètre de ce modèle de deep learning d'un nouveau genre.</p>
+</div>
+<div class="md"><h4 id="La-fonction-compos%C3%A9e-de-divers-membres-sinus">La fonction composée de divers membres sinus</h4>
+</div>
+<div class="md"><p>Ne connaissant pas la fonction utilisée dans l'article, nous partons sur $f(x) = \sin(x) + \sin(2x)$.</p>
+<p>Étant assez similaire à la fonction représentée sur le graphique, nous baserons notre rendu sur une approximation de cette dernière.</p>
+<p>Résultat dans l'article :</p>
+</div>
+<div class="md"><p><img alt="image.png" src="img/06-10.webp" width="946" height="400" loading="lazy" class="nb__img"></p>
+</div>
+<div class="md"><p>On procède à l'entraînement, comme dans son document de référence, avec $\gamma = 1$ sur le modèle à un qubit.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[19]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-c"># Hyper-paramètres</span>
+
+gamma = <span class="py-n">2</span>
+
+steps = <span class="py-n">100</span>
+
+<span class="py-c"># Fonction objectif à approximer</span>
+<span class="py-k">def</span> <span class="py-f">fonction</span>(x):
+    <span class="py-k">return</span> <span class="py-b">np</span>.sin(x) - <span class="py-b">np</span>.sin(<span class="py-n">2</span>*x)
+
+<span class="py-c"># Chronométrage des différents types d'exécution</span>
+
+start_time = time.time()
+cst, weights = quantum_spectral_approximation(fonction, gamma, steps, <span class="py-b">torch</span>=<span class="py-k">True</span>)
+end_time = time.time()
+<span class="py-b">print</span>(<span class="py-s">f"Temps d'exécution (torch=True) : {end_time - start_time:.5f} secondes"</span>)
+
+show_loss_approximate_spectral(fonction, cst, weights, gamma, <span class="py-b">torch</span>= <span class="py-k">True</span>)
+
+steps = <span class="py-n">60</span>
+
+start_time = time.time()
+cst, weights = quantum_spectral_approximation(fonction, gamma, steps)
+end_time = time.time()
+<span class="py-b">print</span>(<span class="py-s">f"Temps d'exécution (torch=False) : {end_time - start_time:.5f} secondes"</span>)
+
+<span class="py-c"># Affichage de la courbe</span>
+show_loss_approximate_spectral(fonction, cst, weights, gamma)</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>Step 10: Loss = 0.681509
+Step 20: Loss = 0.668069
+Step 30: Loss = 0.343118
+Step 40: Loss = 0.209468
+Step 50: Loss = 0.366385
+Step 60: Loss = 0.226273
+Step 70: Loss = 0.179623
+Step 80: Loss = 0.217019
+Step 90: Loss = 0.209078
+Step 100: Loss = 0.298394
+Temps d'exécution (torch=True) : 0.87065 secondes</pre><figure><img src="img/06-11.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 19"></figure><pre>Cost at step  10: 0.263842
+Cost at step  20: 0.267227
+Cost at step  30: 0.286746
+Cost at step  40: 0.262777
+Cost at step  50: 0.258185
+Cost at step  60: 0.258379
+Temps d'exécution (torch=False) : 0.65362 secondes</pre><figure><img src="img/06-12.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 19"></figure></div></figure>
+<div class="md"><p>On procède à l'entraînement, comme dans son document de référence, avec $\gamma = 0.5$ sur le modèle sur base de Fourier.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[20]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Hyper-paramètres</span>
+
+gamma = <span class="py-n">0.5</span>
+
+steps = <span class="py-n">100</span>
+
+<span class="py-c"># Retour des poids et courbe suite à l'entraînement</span>
+
+cst , weights = quantum_variational_fourier_encoding(fonction,gamma, steps)
+
+<span class="py-c"># Affichage de la courbe</span>
+
+show_loss_approximate_fourrier(fonction,cst,weights, gamma)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>Cost at step  10: 0.279131
+Cost at step  20: 0.282954
+Cost at step  30: 0.289430
+Cost at step  40: 0.258643
+Cost at step  50: 0.307664
+Cost at step  60: 0.262932
+Cost at step  70: 0.258264
+Cost at step  80: 0.258199
+Cost at step  90: 0.266264
+Cost at step 100: 0.261372</pre><figure><img src="img/06-13.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 20"></figure></div></figure>
+<div class="md"><p>Comme on l'avait présagé, la composition de fonctions élémentaires sinus et cosinus ne peut pas être approximée avec cette structure de deep learning quantique. Mais dans la section nous allons développer de nouvelles notions de manière à pallier ce problème.</p>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><a class="precedent" href="05-la-serie-de-fourier-quantique.html"><span>← Étape 05</span>De l&#x27;encodage quantique à la série de Fourier quantique</a><a class="suivant" href="07-les-circuits-quantiques.html"><span>Étape 07 →</span>Les circuits quantiques</a></nav>
+</main></div>
+<footer class="pied-page"><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
+<script src="../assets/coloration.js?v=202611291432"></script>
+<script src="../assets/python.js?v=202611291432"></script>
+<script src="../assets/cours.js?v=202611291432"></script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les portes quantiques · TER QML</title>
+<meta name="description" content="Les portes qui transforment un qubit : Pauli X, Y et Z, Hadamard, les portes de phase S et T et les rotations RX, RY et RZ, chacune codée en NumPy.">
+<meta name="theme-color" content="#0B1224">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=202611291432">
+<link rel="stylesheet" href="../assets/page.css?v=202611291432">
+<script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,packages:{"[+]":["braket"]}},loader:{load:["[tex]/braket"]},options:{ignoreHtmlClass:"tex2jax_ignore"},chtml:{scale:0.98}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html" aria-current="page">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a></nav></header>
+<section class="tete"><div class="tete__tache" aria-hidden="true"></div><div class="tete__in">
+<span class="tete__k">Étape 02 / 12 · Partie I · Le qubit et ses portes</span>
+<h1>Les portes quantiques</h1><p>Les portes qui transforment un qubit : Pauli X, Y et Z, Hadamard, les portes de phase S et T et les rotations RX, RY et RZ, chacune codée en NumPy.</p></div></section>
+<div class="chap">
+<details class="sommaire" open><summary>Les 12 étapes</summary><nav aria-label="Étapes du cours"><ol><li><a href="01-le-qubit.html"><b>01</b>Le qubit</a></li><li><a href="02-les-portes-quantiques.html" aria-current="page"><b>02</b>Les portes quantiques</a></li><li><a href="03-l-encodage-des-donnees.html"><b>03</b>L&#x27;encodage des données</a></li><li><a href="04-la-serie-de-fourier.html"><b>04</b>La série de Fourier</a></li><li><a href="05-la-serie-de-fourier-quantique.html"><b>05</b>De l&#x27;encodage quantique à la série de Fourier quantique</a></li><li><a href="06-premier-modele-a-un-qubit.html"><b>06</b>Premier modèle à un seul qubit</a></li><li><a href="07-les-circuits-quantiques.html"><b>07</b>Les circuits quantiques</a></li><li><a href="08-les-portes-entremelees.html"><b>08</b>Les portes entremêlées</a></li><li><a href="09-le-modele-d-approximation.html"><b>09</b>Le modèle d&#x27;approximation quantique</a></li><li><a href="10-l-expressivite.html"><b>10</b>L&#x27;expressivité des modèles quantiques</a></li><li><a href="11-l-ansatz.html"><b>11</b>L&#x27;ansatz</a></li><li><a href="12-vers-le-deep-learning.html"><b>12</b>Vers le deep learning</a></li></ol></nav></details>
+<main id="contenu" class="nb">
+<section class="labo tex2jax_ignore" data-labo="portes" aria-label="Applique des portes à un qubit"><div><span class="labo__k">Labo · portes à un qubit</span><h3 class="labo__titre">Applique des portes à un qubit</h3><p class="labo__txt">Pars de |0⟩ et applique les portes du chapitre. Chaque clic multiplie l'état par la matrice de la porte ; la flèche montre le résultat sur la sphère de Bloch.</p><div class="labo__ctrl"><div class="labo__ligne"><button type="button" class="porte-btn" data-g="X">X</button><button type="button" class="porte-btn" data-g="Y">Y</button><button type="button" class="porte-btn" data-g="Z">Z</button><button type="button" class="porte-btn" data-g="H">H</button><button type="button" class="porte-btn" data-g="S">S</button><button type="button" class="porte-btn" data-g="T">T</button></div><label>θ <input type="range" min="0" max="360" value="90" data-a><output data-ao>90°</output></label><div class="labo__ligne"><button type="button" class="porte-btn" data-g="RX">RX(θ)</button><button type="button" class="porte-btn" data-g="RY">RY(θ)</button><button type="button" class="porte-btn" data-g="RZ">RZ(θ)</button><button type="button" class="porte-btn plein" data-raz>|0⟩</button></div></div></div><div style="display:flex;flex-direction:column;gap:14px"><canvas aria-hidden="true"></canvas><div class="labo__lecture" data-lecture></div></div></section>
+<div class="md"><p>En programmation quantique, un qubit peut subir des opérations que l'on appelle portes.</p>
+<p>Dans le cas de notre simulation quantique, cela se réfère à des opérations matricielles, plus exactement des produits matrice-vecteur entre nos portes, qui sont des matrices, et nos qubits, qui sont des vecteurs.</p>
+<p>L'intérêt de ces rotations réside dans le contrôle des interférences et la correction d'erreurs grâce à des algorithmes quantiques.</p>
+<p>Voici un mini sommaire pour avoir une idée de cette architecture dans les portes :</p>
+<h4 id="Les-portes-de-Pauli">Les portes de Pauli</h4><p>Les portes élémentaires qui effectuent des rotations dans les trois axes de l'espace de Hilbert pour ce qubit. Chacune représente une base de changement d'orientation des qubits et elles sont auto-inverses : les appliquer deux fois les ramène à la position d'origine.</p>
+<ul>
+<li><!--La porte # 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!---->
+<a target="_blank" href="https://fr.wikipedia.org/wiki/Porte_quantique#Porte_Pauli-X_(=_Porte_NOT">X</a></li>
+<li><!--La porte # 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!---->
+<a target="_blank" href="https://fr.wikipedia.org/wiki/Porte_quantique#Porte_Pauli-Y">Y</a></li>
+<li><!--La porte # 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!---->
+<a target="_blank" href="https://fr.wikipedia.org/wiki/Porte_quantique#Porte_Pauli-Z_(%7F%27%22%60UNIQ--postMath-00000021-QINU%60%22%27%7F">Z</a></li>
+</ul>
+<h5 id="La-porte-de-Hadamard">La porte de Hadamard</h5><p>Porte auto-inverse qui applique une superposition quantique, une propriété physique qui va créer un état second au qubit. Dans le cadre de notre simulation, on n'ajoute pas un nouveau qubit ; le résultat est dans le vecteur du qubit qui subit la rotation.</p>
+<ul>
+<li>La <!--porte de # 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+<a!----> target="_blank" href="https://fr.wikipedia.org/wiki/Porte_quantique#Porte_de_Hadamard_(H"&gt;Hadamard</li>
+</ul>
+<h5 id="Les-porte-d%C3%A9phasage">Les porte déphasage</h5><p>Elles appliquent un déphasage, ce qui change d'état sans modifier les probabilités qui leur sont associées.</p>
+<ul>
+<li><!--La porte # 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!---->
+<a target="_blank" href="https://en.wikipedia.org/wiki/Quantum_logic_gate#Phase_shift_gates">S</a></li>
+<li><!--La porte # 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!---->
+<a target="_blank" href="https://en.wikipedia.org/wiki/Quantum_logic_gate#Phase_shift_gates">T</a></li>
+</ul>
+<h5 id="Les-portes-de-rotations">Les portes de rotations</h5><p>Les portes de rotations sont comme les portes de Pauli, elles effectuent des rotations autour des axes $X$, $Y$, $Z$, mais à la différence que ces rotations permettent des rotations fixes sur un théta arbitraire.</p>
+<ul>
+<li><!--La porte # 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!---->
+<a target="_blank" href="https://en.wikipedia.org/wiki/List_of_quantum_logic_gates#Rotation_operator_gates">RX</a></li>
+<li><!--La porte # 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!---->
+<a target="_blank" href="https://en.wikipedia.org/wiki/List_of_quantum_logic_gates#Rotation_operator_gates">RY</a></li>
+<li><!--La porte # 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!---->
+<a target="_blank" href="https://en.wikipedia.org/wiki/List_of_quantum_logic_gates#Rotation_operator_gates">RZ</a></li>
+</ul>
+</div>
+<div class="md"><h3 id="Les-portes-de-Paul">Les portes de Pauli</h3>
+</div>
+<div class="md"><h4 id="La-porte-X">La porte X</h4>
+</div>
+<div class="md"><p>La porte X est aussi connue sous l'appellation de la porte Not. Cette opération inverse le vecteur sur le qubit.</p>
+<p>La porte X se définit mathématiquement de la manière suivante :</p>
+<p>$$
+X =
+\begin{pmatrix}
+0 &amp; 1 \\
+1 &amp; 0
+\end{pmatrix}
+$$</p>
+</div>
+<div class="md"><p>Nous la programmons  de la manière suivante  :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[1]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+<span class="py-c"># Définition de la matrice pour la porte X</span>
+X = <span class="py-b">np</span>.array([[<span class="py-n">0</span>, <span class="py-n">1</span>], [<span class="py-n">1</span>, <span class="py-n">0</span>]])
+
+<span class="py-k">def</span> <span class="py-f">Pauli_X</span>(qubit):
+    <span class="py-c"># On effectue un produit scalaire des deux matrices</span>
+    <span class="py-k">return</span> <span class="py-b">np</span>.dot(X, qubit)</code></pre></figure>
+<div class="md"><p>Exemple d'éxecution :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[2]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">from</span> source.qubit_3D_simulation <span class="py-k">import</span> *
+<span class="py-k">from</span> source.quantum_utils <span class="py-k">import</span> *
+
+<span class="py-c"># Construction d'un qubit de référence pour illustrer toutes les opérations</span>
+
+alpha = <span class="py-b">np</span>.sqrt(<span class="py-n">3</span>) / <span class="py-n">2</span>
+beta = <span class="py-n">1</span> / <span class="py-n">2</span>
+
+qubit = <span class="py-b">np</span>.array([alpha, beta])
+
+<span class="py-c"># Observation initiale du qubit</span>
+
+<span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit avant le passage dans la porte X : "</span>)
+quantum.show(qubit)
+
+
+<span class="py-c"># Utilisation de la porte sur le nouveau qubit</span>
+
+<span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit après le passage dans la porte X : "</span>)
+
+new_qubit = Pauli_X(qubit)
+
+<span class="py-c"># Affichage du nouveau qubit avec construction du schéma</span>
+
+quantum.show(new_qubit)
+
+plot_combined_snapshots(qubit, new_qubit,
+                        <span class="py-s">"Diagrammes combinés des orientations des états du qubit"</span>)</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>État du qubit avant le passage dans la porte X : 
+[0.8660254 0.5      ]
+phi( 0.0 ), theta( 60.00000000000001 )
+Probabilité d'avoir 0 :  74.99999999999999 %
+Probabilité d'avoir 1 :  25.0 %
+
+État du qubit après le passage dans la porte X : 
+[0.5       0.8660254]
+phi( 0.0 ), theta( 120.00000000000001 )
+Probabilité d'avoir 0 :  25.0 %
+Probabilité d'avoir 1 :  74.99999999999999 %</pre><figure><img src="img/02-01.webp" width="1104" height="606" loading="lazy" alt="Graphique produit par la cellule 2"></figure></div></figure>
+<div class="md"><h4 id="La-porte-Y">La porte Y</h4>
+</div>
+<div class="md"><p>C'est une porte de rotation sur l'axe Y .</p>
+<p>La porte Y se définit mathématiquement de la manière suivante :</p>
+<p>$$
+Y =
+\begin{pmatrix}
+0 &amp; -i \\
+i &amp; 0
+\end{pmatrix}
+$$</p>
+</div>
+<div class="md"><p>Nous la programmons  de la manière suivante  :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[3]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition de la fonction pour la porte Y</span>
+
+Y = <span class="py-b">np</span>.array([[<span class="py-n">0</span>, <span class="py-n">1j</span>], [-<span class="py-n">1j</span>, <span class="py-n">0</span>]])
+
+<span class="py-k">def</span> <span class="py-f">Pauli_Y</span>(qubit):
+    <span class="py-c"># On effectue un produit scalaire des deux matrices</span>
+    <span class="py-k">return</span> <span class="py-b">np</span>.dot(Y, qubit)</code></pre></figure>
+<div class="md"><p>Exemple d'exécution :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[4]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit avant le passage dans la porte X : "</span>)
+quantum.show(qubit)
+
+new_qubit = Pauli_Y(qubit)
+
+<span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit après le passage dans la porte Y  : "</span>)
+quantum.show(new_qubit)
+
+plot_combined_snapshots(qubit, new_qubit,
+                        <span class="py-s">"Diagrammes combinés des orientations des états du qubit"</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>État du qubit avant le passage dans la porte X : 
+[0.8660254 0.5      ]
+phi( 0.0 ), theta( 60.00000000000001 )
+Probabilité d'avoir 0 :  74.99999999999999 %
+Probabilité d'avoir 1 :  25.0 %
+
+État du qubit après le passage dans la porte Y  : 
+[0.+0.5j       0.-0.8660254j]
+phi( -90.0 ), theta( 180.0 )
+Probabilité d'avoir 0 :  25.0 %
+Probabilité d'avoir 1 :  74.99999999999999 %</pre><figure><img src="img/02-02.webp" width="1104" height="606" loading="lazy" alt="Graphique produit par la cellule 4"></figure></div></figure>
+<div class="md"><h4 id="La-porte-Z">La porte Z</h4>
+</div>
+<div class="md"><p>C'est une porte de rotation sur l'axe Z, elle applique une rotation de 180 degrés sur phi et laisse les probabilités d'obtenir 1 et 0 identiques à celles de l'état du qubit avant de traverser la porte.</p>
+<p>La porte Z se définit mathématiquement de la manière suivante :</p>
+<p>$$ Z = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; -1 \end{pmatrix} $$</p>
+</div>
+<div class="md"><p>Nous la programmons  de la manière suivante  :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[5]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition de la fonction pour la porte Z</span>
+
+Z = <span class="py-b">np</span>.array([[<span class="py-n">1</span>, <span class="py-n">0</span>], [<span class="py-n">0</span>, -<span class="py-n">1</span>]])
+
+<span class="py-k">def</span> <span class="py-f">Pauli_Z</span>(qubit):
+    <span class="py-c"># On effectue un produit scalaire des deux matrices</span>
+    <span class="py-k">return</span> <span class="py-b">np</span>.dot(Z, qubit)</code></pre></figure>
+<div class="md"><p>Exemple d'éxecution :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[6]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit avant le passage dans la porte Z : "</span>)
+quantum.show(qubit)
+
+new_qubit = Pauli_Z(qubit)
+
+<span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit après le passage dans la porte Z  : "</span>)
+quantum.show(new_qubit)
+
+
+plot_combined_snapshots(qubit, new_qubit,
+                        <span class="py-s">"Diagrammes combinés des orientations des états du qubit"</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>État du qubit avant le passage dans la porte Z : 
+[0.8660254 0.5      ]
+phi( 0.0 ), theta( 60.00000000000001 )
+Probabilité d'avoir 0 :  74.99999999999999 %
+Probabilité d'avoir 1 :  25.0 %
+
+État du qubit après le passage dans la porte Z  : 
+[ 0.8660254 -0.5      ]
+phi( 180.0 ), theta( 60.00000000000001 )
+Probabilité d'avoir 0 :  74.99999999999999 %
+Probabilité d'avoir 1 :  25.0 %</pre><figure><img src="img/02-03.webp" width="1104" height="606" loading="lazy" alt="Graphique produit par la cellule 6"></figure></div></figure>
+<div class="md"><h3 id="La-porte-de-Hadamard">La porte de Hadamard</h3>
+</div>
+<div class="md"><p>En physique, la porte de Hadamard met un qubit en superposition avec de nouvelles valeurs. On entend par superposition le fait de pouvoir être simultanément 0 et 1 au même moment avant la mesure du qubit.</p>
+<p>Mathématiquement, on structure la matrice de cette manière :</p>
+<p>$$
+H =
+\frac{1}{\sqrt{2}}
+\begin{pmatrix}
+1 &amp; 1 \\
+1 &amp; -1
+\end{pmatrix}
+$$</p>
+</div>
+<div class="md"><p>On la définit en python avec</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[7]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition de la fonction pour la porte de Hadamard</span>
+
+<span class="py-k">def</span> <span class="py-f">Hadamard</span>(qubit):
+
+    <span class="py-c"># Matrice de la porte de Hadamard</span>
+    matrice = (<span class="py-n">1</span> / <span class="py-b">np</span>.sqrt(<span class="py-n">2</span>)) * <span class="py-b">np</span>.array([[<span class="py-n">1</span>, <span class="py-n">1</span>], [<span class="py-n">1</span>, -<span class="py-n">1</span>]])
+
+    <span class="py-c"># On effectue un produit scalaire des deux</span>
+    <span class="py-k">return</span> <span class="py-b">np</span>.dot(matrice, qubit)</code></pre></figure>
+<div class="md"><p>Exemple d'éxecution :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[8]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit avant le passage dans la porte Hadamard : "</span>)
+quantum.show(qubit)
+
+new_qubit = Hadamard(qubit)
+
+<span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit après le passage dans la porte Hadamard : "</span>)
+quantum.show(new_qubit)
+
+plot_combined_snapshots(qubit, new_qubit,
+                        <span class="py-s">"Diagrammes combinés des orientations des états du qubit"</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>État du qubit avant le passage dans la porte Hadamard : 
+[0.8660254 0.5      ]
+phi( 0.0 ), theta( 60.00000000000001 )
+Probabilité d'avoir 0 :  74.99999999999999 %
+Probabilité d'avoir 1 :  25.0 %
+
+État du qubit après le passage dans la porte Hadamard : 
+[0.96592583 0.25881905]
+phi( 0.0 ), theta( 30.000000000000036 )
+Probabilité d'avoir 0 :  93.30127018922192 %
+Probabilité d'avoir 1 :  6.6987298107780635 %</pre><figure><img src="img/02-04.webp" width="1104" height="606" loading="lazy" alt="Graphique produit par la cellule 8"></figure></div></figure>
+<div class="md"><h3 id="Les-portes-de-d%C3%A9phasages">Les portes de déphasages</h3>
+</div>
+<div class="md"><h4 id="La-porte-S">La porte S</h4>
+</div>
+<div class="md"><p>La porte S est aussi connue sous l'appellation de la porte de phase.</p>
+<p>L'opération de cette porte est d'effectuer une rotation de $π/2$ autour de l'axe Z, dans le sens antihoraire, sur un qubit.</p>
+<p>Elle se définit mathématiquement de la manière suivante :</p>
+<p>$$ S = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; i \end{pmatrix} $$</p>
+</div>
+<div class="md"><p>On la définit en python avec</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[9]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition de la fonction pour la porte de S</span>
+
+<span class="py-k">def</span> <span class="py-f">S</span>(qubit):
+
+    <span class="py-c"># Matrice de la porte de S</span>
+    matrice = <span class="py-b">np</span>.array([[<span class="py-n">1</span>, <span class="py-n">0</span>], [<span class="py-n">0</span>, <span class="py-n">1j</span>]])
+
+    <span class="py-c"># On effectue un produit scalaire des deux</span>
+    <span class="py-k">return</span> <span class="py-b">np</span>.dot(matrice, qubit)</code></pre></figure>
+<div class="md"><p>Exemple d'éxecution :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[10]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit avant le passage dans la porte S : "</span>)
+quantum.show(qubit)
+
+new_qubit = S(qubit)
+
+<span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit après le passage dans la porte S : "</span>)
+quantum.show(new_qubit)
+
+plot_combined_snapshots(qubit, new_qubit,
+                        <span class="py-s">"Diagrammes combinés des orientations des états du qubit"</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>État du qubit avant le passage dans la porte S : 
+[0.8660254 0.5      ]
+phi( 0.0 ), theta( 60.00000000000001 )
+Probabilité d'avoir 0 :  74.99999999999999 %
+Probabilité d'avoir 1 :  25.0 %
+
+État du qubit après le passage dans la porte S : 
+[0.8660254+0.j  0.       +0.5j]
+phi( 90.0 ), theta( 60.00000000000001 )
+Probabilité d'avoir 0 :  74.99999999999999 %
+Probabilité d'avoir 1 :  25.0 %</pre><figure><img src="img/02-05.webp" width="1104" height="606" loading="lazy" alt="Graphique produit par la cellule 10"></figure></div></figure>
+<div class="md"><h4 id="La-porte-T">La porte T</h4>
+</div>
+<div class="md"><p>La porte T est aussi connue sous l'appellation de la porte de phase $π/8$.</p>
+<p>L'opération de cette porte est d'effectuer une rotation de $π/4$ autour de l'axe Z, dans le sens inverse des aiguilles d'une montre, sur un qubit. Le nom « porte π/8 » vient de son écriture à une phase globale près : $T = e^{i\pi/8}\,\mathrm{diag}(e^{-i\pi/8}, e^{i\pi/8})$.</p>
+<p>Elle se définit mathématiquement de la manière suivante :</p>
+<p>$$
+T =
+\begin{pmatrix}
+1 &amp; 0 \\
+0 &amp; e^{i\pi/4}
+\end{pmatrix}
+$$</p>
+</div>
+<div class="md"><p>On la définit en python avec</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[11]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition de la fonction pour la porte de T</span>
+
+<span class="py-k">def</span> <span class="py-f">T</span>(qubit):
+
+    <span class="py-c"># Matrice de la porte de T</span>
+    matrice = <span class="py-b">np</span>.array([[<span class="py-n">1</span>, <span class="py-n">0</span>], [<span class="py-n">0</span>, <span class="py-b">np</span>.exp(<span class="py-n">1j</span> * <span class="py-b">np</span>.pi / <span class="py-n">4</span>)]])
+
+    <span class="py-c"># On effectue un produit scalaire des deux</span>
+    <span class="py-k">return</span> <span class="py-b">np</span>.dot(matrice, qubit)</code></pre></figure>
+<div class="md"><p>Exemple d'éxecution :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[12]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit avant le passage dans la porte T : "</span>)
+quantum.show(qubit)
+
+new_qubit = T(qubit)
+
+<span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit après le passage dans la porte T : "</span>)
+quantum.show(new_qubit)
+
+plot_combined_snapshots(qubit, new_qubit,
+                        <span class="py-s">"Diagrammes combinés des orientations des états du qubit"</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>État du qubit avant le passage dans la porte T : 
+[0.8660254 0.5      ]
+phi( 0.0 ), theta( 60.00000000000001 )
+Probabilité d'avoir 0 :  74.99999999999999 %
+Probabilité d'avoir 1 :  25.0 %
+
+État du qubit après le passage dans la porte T : 
+[0.8660254 +0.j         0.35355339+0.35355339j]
+phi( 45.0 ), theta( 60.00000000000001 )
+Probabilité d'avoir 0 :  74.99999999999999 %
+Probabilité d'avoir 1 :  25.0 %</pre><figure><img src="img/02-06.webp" width="1104" height="606" loading="lazy" alt="Graphique produit par la cellule 12"></figure></div></figure>
+<div class="md"><h3 id="Les-portes-de-rotations">Les portes de rotations</h3>
+</div>
+<div class="md"><h4 id="La-porte-RX">La porte RX</h4>
+</div>
+<div class="md"><p>La porte RX est une porte de rotation d'angle θ dans le sens antihoraire autour de l'axe X.</p>
+<p>La porte RX est mathématiquement représentée comme cela :</p>
+<p>$$
+RX(\theta) =
+\begin{pmatrix}
+\cos(\theta/2) &amp; -i\sin(\theta/2) \\
+-i\sin(\theta/2) &amp; \cos(\theta/2)
+\end{pmatrix}
+$$</p>
+</div>
+<div class="md"><p>On la définit en Python avec</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[13]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition de la fonction pour la porte de RX</span>
+
+<span class="py-k">def</span> <span class="py-f">RX</span>(qubit, theta):
+
+    <span class="py-c"># Matrice de la porte RX</span>
+    matrice = <span class="py-b">np</span>.array([
+        [<span class="py-b">np</span>.cos(theta / <span class="py-n">2</span>), -<span class="py-n">1j</span> * <span class="py-b">np</span>.sin(theta / <span class="py-n">2</span>)],
+        [-<span class="py-n">1j</span> * <span class="py-b">np</span>.sin(theta / <span class="py-n">2</span>), <span class="py-b">np</span>.cos(theta / <span class="py-n">2</span>)]
+    ])
+
+    <span class="py-c"># On effectue un produit scalaire des deux</span>
+    <span class="py-k">return</span> <span class="py-b">np</span>.dot(matrice, qubit)</code></pre></figure>
+<div class="md"><p>Exemple d'éxecution :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[14]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit avant le passage dans la porte RX : "</span>)
+quantum.show(qubit)
+
+new_qubit = RX(qubit,<span class="py-b">np</span>.pi/<span class="py-n">8</span>)
+
+<span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit après le passage dans la porte RX : "</span>)
+quantum.show(new_qubit)
+
+plot_combined_snapshots(qubit, new_qubit,
+                        <span class="py-s">"Diagrammes combinés des orientations des états du qubit"</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>État du qubit avant le passage dans la porte RX : 
+[0.8660254 0.5      ]
+phi( 0.0 ), theta( 60.00000000000001 )
+Probabilité d'avoir 0 :  74.99999999999999 %
+Probabilité d'avoir 1 :  25.0 %
+
+État du qubit après le passage dans la porte RX : 
+[0.84938497-0.09754516j 0.49039264-0.16895317j]
+phi( -19.01017801424429 ), theta( 66.50627713220759 )
+Probabilité d'avoir 0 :  73.09698831278216 %
+Probabilité d'avoir 1 :  26.90301168721783 %</pre><figure><img src="img/02-07.webp" width="1104" height="606" loading="lazy" alt="Graphique produit par la cellule 14"></figure></div></figure>
+<div class="md"><h4 id="La-porte-RY">La porte RY</h4>
+</div>
+<div class="md"><p>La porte RY est une porte de rotation d'angle θ dans le sens antihoraire autour de l'axe Y.</p>
+<p>La porte RY est mathématiquement représentée comme cela :</p>
+<p>$$
+RY(\theta) =
+\begin{pmatrix}
+\cos(\theta/2) &amp; -\sin(\theta/2) \\
+\sin(\theta/2) &amp; \cos(\theta/2)
+\end{pmatrix}
+$$</p>
+</div>
+<div class="md"><p>On la définit en Python avec</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[15]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition de la fonction pour la porte de RY</span>
+
+<span class="py-k">def</span> <span class="py-f">RY</span>(qubit, theta):
+
+    <span class="py-c"># Matrice de la porte RY</span>
+    matrice = <span class="py-b">np</span>.array([
+        [<span class="py-b">np</span>.cos(theta / <span class="py-n">2</span>), -<span class="py-b">np</span>.sin(theta / <span class="py-n">2</span>)],
+        [<span class="py-b">np</span>.sin(theta / <span class="py-n">2</span>), <span class="py-b">np</span>.cos(theta / <span class="py-n">2</span>)]
+    ])
+
+    <span class="py-c"># On effectue un produit matriciel des deux</span>
+    <span class="py-k">return</span> <span class="py-b">np</span>.dot(matrice, qubit)</code></pre></figure>
+<div class="md"><p>Exemple d'éxecution :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[16]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit avant le passage dans la porte RY : "</span>)
+quantum.show(qubit)
+
+new_qubit = RY(qubit,<span class="py-b">np</span>.pi/<span class="py-n">8</span>)
+
+<span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit après le passage dans la porte RY : "</span>)
+quantum.show(new_qubit)
+
+plot_combined_snapshots(qubit, new_qubit,
+                        <span class="py-s">"Diagrammes combinés des orientations des états du qubit"</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>État du qubit avant le passage dans la porte RY : 
+[0.8660254 0.5      ]
+phi( 0.0 ), theta( 60.00000000000001 )
+Probabilité d'avoir 0 :  74.99999999999999 %
+Probabilité d'avoir 1 :  25.0 %
+
+État du qubit après le passage dans la porte RY : 
+[0.75183981 0.65934582]
+phi( 0.0 ), theta( 82.50000000000001 )
+Probabilité d'avoir 0 :  56.52630961100258 %
+Probabilité d'avoir 1 :  43.47369038899742 %</pre><figure><img src="img/02-08.webp" width="1104" height="606" loading="lazy" alt="Graphique produit par la cellule 16"></figure></div></figure>
+<div class="md"><h4 id="La-porte-RZ">La porte RZ</h4>
+</div>
+<div class="md"><p>La porte RZ est une porte de rotation d'angle θ dans le sens antihoraire autour de l'axe Z.</p>
+<p>La porte RZ est mathématiquement représentée ainsi :</p>
+<p>$$ RZ(\theta) = \begin{pmatrix} e^{-i\theta/2} &amp; 0 \\ 0 &amp; e^{i\theta/2} \end{pmatrix} $$</p>
+</div>
+<div class="md"><p>On la définit en python avec</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[17]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition de la fonction pour la porte de RZ</span>
+
+<span class="py-k">def</span> <span class="py-f">RZ</span>(qubit, theta):
+
+    <span class="py-c"># Matrice de la porte RZ</span>
+    matrice = <span class="py-b">np</span>.array([
+        [<span class="py-b">np</span>.exp(-<span class="py-n">1j</span> * theta / <span class="py-n">2</span>), <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-b">np</span>.exp(<span class="py-n">1j</span> * theta / <span class="py-n">2</span>)]
+    ])
+
+    <span class="py-c"># On effectue un produit matriciel des deux</span>
+    <span class="py-k">return</span> <span class="py-b">np</span>.dot(matrice, qubit)</code></pre></figure>
+<div class="md"><p>Exemple d'éxecution :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[18]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit avant le passage dans la porte RZ : "</span>)
+quantum.show(qubit)
+
+new_qubit = RZ(qubit,<span class="py-b">np</span>.pi/<span class="py-n">8</span>)
+
+<span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit après le passage dans la porte RZ : "</span>)
+quantum.show(new_qubit)
+
+plot_combined_snapshots(qubit, new_qubit,
+                        <span class="py-s">"Diagrammes combinés des orientations des états du qubit"</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>État du qubit avant le passage dans la porte RZ : 
+[0.8660254 0.5      ]
+phi( 0.0 ), theta( 60.00000000000001 )
+Probabilité d'avoir 0 :  74.99999999999999 %
+Probabilité d'avoir 1 :  25.0 %
+
+État du qubit après le passage dans la porte RZ : 
+[0.84938497-0.16895317j 0.49039264+0.09754516j]
+phi( 11.25 ), theta( 70.75149783092486 )
+Probabilité d'avoir 0 :  74.99999999999999 %
+Probabilité d'avoir 1 :  25.0 %</pre><figure><img src="img/02-09.webp" width="1104" height="606" loading="lazy" alt="Graphique produit par la cellule 18"></figure></div></figure>
+<nav class="suite" aria-label="Chapitres voisins"><a class="precedent" href="01-le-qubit.html"><span>← Étape 01</span>Le qubit</a><a class="suivant" href="03-l-encodage-des-donnees.html"><span>Étape 03 →</span>L&#x27;encodage des données</a></nav>
+</main></div>
+<footer class="pied-page"><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
+<script src="../assets/coloration.js?v=202611291432"></script>
+<script src="../assets/python.js?v=202611291432"></script>
+<script src="../assets/cours.js?v=202611291432"></script>
+</body>
+</html>

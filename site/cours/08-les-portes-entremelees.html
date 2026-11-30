@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les portes entremêlées · TER QML</title>
+<meta name="description" content="Les portes à plusieurs qubits qui créent l&#x27;intrication : CNOT, Toffoli, CZ, SWAP, iSWAP et CSWAP, codées et vérifiées sur tous les états de base.">
+<meta name="theme-color" content="#0B1224">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=202611291432">
+<link rel="stylesheet" href="../assets/page.css?v=202611291432">
+<script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,packages:{"[+]":["braket"]}},loader:{load:["[tex]/braket"]},options:{ignoreHtmlClass:"tex2jax_ignore"},chtml:{scale:0.98}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html" aria-current="page">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a></nav></header>
+<section class="tete"><div class="tete__tache" aria-hidden="true"></div><div class="tete__in">
+<span class="tete__k">Étape 08 / 12 · Partie III · Circuits</span>
+<h1>Les portes entremêlées</h1><p>Les portes à plusieurs qubits qui créent l&#x27;intrication : CNOT, Toffoli, CZ, SWAP, iSWAP et CSWAP, codées et vérifiées sur tous les états de base.</p></div></section>
+<div class="chap">
+<details class="sommaire" open><summary>Les 12 étapes</summary><nav aria-label="Étapes du cours"><ol><li><a href="01-le-qubit.html"><b>01</b>Le qubit</a></li><li><a href="02-les-portes-quantiques.html"><b>02</b>Les portes quantiques</a></li><li><a href="03-l-encodage-des-donnees.html"><b>03</b>L&#x27;encodage des données</a></li><li><a href="04-la-serie-de-fourier.html"><b>04</b>La série de Fourier</a></li><li><a href="05-la-serie-de-fourier-quantique.html"><b>05</b>De l&#x27;encodage quantique à la série de Fourier quantique</a></li><li><a href="06-premier-modele-a-un-qubit.html"><b>06</b>Premier modèle à un seul qubit</a></li><li><a href="07-les-circuits-quantiques.html"><b>07</b>Les circuits quantiques</a></li><li><a href="08-les-portes-entremelees.html" aria-current="page"><b>08</b>Les portes entremêlées</a></li><li><a href="09-le-modele-d-approximation.html"><b>09</b>Le modèle d&#x27;approximation quantique</a></li><li><a href="10-l-expressivite.html"><b>10</b>L&#x27;expressivité des modèles quantiques</a></li><li><a href="11-l-ansatz.html"><b>11</b>L&#x27;ansatz</a></li><li><a href="12-vers-le-deep-learning.html"><b>12</b>Vers le deep learning</a></li></ol></nav></details>
+<main id="contenu" class="nb">
+<div class="md"><p>Les portes logiques classiques sont similaires aux portes quantiques. Ces portes quantiques complexes se basent sur la superposition et l’intrication quantique. Elles permettent d’effectuer des opérations complexes tout en préservant la structure de l’information.</p>
+<p>Dans un circuit quantique, les opérateurs peuvent agir sur des qubits qui ne sont pas forcément adjacents dans la structure. Les portes à plusieurs qubits peuvent agir sur les qubits, quelle que soit leur disposition.</p>
+<p>Voilà une classification des portes entremêlées :</p>
+<p>Les portes contrôlées :</p>
+<ul>
+<li><!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+  # Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+  # améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!--><a target="_blank" href="https://en.wikipedia.org/wiki/Controlled_NOT_gate">CNOT (Controlled-NOT)</a></li>
+<li><!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+  # Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+  # améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!--><a target="_blank" href="https://en.wikipedia.org/wiki/Toffoli_gate">CCNOT (Toffoli)</a></li>
+<li>CZ (Controlled-Z)</li>
+</ul>
+<p>Les portes d’échange :</p>
+<ul>
+<li><!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+  # Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+  # améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!--><a target="_blank" href="https://en.wikipedia.org/wiki/Swap_gate">SWAP</a></li>
+<li><!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+  # Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+  # améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!--><a target="_blank" href="https://en.wikipedia.org/wiki/ISWAP_gate">iSWAP</a></li>
+</ul>
+<p>Les portes d’intrication :</p>
+<ul>
+<li><!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+  # Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+  # améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!--><a target="_blank" href="https://en.wikipedia.org/wiki/Fredkin_gate">CSWAP (Fredkin)</a></li>
+<li><!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+  # Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+  # améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!--><a target="_blank" href="https://en.wikipedia.org/wiki/Greenberger%E2%80%93Horne%E2%80%93Zeilinger_state">GHZ (Greenberger–Horne–Zeilinger)</a></li>
+</ul>
+<p>Dans le principe, nous pouvons faire des portes englobantes, mais pour la lisibilité, nous resterons sur ces portes et nous empêcherons leur scale.</p>
+</div>
+<div class="md"><h2 id="Les-portes-contr%C3%B4l%C3%A9es">Les portes contrôlées</h2>
+</div>
+<div class="md"><p>Les portes contrôlées appliquent un point de contrôle sur le calcul quantique. Cela se manifeste par des fonctionnalités conditionnelles que l'on peut associer aux portes logiques classiques dans les infrastructures des bits classiques.</p>
+</div>
+<div class="md"><h3 id="La-porte-CNOT">La porte CNOT</h3><p>La porte élémentaire <strong>CNOT</strong> ou porte <strong>CX</strong> :</p>
+<p>$$
+CNOT =
+\begin{bmatrix} 
+1 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 1 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 1 \\ 
+0 &amp; 0 &amp; 1 &amp; 0 
+\end{bmatrix}
+$$</p>
+<p>Cette porte est directement liée à la porte quantique mono-qubit, la porte X.</p>
+<p>Elle définit la porte conditionnelle, avec un qubit de contrôle (celui qui n'est pas dans la porte I) et un qubit cible qui passe dans la porte cible.</p>
+<p><strong>C'est quoi la condition ?</strong></p>
+<p>Si le qubit de contrôle est dans l'état $∣0⟩$, on ne fait rien. Le qubit cible ne se verra pas appliquer de modification.</p>
+<p>Dans le cas contraire, si le qubit de contrôle est dans l'état $∣1⟩$, il reste dans l'état $∣1⟩$ et on applique la porte X sur le qubit cible, qui bascule.</p>
+<p>Et si le qubit de contrôle est dans l'état $∣\psi⟩$, les deux cas coexistent : la partie $∣0⟩$ laisse la cible intacte, la partie $∣1⟩$ la fait basculer. Le résultat est en général un état intriqué des deux qubits.</p>
+<p>La porte CNOT est définie de la manière suivante :</p>
+<p>$$
+CNOT = |0\rangle \langle 0| \otimes I + |1\rangle \langle 1| \otimes X
+$$</p>
+<p>avec</p>
+<p>$ |*\rangle \langle *| $ : Ce sont des projecteurs, l'un est le conjugué de l'autre.</p>
+<p>$ I $ : L'opérateur identité qui laisse le qubit inchangé.</p>
+<p>$$
+I  = 
+\begin{bmatrix} 
+1 &amp; 0 \\ 
+0 &amp; 1 
+\end{bmatrix}
+$$</p>
+<p>$ X $ : La porte X, qui inverse la valeur du qubit.</p>
+<p>$$
+X = 
+\begin{bmatrix} 
+0 &amp; 1 \\ 
+1 &amp; 0 
+\end{bmatrix}
+$$</p>
+<p>Pour illustrer cette formule, retrouvons-la à l'aide d'un programme de démonstration.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[1]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+<span class="py-k">from</span> source.quantum_doors <span class="py-k">import</span> *
+
+<span class="py-c"># Initialisation des qubits essentiels</span>
+qubit_fondamental = <span class="py-b">np</span>.array([<span class="py-n">1</span>, <span class="py-n">0</span>])  <span class="py-c"># |0⟩</span>
+qubit_excite = <span class="py-b">np</span>.array([<span class="py-n">0</span>, <span class="py-n">1</span>])  <span class="py-c"># |1⟩</span>
+
+<span class="py-c"># Calcul des conjugaisons</span>
+conj_qubit_fondamental = qubit_fondamental.conj()  <span class="py-c"># ⟨0|</span>
+conj_qubit_excite = qubit_excite.conj()  <span class="py-c"># ⟨1|</span>
+
+<span class="py-c"># Calcul des projecteurs</span>
+projecteur_0 = <span class="py-b">np</span>.outer(qubit_fondamental, conj_qubit_fondamental)  <span class="py-c"># |0⟩⟨0|</span>
+projecteur_1 = <span class="py-b">np</span>.outer(qubit_excite, conj_qubit_excite)  <span class="py-c"># |1⟩⟨1|</span>
+
+<span class="py-c"># Construction de la matrice CNOT</span>
+cnot = <span class="py-b">np</span>.kron(projecteur_0, quantum_door.get_door_I()) + <span class="py-b">np</span>.kron(projecteur_1, quantum_door.get_door_X())
+
+<span class="py-b">print</span>(cnot)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>[[1 0 0 0]
+ [0 1 0 0]
+ [0 0 0 1]
+ [0 0 1 0]]</pre></div></figure>
+<div class="md"><p>On retrouve bien notre porte $CNOT$</p>
+<p>Maintenant, voyons son implémentation algorithmique :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[2]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+<span class="py-k">def</span> <span class="py-f">CNOT</span>(qubit_controle, qubit_cible):
+
+    <span class="py-c"># La matrice CNOT</span>
+    CNOT = <span class="py-b">np</span>.array([
+        [<span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>]
+    ])
+
+    <span class="py-k">return</span>  CNOT @ <span class="py-b">np</span>.kron(qubit_controle, qubit_cible)
+
+<span class="py-c"># On test sur toutes les configurations de liaison et d'interaction de qubit possible</span>
+resultat_00 = CNOT(qubit_fondamental, qubit_fondamental)  <span class="py-c"># CNOT |00⟩</span>
+resultat_11 = CNOT(qubit_excite, qubit_excite)  <span class="py-c"># CNOT |10⟩</span>
+resultat_01 = CNOT(qubit_fondamental, qubit_excite)  <span class="py-c"># CNOT |00⟩</span>
+resultat_10 = CNOT(qubit_excite, qubit_fondamental)  <span class="py-c"># CNOT |10⟩</span>
+
+<span class="py-c"># Affichage des résultats</span>
+<span class="py-b">print</span>(<span class="py-s">"|00⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_fondamental, qubit_fondamental) , <span class="py-s">" ——[CNOT}——&gt; "</span>,  resultat_00)
+<span class="py-b">print</span>(<span class="py-s">"|01⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_fondamental, qubit_excite) , <span class="py-s">" ——[CNOT}——&gt; "</span>,  resultat_01)
+<span class="py-b">print</span>(<span class="py-s">"|10⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_excite, qubit_fondamental) , <span class="py-s">" ——[CNOT}——&gt; "</span>,  resultat_10)
+<span class="py-b">print</span>(<span class="py-s">"|11⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_excite, qubit_excite) , <span class="py-s">" ——[CNOT}——&gt; "</span>,  resultat_11)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>|00⟩ :  [1 0 0 0]  ——[CNOT}——&gt;  [1 0 0 0]
+|01⟩ :  [0 1 0 0]  ——[CNOT}——&gt;  [0 1 0 0]
+|10⟩ :  [0 0 1 0]  ——[CNOT}——&gt;  [0 0 0 1]
+|11⟩ :  [0 0 0 1]  ——[CNOT}——&gt;  [0 0 1 0]</pre></div></figure>
+<div class="md"><p>Dans notre simulateur on va l'utiliser de la manière suivante :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[3]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.quantum_circuit <span class="py-k">import</span> *
+
+<span class="py-c"># Code de configuration</span>
+
+code  = <span class="py-s">"""
+H-CX#1-H
+H-CX#2-H
+"""</span>
+
+<span class="py-c"># Construction du circuit avec son affichage</span>
+
+qc = quantum_circuit(code)
+qc.draw(<span class="py-k">True</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[H]——⊕——[H]—&gt; M
+         │         
+|1⟩—[H]——⬤——[H]—&gt; M</pre></div></figure>
+<section class="labo tex2jax_ignore" data-labo="cnot" aria-label="Teste la CNOT sur deux qubits"><div><span class="labo__k">Labo · porte CNOT</span><h3 class="labo__titre">Teste la CNOT sur deux qubits</h3><p class="labo__txt">Choisis l'état du qubit de contrôle q0 et du qubit cible q1. Le contrôle n'est jamais modifié ; avec |+⟩ en contrôle, la sortie devient un état intriqué.</p><div class="labo__ctrl"><div class="labo__ligne" role="group" aria-label="Qubit de contrôle q0"><span class="labo__note" style="width:100%">Contrôle q0</span><button type="button" class="porte-btn" data-c="0" aria-pressed="false">|0⟩</button><button type="button" class="porte-btn" data-c="1" aria-pressed="true">|1⟩</button><button type="button" class="porte-btn" data-c="+" aria-pressed="false">|+⟩</button></div><div class="labo__ligne" role="group" aria-label="Qubit cible q1"><span class="labo__note" style="width:100%">Cible q1</span><button type="button" class="porte-btn" data-q="0" aria-pressed="true">|0⟩</button><button type="button" class="porte-btn" data-q="1" aria-pressed="false">|1⟩</button></div></div></div><div style="display:flex;flex-direction:column;gap:14px"><div class="labo__barres" data-entree></div><div class="labo__barres" data-lecture></div><p class="labo__note" data-note></p></div></section>
+<div class="md"><h3 id="La-porte-CCNOT">La porte CCNOT</h3>
+</div>
+<div class="md"><p>La porte élémentaire <strong>CCNOT</strong> ou porte de Toffoli :</p>
+<p>$$
+CCNOT =
+\begin{bmatrix} 
+1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 \\ 
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 
+\end{bmatrix}
+$$</p>
+<p>C'est une extension de la porte CNOT.</p>
+<p>Mais pourquoi une matrice de $8 \times 8$ ?</p>
+<p>Il faut savoir que les portes doivent s'exprimer sous la forme de $2^n \times 2^n$ où $n \in \mathbb{N}$.</p>
+<p>On a une couche supplémentaire :</p>
+<p>$$
+\begin{bmatrix} 
+1 &amp; 0 \\
+0 &amp; 1 
+\end{bmatrix}
+$$</p>
+<p>Elle correspond au qubit de contrôle supplémentaire : avec 3 qubits, il y a $2^3 = 8$ états de base, d'où la matrice $8 \times 8$. La porte laisse les 6 premiers états inchangés et n'échange $∣110⟩$ et $∣111⟩$ que si les deux contrôles valent 1.</p>
+<p>D'un point de vue condition logique, c'est la même chose que le CNOT, sauf que le nombre de contrôleurs est de deux.</p>
+<p>On peut suivre cette logique par itération pour le nombre de qubits membres de la condition.</p>
+<p>Sous forme d'équation :</p>
+<p>$$
+CCNOT = |0\rangle \langle 0| \otimes I \otimes I + |1\rangle \langle 1| \otimes CNOT
+$$</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[4]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+<span class="py-k">from</span> source.quantum_doors <span class="py-k">import</span> *
+
+<span class="py-c"># Initialisation des qubits essentiels</span>
+qubit_fondamental = <span class="py-b">np</span>.array([<span class="py-n">1</span>, <span class="py-n">0</span>])  <span class="py-c"># |0⟩</span>
+qubit_excite = <span class="py-b">np</span>.array([<span class="py-n">0</span>, <span class="py-n">1</span>])  <span class="py-c"># |1⟩</span>
+
+<span class="py-c"># Calcul des conjugaisons</span>
+conj_qubit_fondamental = qubit_fondamental.conj()  <span class="py-c"># ⟨0|</span>
+conj_qubit_excite = qubit_excite.conj()  <span class="py-c"># ⟨1|</span>
+
+<span class="py-c"># Calcul des projecteurs</span>
+projecteur_0 = <span class="py-b">np</span>.outer(qubit_fondamental, conj_qubit_fondamental)  <span class="py-c"># |0⟩⟨0|</span>
+projecteur_1 = <span class="py-b">np</span>.outer(qubit_excite, conj_qubit_excite)  <span class="py-c"># |1⟩⟨1|</span>
+
+<span class="py-c"># Construction de la matrice CNOT</span>
+ccnot = <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(projecteur_0, quantum_door.get_door_I()),quantum_door.get_door_I()) + <span class="py-b">np</span>.kron(projecteur_1, cnot)
+
+<span class="py-b">print</span>(ccnot)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>[[1 0 0 0 0 0 0 0]
+ [0 1 0 0 0 0 0 0]
+ [0 0 1 0 0 0 0 0]
+ [0 0 0 1 0 0 0 0]
+ [0 0 0 0 1 0 0 0]
+ [0 0 0 0 0 1 0 0]
+ [0 0 0 0 0 0 0 1]
+ [0 0 0 0 0 0 1 0]]</pre></div></figure>
+<div class="md"><p>On retrouve bien notre porte $CCNOT$</p>
+<p>Maintenant, voyons son implémentation algorithmique :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[5]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+<span class="py-k">def</span> <span class="py-f">CCNOT</span>(qubit_controle_1,qubit_controle_2, qubit_cible):
+
+
+    CCNOT = <span class="py-b">np</span>.array([
+        [<span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>]
+    ])
+
+
+    <span class="py-k">return</span> CCNOT @ <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_controle_1, qubit_controle_2), qubit_cible)
+
+
+resultat_000 = CCNOT(qubit_fondamental, qubit_fondamental, qubit_fondamental)  <span class="py-c"># CCNOT |000⟩</span>
+resultat_001 = CCNOT(qubit_fondamental, qubit_fondamental, qubit_excite)  <span class="py-c"># CCNOT |001⟩</span>
+resultat_010 = CCNOT(qubit_fondamental, qubit_excite, qubit_fondamental)  <span class="py-c"># CCNOT |010⟩</span>
+resultat_011 = CCNOT(qubit_fondamental, qubit_excite, qubit_excite)  <span class="py-c"># CCNOT |011⟩</span>
+resultat_100 = CCNOT(qubit_excite, qubit_fondamental, qubit_fondamental)  <span class="py-c"># CCNOT |100⟩</span>
+resultat_101 = CCNOT(qubit_excite, qubit_fondamental, qubit_excite)  <span class="py-c"># CCNOT |101⟩</span>
+resultat_110 = CCNOT(qubit_excite, qubit_excite, qubit_fondamental)  <span class="py-c"># CCNOT |110⟩</span>
+resultat_111 = CCNOT(qubit_excite, qubit_excite, qubit_excite)  <span class="py-c"># CCNOT |111⟩</span>
+
+<span class="py-c"># Affichage des résultats</span>
+<span class="py-b">print</span>(<span class="py-s">"|000⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_fondamental, qubit_fondamental), qubit_fondamental), <span class="py-s">" ——[CCNOT]——&gt; "</span>, resultat_000)
+<span class="py-b">print</span>(<span class="py-s">"|001⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_fondamental, qubit_fondamental), qubit_excite), <span class="py-s">" ——[CCNOT]——&gt; "</span>, resultat_001)
+<span class="py-b">print</span>(<span class="py-s">"|010⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_fondamental, qubit_excite), qubit_fondamental), <span class="py-s">" ——[CCNOT]——&gt; "</span>, resultat_010)
+<span class="py-b">print</span>(<span class="py-s">"|011⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_fondamental, qubit_excite), qubit_excite), <span class="py-s">" ——[CCNOT]——&gt; "</span>, resultat_011)
+<span class="py-b">print</span>(<span class="py-s">"|100⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_excite, qubit_fondamental), qubit_fondamental), <span class="py-s">" ——[CCNOT]——&gt; "</span>, resultat_100)
+<span class="py-b">print</span>(<span class="py-s">"|101⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_excite, qubit_fondamental), qubit_excite), <span class="py-s">" ——[CCNOT]——&gt; "</span>, resultat_101)
+<span class="py-b">print</span>(<span class="py-s">"|110⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_excite, qubit_excite), qubit_fondamental), <span class="py-s">" ——[CCNOT]——&gt; "</span>, resultat_110)
+<span class="py-b">print</span>(<span class="py-s">"|111⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_excite, qubit_excite), qubit_excite), <span class="py-s">" ——[CCNOT]——&gt; "</span>, resultat_111)</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>|000⟩ : [1 0 0 0 0 0 0 0]  ——[CCNOT]——&gt;  [1 0 0 0 0 0 0 0]
+|001⟩ : [0 1 0 0 0 0 0 0]  ——[CCNOT]——&gt;  [0 1 0 0 0 0 0 0]
+|010⟩ : [0 0 1 0 0 0 0 0]  ——[CCNOT]——&gt;  [0 0 1 0 0 0 0 0]
+|011⟩ : [0 0 0 1 0 0 0 0]  ——[CCNOT]——&gt;  [0 0 0 1 0 0 0 0]
+|100⟩ : [0 0 0 0 1 0 0 0]  ——[CCNOT]——&gt;  [0 0 0 0 1 0 0 0]
+|101⟩ : [0 0 0 0 0 1 0 0]  ——[CCNOT]——&gt;  [0 0 0 0 0 1 0 0]
+|110⟩ : [0 0 0 0 0 0 1 0]  ——[CCNOT]——&gt;  [0 0 0 0 0 0 0 1]
+|111⟩ : [0 0 0 0 0 0 0 1]  ——[CCNOT]——&gt;  [0 0 0 0 0 0 1 0]</pre></div></figure>
+<div class="md"><p>Maintenant voyons son utilisation dans la simulation : (non fonctionel)</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[6]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.quantum_circuit <span class="py-k">import</span> *
+
+<span class="py-c"># Code de configuration</span>
+
+code  = <span class="py-s">"""
+H-CCX#3-H
+H-CCX#1-H
+H-CCX#2-H
+"""</span>
+
+<span class="py-c"># Construction du circuit avec son affichage</span>
+
+qc = quantum_circuit(code)
+qc.draw(<span class="py-k">True</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[H]—[CCX(3)]—[H]—&gt; M
+                        
+|1⟩—[H]—[CCX(1)]—[H]—&gt; M
+                        
+|2⟩—[H]—[CCX(2)]—[H]—&gt; M</pre></div></figure>
+<div class="md"><h3 id="La-porte-CZ">La porte CZ</h3><p>La porte élémentaire <strong>CZ</strong> :</p>
+<p>$$
+CZ =
+\begin{bmatrix} 
+1 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 1 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 1 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; -1 
+\end{bmatrix}
+$$</p>
+<p>Sous forme d'équation :</p>
+<p>$$
+CZ = |0\rangle \langle 0| \otimes I + |1\rangle \langle 1| \otimes Z
+$$</p>
+<p>La démonstration et la logique sont similaires à la porte CNOT ; c'est la même chose, sauf que la porte X devient Z.</p>
+<h4 id="Pourquoi-cette-porte-est-elle-importante-?">Pourquoi cette porte est-elle importante ?</h4><p>Elle joue un rôle important dans l'entrelacement des qubits et leurs calculs dans l'espace de Hilbert.</p>
+<p>Voici une implémentation :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[7]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+<span class="py-k">def</span> <span class="py-f">CZ</span>(qubit_controle, qubit_cible):
+
+    <span class="py-c"># La matrice CNOT</span>
+    cZ = <span class="py-b">np</span>.array([
+        [<span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, -<span class="py-n">1</span>]
+    ])
+
+    <span class="py-k">return</span>  cZ @ <span class="py-b">np</span>.kron(qubit_controle, qubit_cible)
+
+<span class="py-c"># On test sur toutes les configurations de liaison et d'interaction de qubit possible</span>
+resultat_00 = CZ(qubit_fondamental, qubit_fondamental)
+resultat_11 = CZ(qubit_excite, qubit_excite)
+resultat_01 = CZ(qubit_fondamental, qubit_excite)
+resultat_10 = CZ(qubit_excite, qubit_fondamental)
+
+<span class="py-c"># Affichage des résultats</span>
+<span class="py-b">print</span>(<span class="py-s">"|00⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_fondamental, qubit_fondamental) , <span class="py-s">" ——[CZ}——&gt; "</span>,  resultat_00)
+<span class="py-b">print</span>(<span class="py-s">"|01⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_fondamental, qubit_excite) , <span class="py-s">" ——[CZ}——&gt; "</span>,  resultat_01)
+<span class="py-b">print</span>(<span class="py-s">"|10⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_excite, qubit_fondamental) , <span class="py-s">" ——[CZ}——&gt; "</span>,  resultat_10)
+<span class="py-b">print</span>(<span class="py-s">"|11⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_excite, qubit_excite) , <span class="py-s">" ——[CZ}——&gt; "</span>,  resultat_11)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>|00⟩ :  [1 0 0 0]  ——[CZ}——&gt;  [1 0 0 0]
+|01⟩ :  [0 1 0 0]  ——[CZ}——&gt;  [0 1 0 0]
+|10⟩ :  [0 0 1 0]  ——[CZ}——&gt;  [0 0 1 0]
+|11⟩ :  [0 0 0 1]  ——[CZ}——&gt;  [ 0  0  0 -1]</pre></div></figure>
+<div class="md"><p>Et maintenant dans le simulateur : (non fonctionel)</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[8]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.quantum_circuit <span class="py-k">import</span> *
+
+<span class="py-c"># Code de configuration</span>
+
+code  = <span class="py-s">"""
+H-CZ#1-H
+H-CZ#2-H
+"""</span>
+
+<span class="py-c"># Construction du circuit avec son affichage</span>
+qc = quantum_circuit(code)
+qc.draw(<span class="py-k">True</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[H]——▣——[H]—&gt; M
+         │         
+|1⟩—[H]——▣——[H]—&gt; M</pre></div></figure>
+<div class="md"><h2 id="Les-portes-d%E2%80%99%C3%A9change">Les portes d’échange</h2>
+</div>
+<div class="md"><p>Les portes d'échange reposent, comme leur nom l'indique, sur un concept simple : l'échange de valeur de 2 qubits sans perte de données.</p>
+</div>
+<div class="md"><h3 id="La-porte-SWAP">La porte SWAP</h3>
+</div>
+<div class="md"><p>La porte SWAP se définit sous forme de matrice de la manière suivante :</p>
+<p>$$
+SWAP =
+\begin{bmatrix} 
+
+1 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 1 &amp; 0 \\ 
+0 &amp; 1 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 1 
+\end{bmatrix}
+$$</p>
+<p>La porte SWAP est une porte qui, comme les concepts fondamentaux des portes quantiques d’échange, échange les valeurs des deux qubits sur lesquels elle opère.</p>
+<p>Elle se définit sous foem déquation de la manière suivante :
+$$
+SWAP = |0\rangle \langle 0| \otimes |0\rangle \langle 0| 
+     + |0\rangle \langle 1| \otimes |1\rangle \langle 0| 
+     + |1\rangle \langle 0| \otimes |0\rangle \langle 1| 
+     + |1\rangle \langle 1| \otimes |1\rangle \langle 1|
+$$</p>
+<p>C'est ni plus ni moins qu'une concaténation des états les uns à la suite des autres pour donner la matrice que l'on voit ci-dessus.</p>
+<p>Si on regarde les résultats de son implémentation :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[9]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+<span class="py-k">def</span> <span class="py-f">SWAP</span>(qubit_controle, qubit_cible):
+
+    <span class="py-c"># La matrice SWAP</span>
+    swap = <span class="py-b">np</span>.array([
+        [<span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>]
+    ])
+
+    <span class="py-k">return</span>  <span class="py-b">np</span>.kron(qubit_controle, qubit_cible) @ swap
+
+<span class="py-c"># On test sur toutes les configurations de liaison et d'interaction de qubit possible</span>
+resultat_00 = SWAP(qubit_fondamental, qubit_fondamental)
+resultat_11 = SWAP(qubit_excite, qubit_excite)
+resultat_01 = SWAP(qubit_fondamental, qubit_excite)
+resultat_10 = SWAP(qubit_excite, qubit_fondamental)
+
+<span class="py-c"># Affichage des résultats</span>
+<span class="py-b">print</span>(<span class="py-s">"|00⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_fondamental, qubit_fondamental) , <span class="py-s">" ——[SWAP}——&gt; "</span>,  resultat_00)
+<span class="py-b">print</span>(<span class="py-s">"|01⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_fondamental, qubit_excite) , <span class="py-s">" ——[SWAP}——&gt; "</span>,  resultat_01)
+<span class="py-b">print</span>(<span class="py-s">"|10⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_excite, qubit_fondamental) , <span class="py-s">" ——[SWAP}——&gt; "</span>,  resultat_10)
+<span class="py-b">print</span>(<span class="py-s">"|11⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_excite, qubit_excite) , <span class="py-s">" ——[SWAP}——&gt; "</span>,  resultat_11)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>|00⟩ :  [1 0 0 0]  ——[SWAP}——&gt;  [1 0 0 0]
+|01⟩ :  [0 1 0 0]  ——[SWAP}——&gt;  [0 0 1 0]
+|10⟩ :  [0 0 1 0]  ——[SWAP}——&gt;  [0 1 0 0]
+|11⟩ :  [0 0 0 1]  ——[SWAP}——&gt;  [0 0 0 1]</pre></div></figure>
+<div class="md"><p>Et maintenant dans le simulateur : (non fonctionel)</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[10]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.quantum_circuit <span class="py-k">import</span> *
+
+<span class="py-c"># Code de configuration</span>
+
+code  = <span class="py-s">"""
+H-SWAP#1-H
+H-SWAP#2-H
+"""</span>
+
+<span class="py-c"># Construction du circuit avec son affichage</span>
+qc = quantum_circuit(code)
+qc.draw(<span class="py-k">True</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[H]——♦——[H]—&gt; M
+         │         
+|1⟩—[H]——♦——[H]—&gt; M</pre></div></figure>
+<div class="md"><h3 id="La-porte-ISWAP">La porte ISWAP</h3>
+</div>
+<div class="md"><p>La porte ISWAP se définit sous forme de matrice de la manière suivante :
+$$
+ISWAP =
+\begin{bmatrix} 
+
+1 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; i &amp; 0 \\ 
+0 &amp; i &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 1 
+\end{bmatrix}
+$$</p>
+<p>La fonction est similaire à la porte SWAP précédemment évoquée, à la différence qu'elle applique une phase imaginaire aux qubits lors de l'échange. Cela peut être particulièrement utile pour l'intégration de phases complexes dans les algorithmes quantiques. En matière d'algorithmes, on peut notamment penser à la série de Fourier, qui, en incorporant des phases complexes, permet l'approximation de fonctions dans l'espace de Hilbert.</p>
+<p>Sa définition sous d'équation est la suivante :</p>
+<p>$$
+\text{iSWAP} =
+|0\rangle \langle 0| \otimes |0\rangle \langle 0| 
++ |0\rangle \langle 1| \otimes i |1\rangle \langle 0| 
++ |1\rangle \langle 0| \otimes i |0\rangle \langle 1| 
++ |1\rangle \langle 1| \otimes |1\rangle \langle 1|
+$$</p>
+<p>Comme dans le cas précédent, il s'agit simplement de la définition sous forme de somme d'états qui caractérise la structure de la porte quantique</p>
+<p>Regardons son implémentation :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[11]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+<span class="py-k">def</span> <span class="py-f">ISWAP</span>(qubit_controle, qubit_cible):
+
+    <span class="py-c"># La matrice ISWAP</span>
+    swap = <span class="py-b">np</span>.array([
+        [<span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1j</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">1j</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>]
+    ])
+
+    <span class="py-k">return</span>  <span class="py-b">np</span>.kron(qubit_controle, qubit_cible) @ swap
+
+<span class="py-c"># On test sur toutes les configurations de liaison et d'interaction de qubit possible</span>
+resultat_00 = ISWAP(qubit_fondamental, qubit_fondamental)
+resultat_11 = ISWAP(qubit_excite, qubit_excite)
+resultat_01 = ISWAP(qubit_fondamental, qubit_excite)
+resultat_10 = ISWAP(qubit_excite, qubit_fondamental)
+
+<span class="py-c"># Affichage des résultats</span>
+<span class="py-b">print</span>(<span class="py-s">"|00⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_fondamental, qubit_fondamental) , <span class="py-s">" ——[ISWAP}——&gt; "</span>,  resultat_00)
+<span class="py-b">print</span>(<span class="py-s">"|01⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_fondamental, qubit_excite) , <span class="py-s">" ——[ISWAP}——&gt; "</span>,  resultat_01)
+<span class="py-b">print</span>(<span class="py-s">"|10⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_excite, qubit_fondamental) , <span class="py-s">" ——[ISWAP}——&gt; "</span>,  resultat_10)
+<span class="py-b">print</span>(<span class="py-s">"|11⟩ : "</span>, <span class="py-b">np</span>.kron(qubit_excite, qubit_excite) , <span class="py-s">" ——[ISWAP}——&gt; "</span>,  resultat_11)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>|00⟩ :  [1 0 0 0]  ——[ISWAP}——&gt;  [1.+0.j 0.+0.j 0.+0.j 0.+0.j]
+|01⟩ :  [0 1 0 0]  ——[ISWAP}——&gt;  [0.+0.j 0.+0.j 0.+1.j 0.+0.j]
+|10⟩ :  [0 0 1 0]  ——[ISWAP}——&gt;  [0.+0.j 0.+1.j 0.+0.j 0.+0.j]
+|11⟩ :  [0 0 0 1]  ——[ISWAP}——&gt;  [0.+0.j 0.+0.j 0.+0.j 1.+0.j]</pre></div></figure>
+<div class="md"><p>Et maintenant dans le simulateur :  (non fonctionel)</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[12]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.quantum_circuit <span class="py-k">import</span> *
+
+<span class="py-c"># Code de configuration</span>
+
+code  = <span class="py-s">"""
+H-ISWAP#1-H
+H-ISWAP#2-H
+"""</span>
+
+<span class="py-c"># Construction du circuit avec son affichage</span>
+qc = quantum_circuit(code)
+qc.draw(<span class="py-k">True</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[H]—[ISWAP(1)]—[H]—&gt; M
+                          
+|1⟩—[H]—[ISWAP(2)]—[H]—&gt; M</pre></div></figure>
+<div class="md"><h2 id="Les-portes-d%E2%80%99intrication">Les portes d’intrication</h2>
+</div>
+<div class="md"><p>L'intrication est la connexion entre deux particules qui les lie en tout point de l'espace. Dans cette connexion, toute modification d'une particule affecte immédiatement la seconde qui est intriquée avec elle.</p>
+<p>Aujourd'hui, ce phénomène est compris par les physiciens, mais son origine fondamentale demeure, pour l'heure, une question de théorie et de spéculation.</p>
+<p>Jusqu'à présent, nous avons vu des portes qui font interagir les qubits et peuvent potentiellement provoquer des états intriqués, mais ce n'est pas leur fonctionnalité principale.</p>
+<p>Maintenant, nous allons explorer des portes multi-qubits dont la mission est de rendre indissociable la connexion entre les qubits.</p>
+</div>
+<div class="md"><h3 id="La-porte-CSWAP">La porte CSWAP</h3>
+</div>
+<div class="md"><p>La porte CSWAP se représente sous la forme de la matrice suivante :</p>
+<p>$$
+CSWAP =
+\begin{bmatrix} 
+1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 \\ 
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 
+\end{bmatrix}
+$$</p>
+<p>La porte CSWAP, aussi connue sous le nom de la porte Fredkin, est une porte qui sert surtout de point de connexion entre trois qubits : deux cibles et un contrôleur.<br>
+Cette formation est une base fondamentale pour des structures plus complexes, notamment en téléportation quantique et en cryptographie quantique.</p>
+<p>Si on devait la définir sous forme d'équation, on la formulerait ainsi :</p>
+<p>$$
+\text{CSWAP} =
+|0\rangle \langle 0| \otimes I
++ |1\rangle \langle 1| \otimes SWAP
+$$</p>
+<p>L'expression est assez évocatrice et ne nécessite pas de justification réelle.<br>
+C'est simplement une porte SWAP entre deux qubits cibles, combinée avec une porte de contrôle.</p>
+<p>Maintenant son implémentation :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[13]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">def</span> <span class="py-f">CSWAP</span>(qubit_controle,qubit_cible_1, qubit_cible_2):
+
+
+    CSWAP = <span class="py-b">np</span>.array([
+        [<span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>, <span class="py-n">0</span>]
+    ])
+
+
+    <span class="py-k">return</span> CSWAP @ <span class="py-b">np</span>.kron(qubit_controle,<span class="py-b">np</span>.kron(qubit_cible_1, qubit_cible_2))
+
+
+resultat_000 = CSWAP(qubit_fondamental, qubit_fondamental, qubit_fondamental)
+resultat_001 = CSWAP(qubit_fondamental, qubit_fondamental, qubit_excite)
+resultat_010 = CSWAP(qubit_fondamental, qubit_excite, qubit_fondamental)
+resultat_011 = CSWAP(qubit_fondamental, qubit_excite, qubit_excite)
+resultat_100 = CSWAP(qubit_excite, qubit_fondamental, qubit_fondamental)
+resultat_101 = CSWAP(qubit_excite, qubit_fondamental, qubit_excite)
+resultat_110 = CSWAP(qubit_excite, qubit_excite, qubit_fondamental)
+resultat_111 = CSWAP(qubit_excite, qubit_excite, qubit_excite)
+
+<span class="py-c"># Affichage des résultats</span>
+<span class="py-b">print</span>(<span class="py-s">"|000⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_fondamental, qubit_fondamental), qubit_fondamental), <span class="py-s">" ——[CSWAP]——&gt; "</span>, resultat_000)
+<span class="py-b">print</span>(<span class="py-s">"|001⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_fondamental, qubit_fondamental), qubit_excite), <span class="py-s">" ——[CSWAP]——&gt; "</span>, resultat_001)
+<span class="py-b">print</span>(<span class="py-s">"|010⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_fondamental, qubit_excite), qubit_fondamental), <span class="py-s">" ——[CSWAP]——&gt; "</span>, resultat_010)
+<span class="py-b">print</span>(<span class="py-s">"|011⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_fondamental, qubit_excite), qubit_excite), <span class="py-s">" ——[CSWAP]——&gt; "</span>, resultat_011)
+<span class="py-b">print</span>(<span class="py-s">"|100⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_excite, qubit_fondamental), qubit_fondamental), <span class="py-s">" ——[CSWAP]——&gt; "</span>, resultat_100)
+<span class="py-b">print</span>(<span class="py-s">"|101⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_excite, qubit_fondamental), qubit_excite), <span class="py-s">" ——[CSWAP]——&gt; "</span>, resultat_101)
+<span class="py-b">print</span>(<span class="py-s">"|110⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_excite, qubit_excite), qubit_fondamental), <span class="py-s">" ——[CSWAP]——&gt; "</span>, resultat_110)
+<span class="py-b">print</span>(<span class="py-s">"|111⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_excite, qubit_excite), qubit_excite), <span class="py-s">" ——[CSWAP]——&gt; "</span>, resultat_111)</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>|000⟩ : [1 0 0 0 0 0 0 0]  ——[CSWAP]——&gt;  [1 0 0 0 0 0 0 0]
+|001⟩ : [0 1 0 0 0 0 0 0]  ——[CSWAP]——&gt;  [0 1 0 0 0 0 0 0]
+|010⟩ : [0 0 1 0 0 0 0 0]  ——[CSWAP]——&gt;  [0 0 1 0 0 0 0 0]
+|011⟩ : [0 0 0 1 0 0 0 0]  ——[CSWAP]——&gt;  [0 0 0 1 0 0 0 0]
+|100⟩ : [0 0 0 0 1 0 0 0]  ——[CSWAP]——&gt;  [0 0 0 0 0 1 0 0]
+|101⟩ : [0 0 0 0 0 1 0 0]  ——[CSWAP]——&gt;  [0 0 0 0 1 0 0 0]
+|110⟩ : [0 0 0 0 0 0 1 0]  ——[CSWAP]——&gt;  [0 0 0 0 0 0 0 1]
+|111⟩ : [0 0 0 0 0 0 0 1]  ——[CSWAP]——&gt;  [0 0 0 0 0 0 1 0]</pre></div></figure>
+<div class="md"><p>Regardons ce que cela donne dans la simulation : (non fonctionel)</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[14]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.quantum_circuit <span class="py-k">import</span> *
+
+<span class="py-c"># Code de configuration</span>
+
+code  = <span class="py-s">"""
+H-CSWAP#1-H
+H-CSWAP#2-H
+H-CSWAP#3-H
+"""</span>
+
+<span class="py-c"># Construction du circuit avec son affichage</span>
+qc = quantum_circuit(code)
+qc.draw(<span class="py-k">True</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[H]——⊕——[H]—&gt; M
+         │         
+|1⟩—[H]——♦——[H]—&gt; M
+         │         
+|2⟩—[H]——♦——[H]—&gt; M</pre></div></figure>
+<div class="md"><h3 id="La-porte-GHZ">La porte GHZ</h3><p>Elle se définit sous forme matricielle de la manière suivante :</p>
+<p>$$
+GHZ =
+\begin{bmatrix}
+1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 \\ 
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\ 
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\ 
+1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1
+\end{bmatrix}
+$$</p>
+<p>La porte GHZ produit un état GHZ entre 3 qubits cible appelé état de Greenberger–Horne–Zeilinger. Cet état est un état de forte intrication entre les qubits.
+Elle leur confère une liaison très forte et indissociable dans le temps.</p>
+<p>Elle s'exprime de la manière suivante :</p>
+<p>$$
+\text{GHZ} =
+\frac{1}{\sqrt{2}} (|000\rangle + |111\rangle)
+$$</p>
+<p>La relation entre cette équation et la matrice se fait facilement, ce qui permet de mieux comprendre le lien entre les deux.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[15]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-c"># Définition de la porte GHZ</span>
+<span class="py-k">def</span> <span class="py-f">GHZ</span>(qubit_cible_1, qubit_cible_2,qubit_cible_3):
+
+
+    GHZ = <span class="py-b">np</span>.array([
+        [<span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>],
+        [<span class="py-n">1</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">0</span>, <span class="py-n">1</span>]
+    ])
+
+
+    <span class="py-k">return</span> GHZ @ <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_cible_1, qubit_cible_2),qubit_cible_3)
+
+<span class="py-c"># Récuperation des résultats</span>
+resultat_000 = GHZ(qubit_fondamental, qubit_fondamental, qubit_fondamental)
+resultat_001 = GHZ(qubit_fondamental, qubit_fondamental, qubit_excite)
+resultat_010 = GHZ(qubit_fondamental, qubit_excite, qubit_fondamental)
+resultat_011 = GHZ(qubit_fondamental, qubit_excite, qubit_excite)
+resultat_100 = GHZ(qubit_excite, qubit_fondamental, qubit_fondamental)
+resultat_101 = GHZ(qubit_excite, qubit_fondamental, qubit_excite)
+resultat_110 = GHZ(qubit_excite, qubit_excite, qubit_fondamental)
+resultat_111 = GHZ(qubit_excite, qubit_excite, qubit_excite)
+
+<span class="py-c"># Affichage des résultats</span>
+<span class="py-b">print</span>(<span class="py-s">"|000⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_fondamental, qubit_fondamental), qubit_fondamental), <span class="py-s">" ——[GHZ]——&gt; "</span>, resultat_000)
+<span class="py-b">print</span>(<span class="py-s">"|001⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_fondamental, qubit_fondamental), qubit_excite), <span class="py-s">" ——[GHZ]——&gt; "</span>, resultat_001)
+<span class="py-b">print</span>(<span class="py-s">"|010⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_fondamental, qubit_excite), qubit_fondamental), <span class="py-s">" ——[GHZ]——&gt; "</span>, resultat_010)
+<span class="py-b">print</span>(<span class="py-s">"|011⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_fondamental, qubit_excite), qubit_excite), <span class="py-s">" ——[GHZ]——&gt; "</span>, resultat_011)
+<span class="py-b">print</span>(<span class="py-s">"|100⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_excite, qubit_fondamental), qubit_fondamental), <span class="py-s">" ——[GHZ]——&gt; "</span>, resultat_100)
+<span class="py-b">print</span>(<span class="py-s">"|101⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_excite, qubit_fondamental), qubit_excite), <span class="py-s">" ——[GHZ]——&gt; "</span>, resultat_101)
+<span class="py-b">print</span>(<span class="py-s">"|110⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_excite, qubit_excite), qubit_fondamental), <span class="py-s">" ——[GHZ]——&gt; "</span>, resultat_110)
+<span class="py-b">print</span>(<span class="py-s">"|111⟩ :"</span>, <span class="py-b">np</span>.kron(<span class="py-b">np</span>.kron(qubit_excite, qubit_excite), qubit_excite), <span class="py-s">" ——[GHZ]——&gt; "</span>, resultat_111)</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>|000⟩ : [1 0 0 0 0 0 0 0]  ——[GHZ]——&gt;  [1 0 0 0 0 0 0 1]
+|001⟩ : [0 1 0 0 0 0 0 0]  ——[GHZ]——&gt;  [0 0 0 0 0 0 0 0]
+|010⟩ : [0 0 1 0 0 0 0 0]  ——[GHZ]——&gt;  [0 0 0 0 0 0 0 0]
+|011⟩ : [0 0 0 1 0 0 0 0]  ——[GHZ]——&gt;  [0 0 0 0 0 0 0 0]
+|100⟩ : [0 0 0 0 1 0 0 0]  ——[GHZ]——&gt;  [0 0 0 0 0 0 0 0]
+|101⟩ : [0 0 0 0 0 1 0 0]  ——[GHZ]——&gt;  [0 0 0 0 0 0 0 0]
+|110⟩ : [0 0 0 0 0 0 1 0]  ——[GHZ]——&gt;  [0 0 0 0 0 0 0 0]
+|111⟩ : [0 0 0 0 0 0 0 1]  ——[GHZ]——&gt;  [1 0 0 0 0 0 0 1]</pre></div></figure>
+<div class="md"><p>Voyons ce que cela donne dans la simulation  :  (non fonctionel)</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[16]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.quantum_circuit <span class="py-k">import</span> *
+
+<span class="py-c"># Code de configuration</span>
+
+code  = <span class="py-s">"""
+H-GHZ#1-H
+H-GHZ#2-H
+H-GHZ#3-H
+"""</span>
+
+<span class="py-c"># Construction du circuit avec son affichage</span>
+qc = quantum_circuit(code)
+qc.draw(<span class="py-k">True</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[H]—⌘——[H]—&gt; M
+        │         
+|1⟩—[H]—⌘——[H]—&gt; M
+        │         
+|2⟩—[H]—⌘——[H]—&gt; M</pre></div></figure>
+<nav class="suite" aria-label="Chapitres voisins"><a class="precedent" href="07-les-circuits-quantiques.html"><span>← Étape 07</span>Les circuits quantiques</a><a class="suivant" href="09-le-modele-d-approximation.html"><span>Étape 09 →</span>Le modèle d&#x27;approximation quantique</a></nav>
+</main></div>
+<footer class="pied-page"><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
+<script src="../assets/coloration.js?v=202611291432"></script>
+<script src="../assets/python.js?v=202611291432"></script>
+<script src="../assets/cours.js?v=202611291432"></script>
+</body>
+</html>

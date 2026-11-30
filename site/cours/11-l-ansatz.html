@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L&#x27;ansatz · TER QML</title>
+<meta name="description" content="Les façons de relier les qubits entre eux, de l&#x27;ansatz simple, une chaîne de CNOT, à l&#x27;ansatz complexe, et leur effet sur l&#x27;approximation.">
+<meta name="theme-color" content="#0B1224">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=202611291432">
+<link rel="stylesheet" href="../assets/page.css?v=202611291432">
+<script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,packages:{"[+]":["braket"]}},loader:{load:["[tex]/braket"]},options:{ignoreHtmlClass:"tex2jax_ignore"},chtml:{scale:0.98}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html" aria-current="page">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a></nav></header>
+<section class="tete"><div class="tete__tache" aria-hidden="true"></div><div class="tete__in">
+<span class="tete__k">Étape 11 / 12 · Partie IV · Expressivité et apprentissage</span>
+<h1>L&#x27;ansatz</h1><p>Les façons de relier les qubits entre eux, de l&#x27;ansatz simple, une chaîne de CNOT, à l&#x27;ansatz complexe, et leur effet sur l&#x27;approximation.</p></div></section>
+<div class="chap">
+<details class="sommaire" open><summary>Les 12 étapes</summary><nav aria-label="Étapes du cours"><ol><li><a href="01-le-qubit.html"><b>01</b>Le qubit</a></li><li><a href="02-les-portes-quantiques.html"><b>02</b>Les portes quantiques</a></li><li><a href="03-l-encodage-des-donnees.html"><b>03</b>L&#x27;encodage des données</a></li><li><a href="04-la-serie-de-fourier.html"><b>04</b>La série de Fourier</a></li><li><a href="05-la-serie-de-fourier-quantique.html"><b>05</b>De l&#x27;encodage quantique à la série de Fourier quantique</a></li><li><a href="06-premier-modele-a-un-qubit.html"><b>06</b>Premier modèle à un seul qubit</a></li><li><a href="07-les-circuits-quantiques.html"><b>07</b>Les circuits quantiques</a></li><li><a href="08-les-portes-entremelees.html"><b>08</b>Les portes entremêlées</a></li><li><a href="09-le-modele-d-approximation.html"><b>09</b>Le modèle d&#x27;approximation quantique</a></li><li><a href="10-l-expressivite.html"><b>10</b>L&#x27;expressivité des modèles quantiques</a></li><li><a href="11-l-ansatz.html" aria-current="page"><b>11</b>L&#x27;ansatz</a></li><li><a href="12-vers-le-deep-learning.html"><b>12</b>Vers le deep learning</a></li></ol></nav></details>
+<main id="contenu" class="nb">
+<div class="md"><p><!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank") # Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,  # améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!---><a target="_blank" href="https://medium.com/arnaldo-gunzi-quantum/what-is-ansatz-31e682b0518b">Ansatz</a> est un terme allemand, il désigne un procédé, une méthode de résolution hypothétique d'un problème. Il vise à cloisonner un problème entre des bornes plus ou moins réductrices.</p>
+<p>Il est générique et se trouve dans un tas de domaines, comme dans la mécanique des fluides ou l'optimisation d'algorithmes.</p>
+<p>Mais il est surtout utilisé en IA et en mécanique quantique pour l'optimisation et la résolution de problèmes complexes.</p>
+<p>Dans notre cas, on peut conjecturer un problème comme une équation, et cela nous amène à une stratégie pour élaborer des circuits complexes.</p>
+<p>L'Ansatz est un terme qui cache un véritable univers de réflexion en physique quantique. Il existe <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank") # Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,  # améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!---><a target="_blank" href="https://quantaggle.com/algorithms/ansatz/">plusieurs déclinaisons</a> qui visent à améliorer les performances et résoudre des problèmes...</p>
+</div>
+<div class="md"><h2 id="l'Ansatz-simple">l'Ansatz simple</h2>
+</div>
+<div class="md"><p>C'est une déclinaison qui met en avant les fondamentaux de la réflexion sur les ansatz.</p>
+<p>En mécanique quantique, l'ansatz régit la configuration d'un algorithme quantique en fonction de sa capacité à réduire la complexité de la solution. Dans notre cas, l'optimisation de la résolution dans les circuits multiqubit repose généralement sur le principe d'intrication, qui peut être plus ou moins importante selon les circuits. Pour le cas de l'ansatz simple, comme vous l'aurez compris, l'intrication reste simple.</p>
+<p>On a vu plein de portes d'intrication, mais on va en garder qu'une pour nos tests afin de faire les liaisons : la porte CNOT.</p>
+<p>L'ansatz simple c'est simplement une liaison CNOT entre tous les qubits du circuit quantique.</p>
+<p>Regardons un circuit que nous avons déjà construit dans la section des modèles multi-qubits.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[1]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span>  source.quantum_model <span class="py-k">import</span> *
+
+circuit_A = <span class="py-s">"""
+L(v,v,v,x)-CX#1-L(v,v,v,x)-I
+L(v,v,v,x)-CX#2-L(v,v,v,x)-CX#1
+L(v,v,v,x)-I-L(v,v,v,x)-CX#2
+"""</span>
+
+gamma = <span class="py-n">1</span>
+
+Qm_intrique = quantum_model(circuit_A, gamma)
+
+display_coefficients_fourier(Qm_intrique,<span class="py-n">10</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]—————————&gt; M
+|1⟩—[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]——⊕——&gt; M    
+|2⟩—[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]——⬤——&gt; M</pre><figure><img src="img/11-01.webp" width="1989" height="219" loading="lazy" alt="Graphique produit par la cellule 1"></figure></div></figure>
+<div class="md"><p>On a une bonne expressivité, et maintenant, regardons son implémentation sans inclure ces points d'intrication.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[2]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>circuit_B = <span class="py-s">"""
+L(v,v,v,x)-L(v,v,v,x)
+L(v,v,v,x)-L(v,v,v,x)
+L(v,v,v,x)-L(v,v,v,x)
+"""</span>
+
+Qm_non_intrique = quantum_model(circuit_B, gamma)
+
+display_coefficients_fourier(Qm_non_intrique,<span class="py-n">10</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—&gt; M
+|1⟩—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—&gt; M
+|2⟩—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—&gt; M</pre><figure><img src="img/11-02.webp" width="1989" height="219" loading="lazy" alt="Graphique produit par la cellule 2"></figure></div></figure>
+<div class="md"><p>On voit que, quand on retire l'intrication simple, la capacité d'expression du modèle multi-qubit se réduit d'un point, ce qui met en évidence l'expressivité des modèles multi-qubits intriqué , qui est supérieure au modèle multi-qubit simple.</p>
+</div>
+<div class="md"><p>Mais regardons leurs approximations pour donner un exemple concret.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[3]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.function <span class="py-k">import</span> *
+
+approximate(
+    sinusoidale_complexe_2,
+    circuit_A,
+    linespace = (<span class="py-n">2</span>,<span class="py-n">6</span>),
+    number_points = <span class="py-n">100</span>,
+    gamma = <span class="py-n">2</span>,
+    steps = <span class="py-n">100</span>,
+    learning_rate = <span class="py-n">0.3</span>,
+    plot = <span class="py-k">False</span>
+)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]—————————&gt; M
+|1⟩—[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]——⊕——&gt; M    
+|2⟩—[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]——⬤——&gt; M
+
+Step 1: Loss = 0.096103
+Step 2: Loss = 0.046231
+Step 3: Loss = 0.023049
+Step 4: Loss = 0.014861
+Step 5: Loss = 0.026673
+Step 6: Loss = 0.016633
+Step 7: Loss = 0.021058
+Step 8: Loss = 0.023024
+Step 9: Loss = 0.022411
+Step 10: Loss = 0.026894
+Step 11: Loss = 0.016016
+Step 12: Loss = 0.008947
+Step 13: Loss = 0.007147
+Step 14: Loss = 0.005180
+Step 15: Loss = 0.006271
+Step 16: Loss = 0.008166
+Step 17: Loss = 0.007353
+Step 18: Loss = 0.007275
+Step 19: Loss = 0.006120
+Step 20: Loss = 0.008019
+Step 21: Loss = 0.008820
+Step 22: Loss = 0.007727
+Step 23: Loss = 0.007161
+Step 24: Loss = 0.005980
+Step 25: Loss = 0.005848
+Step 26: Loss = 0.005731
+Step 27: Loss = 0.006863
+Step 28: Loss = 0.003262
+Step 29: Loss = 0.003887
+Step 30: Loss = 0.003253
+Step 31: Loss = 0.004447
+Step 32: Loss = 0.005373
+Step 33: Loss = 0.003032
+Step 34: Loss = 0.004800
+Step 35: Loss = 0.004529
+Step 36: Loss = 0.003188
+Step 37: Loss = 0.005001
+Step 38: Loss = 0.003555
+Step 39: Loss = 0.002025
+Step 40: Loss = 0.002955
+Step 41: Loss = 0.003061
+Step 42: Loss = 0.002831
+Step 43: Loss = 0.002797
+Step 44: Loss = 0.001041
+Step 45: Loss = 0.000992
+Step 46: Loss = 0.001585
+Step 47: Loss = 0.001260
+Step 48: Loss = 0.001461
+Step 49: Loss = 0.000864
+Step 50: Loss = 0.001222
+Step 51: Loss = 0.001314
+Step 52: Loss = 0.001032
+Step 53: Loss = 0.000573
+Step 54: Loss = 0.000521
+Step 55: Loss = 0.000635
+Step 56: Loss = 0.000800
+Step 57: Loss = 0.000955
+Step 58: Loss = 0.000579
+Step 59: Loss = 0.001229
+Step 60: Loss = 0.000541
+Step 61: Loss = 0.000459
+Step 62: Loss = 0.000776
+Step 63: Loss = 0.000979
+Step 64: Loss = 0.000485
+Step 65: Loss = 0.000653
+Step 66: Loss = 0.000633
+Step 67: Loss = 0.000485
+Step 68: Loss = 0.000295
+Step 69: Loss = 0.000223
+Step 70: Loss = 0.000259
+Step 71: Loss = 0.000345
+Step 72: Loss = 0.000439
+Step 73: Loss = 0.000296
+Step 74: Loss = 0.000296
+Step 75: Loss = 0.000231
+Step 76: Loss = 0.000298
+Step 77: Loss = 0.000188
+Step 78: Loss = 0.000270
+Step 79: Loss = 0.000213
+Step 80: Loss = 0.000226
+Step 81: Loss = 0.000154
+Step 82: Loss = 0.000205
+Step 83: Loss = 0.000289
+Step 84: Loss = 0.000147
+Step 85: Loss = 0.000342
+Step 86: Loss = 0.000167
+Step 87: Loss = 0.000142
+Step 88: Loss = 0.000157
+Step 89: Loss = 0.000043
+Step 90: Loss = 0.000128
+Step 91: Loss = 0.000181
+Step 92: Loss = 0.000113
+Step 93: Loss = 0.000086
+Step 94: Loss = 0.000086
+Step 95: Loss = 0.000088
+Step 96: Loss = 0.000086
+Step 97: Loss = 0.000083
+Step 98: Loss = 0.000141
+Step 99: Loss = 0.000078
+Step 100: Loss = 0.000067</pre><figure><img src="img/11-03.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 3"></figure></div></figure>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[4]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>approximate(
+    sinusoidale_complexe_2,
+    circuit_B,
+    linespace = (<span class="py-n">2</span>,<span class="py-n">6</span>),
+    number_points = <span class="py-n">100</span>,
+    gamma = <span class="py-n">2</span>,
+    steps = <span class="py-n">100</span>,
+    learning_rate = <span class="py-n">0.3</span>,
+    plot = <span class="py-k">False</span>
+)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—&gt; M
+|1⟩—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—&gt; M
+|2⟩—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—&gt; M
+
+Step 1: Loss = 1.114246
+Step 2: Loss = 0.585540
+Step 3: Loss = 0.283044
+Step 4: Loss = 0.071196
+Step 5: Loss = 0.400924
+Step 6: Loss = 0.223659
+Step 7: Loss = 0.101120
+Step 8: Loss = 0.281236
+Step 9: Loss = 0.314690
+Step 10: Loss = 0.139204
+Step 11: Loss = 0.119041
+Step 12: Loss = 0.108809
+Step 13: Loss = 0.109179
+Step 14: Loss = 0.044548
+Step 15: Loss = 0.059592
+Step 16: Loss = 0.117472
+Step 17: Loss = 0.099076
+Step 18: Loss = 0.073946
+Step 19: Loss = 0.052606
+Step 20: Loss = 0.034702
+Step 21: Loss = 0.015495
+Step 22: Loss = 0.018005
+Step 23: Loss = 0.031576
+Step 24: Loss = 0.046039
+Step 25: Loss = 0.053731
+Step 26: Loss = 0.031280
+Step 27: Loss = 0.042196
+Step 28: Loss = 0.023505
+Step 29: Loss = 0.038890
+Step 30: Loss = 0.028486
+Step 31: Loss = 0.017533
+Step 32: Loss = 0.010655
+Step 33: Loss = 0.011343
+Step 34: Loss = 0.029386
+Step 35: Loss = 0.018143
+Step 36: Loss = 0.022436
+Step 37: Loss = 0.032898
+Step 38: Loss = 0.020115
+Step 39: Loss = 0.019454
+Step 40: Loss = 0.023397
+Step 41: Loss = 0.019217
+Step 42: Loss = 0.008956
+Step 43: Loss = 0.013794
+Step 44: Loss = 0.013991
+Step 45: Loss = 0.021660
+Step 46: Loss = 0.015349
+Step 47: Loss = 0.010799
+Step 48: Loss = 0.011741
+Step 49: Loss = 0.015040
+Step 50: Loss = 0.017566
+Step 51: Loss = 0.009888
+Step 52: Loss = 0.009203
+Step 53: Loss = 0.008124
+Step 54: Loss = 0.014664
+Step 55: Loss = 0.012874
+Step 56: Loss = 0.011824
+Step 57: Loss = 0.010655
+Step 58: Loss = 0.011980
+Step 59: Loss = 0.014137
+Step 60: Loss = 0.011864
+Step 61: Loss = 0.009555
+Step 62: Loss = 0.014862
+Step 63: Loss = 0.011262
+Step 64: Loss = 0.011011
+Step 65: Loss = 0.010640
+Step 66: Loss = 0.011197
+Step 67: Loss = 0.013849
+Step 68: Loss = 0.010872
+Step 69: Loss = 0.008970
+Step 70: Loss = 0.013263
+Step 71: Loss = 0.017180
+Step 72: Loss = 0.014116
+Step 73: Loss = 0.010177
+Step 74: Loss = 0.007664
+Step 75: Loss = 0.014226
+Step 76: Loss = 0.015000
+Step 77: Loss = 0.013932
+Step 78: Loss = 0.009740
+Step 79: Loss = 0.011915
+Step 80: Loss = 0.014207
+Step 81: Loss = 0.008878
+Step 82: Loss = 0.009678
+Step 83: Loss = 0.012689
+Step 84: Loss = 0.009181
+Step 85: Loss = 0.009333
+Step 86: Loss = 0.011155
+Step 87: Loss = 0.013914
+Step 88: Loss = 0.010229
+Step 89: Loss = 0.011600
+Step 90: Loss = 0.009846
+Step 91: Loss = 0.011812
+Step 92: Loss = 0.010192
+Step 93: Loss = 0.010624
+Step 94: Loss = 0.011874
+Step 95: Loss = 0.010117
+Step 96: Loss = 0.012443
+Step 97: Loss = 0.015296
+Step 98: Loss = 0.010396
+Step 99: Loss = 0.011185
+Step 100: Loss = 0.010553</pre><figure><img src="img/11-04.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 4"></figure></div></figure>
+<div class="md"><p>Par ces résultats, on peut effectivement constater la différence d’expressivité des modèles sur une sinusoïdale complexe : l’entrelacement entre les qubits permet de comprendre cette complexité avec une convergence plus rapide et plus complexe des fonctions dans notre cas.</p>
+</div>
+<div class="md"><h2 id="l'Ansatz-complexe">l'Ansatz complexe</h2>
+</div>
+<div class="md"><p>Pour l’ansatz complexe, la définition est triviale : on connecte tous les qubits entre eux une seule fois. C’est une intrication globale sur l’ensemble des qubits. Cette stratégie est aussi appelée <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank") # Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,  # améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!---><a target="_blank" href="https://link.springer.com/article/10.1007/s11467-023-1269-3">fully-connected</a>.</p>
+<p>Voilà l’expressivité de ce nouveau modèle sur trois qubits :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[5]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>circuit_C = <span class="py-s">"""
+L(v,v,v,x)-CX#1-L(v,v,v,x)-I   -L(v,v,v,x)-CX#2
+L(v,v,v,x)-CX#2-L(v,v,v,x)-CX#1-L(v,v,v,x)-I
+I         -I   -L(v,v,v,x)-CX#2-L(v,v,v,x)-CX#1
+"""</span>
+
+gamma = <span class="py-n">1</span>
+
+Qm_intrique = quantum_model(circuit_C, gamma)
+
+display_coefficients_fourier(Qm_intrique,<span class="py-n">10</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]——⬤——&gt; M
+|1⟩—[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]—————————&gt; M
+|2⟩—————————————————————————————[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]——⊕——&gt; M</pre><figure><img src="img/11-05.webp" width="1989" height="219" loading="lazy" alt="Graphique produit par la cellule 5"></figure></div></figure>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[6]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>circuit_D = <span class="py-s">"""
+L(v,v,v,x)-CX#1-L(v,v,v,x)-I   -L(v,v,v,x)-I   -L(v,v,v,x)-CX#1-L(v,v,v,x)-CX#2
+L(v,v,v,x)-CX#2-L(v,v,v,x)-CX#1-L(v,v,v,x)-CX#2-L(v,v,v,x)-I   -I         -I
+I         -I   -L(v,v,v,x)-CX#2-L(v,v,v,x)-CX#1-L(v,v,v,x)-CX#2-L(v,v,v,x)-CX#1
+"""</span>
+
+gamma = <span class="py-n">1</span>
+
+Qm_intrique = quantum_model(circuit_D, gamma)
+
+display_coefficients_fourier(Qm_intrique,<span class="py-n">10</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]——⬤——&gt; M
+|1⟩—[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]—————————————————————————————————————&gt; M
+|2⟩—————————————————————————————[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]——⊕——&gt; M    </pre><figure><img src="img/11-06.webp" width="1989" height="219" loading="lazy" alt="Graphique produit par la cellule 6"></figure></div></figure>
+<div class="md"><p>Dans ces implémentations, on remarque que plus les circuits sont intriqués, plus la convergence est complexe. Bien sûr, ce n'est pas une vérité générale, mais dans cette configuration, l'augmentation des portes d'intrication n'est pas synonyme de meilleure expressivité du circuit. L'expressivité dépend donc des portes d'encodage, des portes de gestion de poids, mais aussi des liaisons d'intrication dans le circuit.</p>
+</div>
+<div class="md"><p>Maintenant testons sur un niveau d'approximation plus complexe :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[7]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>approximate(
+    sinusoidale_complexe_3,
+    circuit_A,
+    linespace = (<span class="py-n">2</span>,<span class="py-n">6</span>),
+    number_points = <span class="py-n">100</span>,
+    gamma = <span class="py-n">2</span>,
+    steps = <span class="py-n">100</span>,
+    learning_rate = <span class="py-n">0.3</span>,
+    plot = <span class="py-k">False</span>
+)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]—————————&gt; M
+|1⟩—[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]——⊕——&gt; M    
+|2⟩—[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]——⬤——&gt; M
+
+Step 1: Loss = 0.072888
+Step 2: Loss = 0.014954
+Step 3: Loss = 0.011145
+Step 4: Loss = 0.006231
+Step 5: Loss = 0.016925
+Step 6: Loss = 0.023460
+Step 7: Loss = 0.016918
+Step 8: Loss = 0.009490
+Step 9: Loss = 0.013307
+Step 10: Loss = 0.014106
+Step 11: Loss = 0.015952
+Step 12: Loss = 0.012612
+Step 13: Loss = 0.004747
+Step 14: Loss = 0.006700
+Step 15: Loss = 0.010516
+Step 16: Loss = 0.013209
+Step 17: Loss = 0.007823
+Step 18: Loss = 0.002108
+Step 19: Loss = 0.002957
+Step 20: Loss = 0.004554
+Step 21: Loss = 0.004781
+Step 22: Loss = 0.003238
+Step 23: Loss = 0.003420
+Step 24: Loss = 0.003589
+Step 25: Loss = 0.002861
+Step 26: Loss = 0.002319
+Step 27: Loss = 0.003070
+Step 28: Loss = 0.003733
+Step 29: Loss = 0.003904
+Step 30: Loss = 0.002646
+Step 31: Loss = 0.003603
+Step 32: Loss = 0.002174
+Step 33: Loss = 0.002906
+Step 34: Loss = 0.003350
+Step 35: Loss = 0.002802
+Step 36: Loss = 0.001605
+Step 37: Loss = 0.002864
+Step 38: Loss = 0.003223
+Step 39: Loss = 0.001304
+Step 40: Loss = 0.001752
+Step 41: Loss = 0.002638
+Step 42: Loss = 0.003020
+Step 43: Loss = 0.002915
+Step 44: Loss = 0.002000
+Step 45: Loss = 0.001330
+Step 46: Loss = 0.001338
+Step 47: Loss = 0.000924
+Step 48: Loss = 0.001866
+Step 49: Loss = 0.002418
+Step 50: Loss = 0.001694
+Step 51: Loss = 0.002245
+Step 52: Loss = 0.001179
+Step 53: Loss = 0.001621
+Step 54: Loss = 0.001556
+Step 55: Loss = 0.002741
+Step 56: Loss = 0.001748
+Step 57: Loss = 0.001452
+Step 58: Loss = 0.003750
+Step 59: Loss = 0.001569
+Step 60: Loss = 0.002974
+Step 61: Loss = 0.002526
+Step 62: Loss = 0.001429
+Step 63: Loss = 0.003216
+Step 64: Loss = 0.001214
+Step 65: Loss = 0.001288
+Step 66: Loss = 0.001262
+Step 67: Loss = 0.001924
+Step 68: Loss = 0.001973
+Step 69: Loss = 0.001885
+Step 70: Loss = 0.001712
+Step 71: Loss = 0.001573
+Step 72: Loss = 0.002217
+Step 73: Loss = 0.002594
+Step 74: Loss = 0.002091
+Step 75: Loss = 0.001793
+Step 76: Loss = 0.001829
+Step 77: Loss = 0.002277
+Step 78: Loss = 0.004713
+Step 79: Loss = 0.003951
+Step 80: Loss = 0.001523
+Step 81: Loss = 0.001199
+Step 82: Loss = 0.001918
+Step 83: Loss = 0.001947
+Step 84: Loss = 0.001730
+Step 85: Loss = 0.001377
+Step 86: Loss = 0.002111
+Step 87: Loss = 0.001511
+Step 88: Loss = 0.001227
+Step 89: Loss = 0.001800
+Step 90: Loss = 0.001483
+Step 91: Loss = 0.000914
+Step 92: Loss = 0.001439
+Step 93: Loss = 0.001585
+Step 94: Loss = 0.001287
+Step 95: Loss = 0.001170
+Step 96: Loss = 0.001488
+Step 97: Loss = 0.001547
+Step 98: Loss = 0.002095
+Step 99: Loss = 0.001277
+Step 100: Loss = 0.000783</pre><figure><img src="img/11-07.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 7"></figure></div></figure>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[8]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>approximate(
+    sinusoidale_complexe_3,
+    circuit_C,
+    linespace = (<span class="py-n">2</span>,<span class="py-n">6</span>),
+    number_points = <span class="py-n">100</span>,
+    gamma = <span class="py-n">2</span>,
+    steps = <span class="py-n">100</span>,
+    learning_rate = <span class="py-n">0.3</span>,
+    plot = <span class="py-k">False</span>
+)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]—————————[L(0j,—0j,—0j,—0j)]——⬤——&gt; M
+|1⟩—[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]——⊕——[L(0j,—0j,—0j,—0j)]—————————&gt; M
+|2⟩—————————————————————————————[L(0j,—0j,—0j,—0j)]——⬤——[L(0j,—0j,—0j,—0j)]——⊕——&gt; M
+
+Step 1: Loss = 0.105013
+Step 2: Loss = 0.074629
+Step 3: Loss = 0.082886
+Step 4: Loss = 0.062366
+Step 5: Loss = 0.040042
+Step 6: Loss = 0.055481
+Step 7: Loss = 0.047627
+Step 8: Loss = 0.029986
+Step 9: Loss = 0.049146
+Step 10: Loss = 0.059863
+Step 11: Loss = 0.049380
+Step 12: Loss = 0.040304
+Step 13: Loss = 0.038104
+Step 14: Loss = 0.023673
+Step 15: Loss = 0.041345
+Step 16: Loss = 0.029374
+Step 17: Loss = 0.032117
+Step 18: Loss = 0.031526
+Step 19: Loss = 0.045919
+Step 20: Loss = 0.036331
+Step 21: Loss = 0.033032
+Step 22: Loss = 0.042047
+Step 23: Loss = 0.030236
+Step 24: Loss = 0.023721
+Step 25: Loss = 0.023404
+Step 26: Loss = 0.030114
+Step 27: Loss = 0.037670
+Step 28: Loss = 0.026675
+Step 29: Loss = 0.030837
+Step 30: Loss = 0.037302
+Step 31: Loss = 0.035266
+Step 32: Loss = 0.020309
+Step 33: Loss = 0.027512
+Step 34: Loss = 0.020830
+Step 35: Loss = 0.019624
+Step 36: Loss = 0.028285
+Step 37: Loss = 0.030368
+Step 38: Loss = 0.034896
+Step 39: Loss = 0.028863
+Step 40: Loss = 0.023414
+Step 41: Loss = 0.026988
+Step 42: Loss = 0.032184
+Step 43: Loss = 0.016743
+Step 44: Loss = 0.014359
+Step 45: Loss = 0.022095
+Step 46: Loss = 0.022155
+Step 47: Loss = 0.021218
+Step 48: Loss = 0.015289
+Step 49: Loss = 0.031488
+Step 50: Loss = 0.015201
+Step 51: Loss = 0.028124
+Step 52: Loss = 0.025929
+Step 53: Loss = 0.013544
+Step 54: Loss = 0.026877
+Step 55: Loss = 0.025213
+Step 56: Loss = 0.018265
+Step 57: Loss = 0.025378
+Step 58: Loss = 0.028503
+Step 59: Loss = 0.020998
+Step 60: Loss = 0.016305
+Step 61: Loss = 0.014844
+Step 62: Loss = 0.018154
+Step 63: Loss = 0.017978
+Step 64: Loss = 0.017176
+Step 65: Loss = 0.019499
+Step 66: Loss = 0.019651
+Step 67: Loss = 0.014054
+Step 68: Loss = 0.027742
+Step 69: Loss = 0.026787
+Step 70: Loss = 0.020082
+Step 71: Loss = 0.014623
+Step 72: Loss = 0.035721
+Step 73: Loss = 0.018433
+Step 74: Loss = 0.013287
+Step 75: Loss = 0.025234
+Step 76: Loss = 0.032831
+Step 77: Loss = 0.022900
+Step 78: Loss = 0.021113
+Step 79: Loss = 0.016889
+Step 80: Loss = 0.005514
+Step 81: Loss = 0.035848
+Step 82: Loss = 0.016364
+Step 83: Loss = 0.015241
+Step 84: Loss = 0.015867
+Step 85: Loss = 0.016455
+Step 86: Loss = 0.026530
+Step 87: Loss = 0.023153
+Step 88: Loss = 0.022917
+Step 89: Loss = 0.026531
+Step 90: Loss = 0.015738
+Step 91: Loss = 0.025735
+Step 92: Loss = 0.022088
+Step 93: Loss = 0.024383
+Step 94: Loss = 0.008117
+Step 95: Loss = 0.016348
+Step 96: Loss = 0.014830
+Step 97: Loss = 0.013982
+Step 98: Loss = 0.019632
+Step 99: Loss = 0.029921
+Step 100: Loss = 0.023230</pre><figure><img src="img/11-08.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 8"></figure></div></figure>
+<div class="md"><p>Comme on peut le constater avec ces approximations, les résultats du circuit A sont plus performants que ceux du circuit C, qui lui est largement plus intriqué. Mais, comme dit auparavant, dans certains cas, une intrication trop forte rend difficile l'exploitation des données dans le système quantique.</p>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><a class="precedent" href="10-l-expressivite.html"><span>← Étape 10</span>L&#x27;expressivité des modèles quantiques</a><a class="suivant" href="12-vers-le-deep-learning.html"><span>Étape 12 →</span>Vers le deep learning</a></nav>
+</main></div>
+<footer class="pied-page"><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
+<script src="../assets/coloration.js?v=202611291432"></script>
+<script src="../assets/python.js?v=202611291432"></script>
+<script src="../assets/cours.js?v=202611291432"></script>
+</body>
+</html>

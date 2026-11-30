@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vers le deep learning · TER QML</title>
+<meta name="description" content="Vers des données réelles : une régression sur le jeu diabetes de scikit-learn, réduit par PCA puis approché par le modèle quantique.">
+<meta name="theme-color" content="#0B1224">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=202611291432">
+<link rel="stylesheet" href="../assets/page.css?v=202611291432">
+<script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,packages:{"[+]":["braket"]}},loader:{load:["[tex]/braket"]},options:{ignoreHtmlClass:"tex2jax_ignore"},chtml:{scale:0.98}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html" aria-current="page">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a></nav></header>
+<section class="tete"><div class="tete__tache" aria-hidden="true"></div><div class="tete__in">
+<span class="tete__k">Étape 12 / 12 · Partie IV · Expressivité et apprentissage</span>
+<h1>Vers le deep learning</h1><p>Vers des données réelles : une régression sur le jeu diabetes de scikit-learn, réduit par PCA puis approché par le modèle quantique.</p></div></section>
+<div class="chap">
+<details class="sommaire" open><summary>Les 12 étapes</summary><nav aria-label="Étapes du cours"><ol><li><a href="01-le-qubit.html"><b>01</b>Le qubit</a></li><li><a href="02-les-portes-quantiques.html"><b>02</b>Les portes quantiques</a></li><li><a href="03-l-encodage-des-donnees.html"><b>03</b>L&#x27;encodage des données</a></li><li><a href="04-la-serie-de-fourier.html"><b>04</b>La série de Fourier</a></li><li><a href="05-la-serie-de-fourier-quantique.html"><b>05</b>De l&#x27;encodage quantique à la série de Fourier quantique</a></li><li><a href="06-premier-modele-a-un-qubit.html"><b>06</b>Premier modèle à un seul qubit</a></li><li><a href="07-les-circuits-quantiques.html"><b>07</b>Les circuits quantiques</a></li><li><a href="08-les-portes-entremelees.html"><b>08</b>Les portes entremêlées</a></li><li><a href="09-le-modele-d-approximation.html"><b>09</b>Le modèle d&#x27;approximation quantique</a></li><li><a href="10-l-expressivite.html"><b>10</b>L&#x27;expressivité des modèles quantiques</a></li><li><a href="11-l-ansatz.html"><b>11</b>L&#x27;ansatz</a></li><li><a href="12-vers-le-deep-learning.html" aria-current="page"><b>12</b>Vers le deep learning</a></li></ol></nav></details>
+<main id="contenu" class="nb">
+<div class="md"><p>Jusqu’à présent, nous avions défini notre approche classique autour de l’approximation classique pour montrer la capacité d’approximation des modèles. On voulait montrer leur capacité d’approximation, mais ces théories ne sont que des approches théoriques parfaites, sans données imparfaites, sans erreurs de classification. Les classifications réelles sont loin des données parfaites que l’on cherche à traiter.</p>
+<p>Pour ce faire, nous allons reprendre le modèle de base mai l'orienbté pour l'approxmation :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[1]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">from</span> source.quantum_circuit <span class="py-k">import</span> *
+<span class="py-k">import</span> matplotlib.pyplot <span class="py-k">as</span> <span class="py-b">plt</span>
+
+<span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+quantum_circuit.add_door(<span class="py-s">"G"</span>, <span class="py-s">"RX(v)"</span>)
+
+<span class="py-c"># On définit S(X)</span>
+
+quantum_circuit.add_door(<span class="py-s">"S"</span>, <span class="py-s">"G(v)"</span>)
+
+<span class="py-c"># On définit W(theta)</span>
+
+quantum_circuit.add_door(<span class="py-s">"W"</span>, <span class="py-s">"RZ(v)-RY(v)-RZ(v)"</span>)
+
+quantum_circuit.add_door(<span class="py-s">"L"</span>, <span class="py-s">"W(v,v,v)-S(v)"</span>)
+
+<span class="py-k">class</span> <span class="py-f">AdamOptimizer</span>:
+    <span class="py-k">def</span> <span class="py-f">__init__</span>(
+        <span class="py-b">self</span>,
+        learning_rate=<span class="py-n">0.01</span>,
+        beta1=<span class="py-n">0.9</span>,
+        beta2=<span class="py-n">0.999</span>,
+        epsilon=<span class="py-n">1e-8</span>,
+        delta=<span class="py-n">1e-5</span>,
+        acc_weight=<span class="py-n">0.5</span>
+    ):
+
+        <span class="py-b">self</span>.lr = learning_rate
+        <span class="py-b">self</span>.beta1 = beta1
+        <span class="py-b">self</span>.beta2 = beta2
+        <span class="py-b">self</span>.epsilon = epsilon
+        <span class="py-b">self</span>.delta = delta
+        <span class="py-b">self</span>.acc_weight = acc_weight
+
+        <span class="py-b">self</span>.t = <span class="py-n">0</span>
+        <span class="py-b">self</span>.m = <span class="py-k">None</span>
+        <span class="py-b">self</span>.v = <span class="py-k">None</span>
+
+    <span class="py-k">def</span> <span class="py-f">compute_gradient</span>(<span class="py-b">self</span>, f, w):
+        grad = <span class="py-b">np</span>.zeros_like(w)
+        <span class="py-c"># gradient par différence finie</span>
+        <span class="py-k">for</span> idx <span class="py-k">in</span> <span class="py-b">np</span>.ndindex(w.shape):
+            w_p = w.copy(); w_m = w.copy()
+            w_p[idx] += <span class="py-b">self</span>.delta
+            w_m[idx] -= <span class="py-b">self</span>.delta
+            grad[idx] = (f(w_p) - f(w_m)) / (<span class="py-n">2</span> * <span class="py-b">self</span>.delta)
+        <span class="py-k">return</span> grad
+
+    <span class="py-k">def</span> <span class="py-f">step</span>(<span class="py-b">self</span>, f_loss, w, f_acc=<span class="py-k">None</span>):
+
+        <span class="py-c"># premier appel : init m et v</span>
+        <span class="py-k">if</span> <span class="py-b">self</span>.m <span class="py-k">is</span> <span class="py-k">None</span>:
+            <span class="py-b">self</span>.m = <span class="py-b">np</span>.zeros_like(w)
+            <span class="py-b">self</span>.v = <span class="py-b">np</span>.zeros_like(w)
+
+        <span class="py-b">self</span>.t += <span class="py-n">1</span>
+
+        <span class="py-c"># construction de l'objectif global</span>
+        <span class="py-k">if</span> f_acc <span class="py-k">is</span> <span class="py-k">None</span>:
+            <span class="py-k">def</span> <span class="py-f">objective</span>(wg):
+                <span class="py-k">return</span> f_loss(wg)
+        <span class="py-k">else</span>:
+            <span class="py-k">def</span> <span class="py-f">objective</span>(wg):
+                <span class="py-c"># on soustrait accuracy pour la maximiser</span>
+                <span class="py-k">return</span> f_loss(wg) - <span class="py-b">self</span>.acc_weight * f_acc(wg)
+
+        <span class="py-c"># calcul du gradient</span>
+        grad = <span class="py-b">self</span>.compute_gradient(objective, w)
+
+        <span class="py-c"># moments Adam</span>
+        <span class="py-b">self</span>.m = <span class="py-b">self</span>.beta1 * <span class="py-b">self</span>.m + (<span class="py-n">1</span> - <span class="py-b">self</span>.beta1) * grad
+        <span class="py-b">self</span>.v = <span class="py-b">self</span>.beta2 * <span class="py-b">self</span>.v + (<span class="py-n">1</span> - <span class="py-b">self</span>.beta2) * (grad ** <span class="py-n">2</span>)
+
+        <span class="py-c"># bias-correction</span>
+        m_corr = <span class="py-b">self</span>.m / (<span class="py-n">1</span> - <span class="py-b">self</span>.beta1**<span class="py-b">self</span>.t)
+        v_corr = <span class="py-b">self</span>.v / (<span class="py-n">1</span> - <span class="py-b">self</span>.beta2**<span class="py-b">self</span>.t)
+
+        <span class="py-c"># mise à jour</span>
+        w_new = w - <span class="py-b">self</span>.lr * m_corr / (<span class="py-b">np</span>.sqrt(v_corr) + <span class="py-b">self</span>.epsilon)
+        <span class="py-k">return</span> w_new
+
+
+<span class="py-k">class</span> <span class="py-f">QuantumModel</span>:
+
+    <span class="py-k">def</span> <span class="py-f">__init__</span>(<span class="py-b">self</span>, circuit, gamma):
+
+        <span class="py-b">self</span>.circuit = circuit
+
+        <span class="py-c"># Comptage dynamique du nombre de couches représenté par la forme "v,v,v"</span>
+        <span class="py-b">self</span>.num_layers = <span class="py-b">len</span>(re.findall(<span class="py-s">r"v(?:\s*,\s*v){2}"</span>, circuit))
+
+        <span class="py-b">self</span>.gamma = gamma
+        <span class="py-b">self</span>.weights = <span class="py-n">0.1</span> * <span class="py-b">np</span>.random.randn(<span class="py-b">self</span>.num_layers,<span class="py-n">3</span>)
+        quantum_circuit(circuit.replace(<span class="py-s">'x'</span>, <span class="py-s">'v'</span>)).draw()
+
+
+    <span class="py-c"># interface d'utilisation du simulateur</span>
+    <span class="py-k">def</span> <span class="py-f">_simulate_circuit</span>(<span class="py-b">self</span>, x, weights):
+        circuit = <span class="py-b">self</span>.circuit  <span class="py-c"># nom raccourci</span>
+        <span class="py-c"># on crée la version pour le simulateur</span>
+        circuit_str = circuit.replace(<span class="py-s">'x'</span>, <span class="py-s">'v'</span>)
+        simulator = quantum_circuit(circuit_str)
+        flat_weights = weights.flatten()
+
+        <span class="py-c"># on itère sur les occurences de v ou x, avec leur position dans la chaîne</span>
+        matches = <span class="py-b">list</span>(re.finditer(<span class="py-s">r"[vx]"</span>, circuit))
+        replacement_values = []
+        weight_index = <span class="py-n">0</span>
+
+        <span class="py-k">for</span> idx, match <span class="py-k">in</span> <span class="py-b">enumerate</span>(matches):
+            token = match.group()         <span class="py-c"># 'v' ou 'x'</span>
+            pos   = match.start()         <span class="py-c"># position caractère dans circuit</span>
+            line_no = circuit_str[:pos].count(<span class="py-s">"\n"</span>)
+
+            <span class="py-k">if</span> token == <span class="py-s">'x'</span>:
+                <span class="py-c"># gamma * x[line_no] : line_no ∈ {0,1,..., len(x)-1}</span>
+                val = <span class="py-b">float</span>(<span class="py-b">self</span>.gamma * x[line_no-<span class="py-n">1</span>])
+            <span class="py-k">else</span>:
+                val = <span class="py-b">float</span>(flat_weights[weight_index])
+                weight_index += <span class="py-n">1</span>
+
+            replacement_values.append(val)
+
+        <span class="py-c"># on envoie dans le simulateur</span>
+        simulator.replace_values(replacement_values)
+        qubits = simulator.apply_circuit()
+        mesure = <span class="py-b">np</span>.<span class="py-b">sum</span>([<span class="py-b">np</span>.real(<span class="py-b">np</span>.vdot(q, quantum_door.Pauli_Z(q))) <span class="py-k">for</span> q <span class="py-k">in</span> qubits])
+        <span class="py-k">return</span> mesure
+
+    <span class="py-c"># fonction de forward dans le ciruit</span>
+    <span class="py-k">def</span> <span class="py-f">forward</span>(<span class="py-b">self</span>, x):
+        outputs = []
+        <span class="py-c"># On place tous les x dans le circuit, les uns après les autres, pour l'entraînement</span>
+        <span class="py-k">for</span> x_i <span class="py-k">in</span> x:
+            outputs.append(<span class="py-b">self</span>._simulate_circuit(x_i, <span class="py-b">self</span>.weights))
+        <span class="py-k">return</span> <span class="py-b">np</span>.array(outputs)
+
+    <span class="py-k">def</span> <span class="py-f">square_loss</span>(<span class="py-b">self</span>, targets, predictions):
+        loss = <span class="py-b">np</span>.mean((targets - predictions)**<span class="py-n">2</span>)
+        <span class="py-k">return</span> <span class="py-n">0.5</span> * loss
+
+    <span class="py-k">def</span> <span class="py-f">compute_loss</span>(<span class="py-b">self</span>, x_batch, y_batch, weights=<span class="py-k">None</span>):
+        <span class="py-k">if</span> weights <span class="py-k">is</span> <span class="py-k">None</span>:
+            weights = <span class="py-b">self</span>.weights
+
+        preds = []
+
+        <span class="py-c"># Application du circuit sur chaque élément de x_batch</span>
+        <span class="py-k">for</span> x_i <span class="py-k">in</span> x_batch:
+            preds.append(<span class="py-b">self</span>._simulate_circuit(x_i, weights))
+
+        <span class="py-c"># Retourne la perte quadratique</span>
+        <span class="py-k">return</span> <span class="py-b">self</span>.square_loss(y_batch, preds)
+
+    <span class="py-k">def</span> <span class="py-f">load_weights</span>(<span class="py-b">self</span>, weights):
+        <span class="py-b">self</span>.weights = weights.copy()
+
+
+    <span class="py-k">def</span> <span class="py-f">accuracy</span>(<span class="py-b">self</span>,targets, predictions, threshold=<span class="py-n">0.1</span>):
+        correct = <span class="py-b">np</span>.<span class="py-b">sum</span>(<span class="py-b">np</span>.<span class="py-b">abs</span>(targets - predictions) &lt; threshold)
+        <span class="py-k">return</span> correct / <span class="py-b">len</span>(targets)
+
+    <span class="py-k">def</span> <span class="py-f">train</span>(<span class="py-b">self</span>, x, y, steps=<span class="py-n">1000</span>, learning_rate=<span class="py-n">0.3</span>, batch_size=<span class="py-n">25</span>):
+
+        optimizer = AdamOptimizer(learning_rate=learning_rate)
+        cost_history = []
+        accuracy_history = []
+        max_accuracy = <span class="py-n">0</span>
+        save_weight = <span class="py-b">self</span>.weights.copy()
+
+        <span class="py-k">for</span> step <span class="py-k">in</span> <span class="py-b">range</span>(steps):
+            idx = <span class="py-b">np</span>.random.choice(<span class="py-b">len</span>(x), batch_size, replace=<span class="py-k">False</span>)
+            xb, yb = x[idx], y[idx]
+
+            <span class="py-k">def</span> <span class="py-f">loss_closure</span>(w):
+                <span class="py-k">return</span> <span class="py-b">self</span>.compute_loss(xb, yb, weights=w)
+
+            <span class="py-b">self</span>.weights = optimizer.step(loss_closure, <span class="py-b">self</span>.weights)
+
+            loss_value = loss_closure(<span class="py-b">self</span>.weights)
+            preds = <span class="py-b">np</span>.array([<span class="py-b">self</span>._simulate_circuit(xi, <span class="py-b">self</span>.weights) <span class="py-k">for</span> xi <span class="py-k">in</span> xb])
+            acc_value = <span class="py-b">self</span>.accuracy(yb, preds)
+
+            <span class="py-k">if</span> (max_accuracy &lt; acc_value):
+                save_weight = <span class="py-b">self</span>.weights.copy()
+
+
+            cost_history.append(loss_value)
+            accuracy_history.append(acc_value)
+
+            <span class="py-b">print</span>(<span class="py-s">f"Step {step+1:4d}: Loss = {loss_value:.6f}, Accuracy = {acc_value:.2%}"</span>)
+
+        <span class="py-b">plt</span>.figure(figsize=(<span class="py-n">12</span>, <span class="py-n">5</span>))
+
+        <span class="py-b">plt</span>.subplot(<span class="py-n">1</span>, <span class="py-n">2</span>, <span class="py-n">1</span>)
+        <span class="py-b">plt</span>.plot(cost_history, label=<span class="py-s">"Loss"</span>, linewidth=<span class="py-n">2</span>, color=<span class="py-s">"navy"</span>)
+        <span class="py-b">plt</span>.title(<span class="py-s">"Évolution de la Loss"</span>)
+        <span class="py-b">plt</span>.xlabel(<span class="py-s">"Itération"</span>)
+        <span class="py-b">plt</span>.ylabel(<span class="py-s">"MSE"</span>)
+        <span class="py-b">plt</span>.legend()
+
+        <span class="py-b">plt</span>.subplot(<span class="py-n">1</span>, <span class="py-n">2</span>, <span class="py-n">2</span>)
+        <span class="py-b">plt</span>.plot(accuracy_history, label=<span class="py-s">"Accuracy"</span>, linewidth=<span class="py-n">2</span>, color=<span class="py-s">"green"</span>)
+        <span class="py-b">plt</span>.title(<span class="py-s">"Évolution de l'Accuracy"</span>)
+        <span class="py-b">plt</span>.xlabel(<span class="py-s">"Itération"</span>)
+        <span class="py-b">plt</span>.ylabel(<span class="py-s">"Accuracy"</span>)
+        <span class="py-b">plt</span>.ylim(<span class="py-n">0</span>, <span class="py-n">1</span>)
+        <span class="py-b">plt</span>.legend()
+
+        best_step = accuracy_history.index(<span class="py-b">max</span>(accuracy_history))
+        <span class="py-b">plt</span>.scatter(best_step, accuracy_history[best_step], color=<span class="py-s">"red"</span>, label=<span class="py-s">"Poids sauvegardé"</span>, zorder=<span class="py-n">3</span>)
+
+        <span class="py-b">plt</span>.tight_layout()
+        <span class="py-b">plt</span>.show()
+
+
+        <span class="py-b">self</span>.weight = save_weight.copy()</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button></figure>
+<div class="md"><h2 id="Regression-sur-le-dataset-diabetes-de-scikit-learn-avec-un-seul-qubit">Regression sur le dataset diabetes de scikit-learn avec un seul qubit <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.--> </h2>
+</div>
+<div class="md"><p>Dans cette section, nous allons étudier l’approximation du jeu de données « diabetes » de scikit-learn. Comme une modélisation directe peut s’avérer complexe, nous utiliserons une régression polynomiale dotée d’un critère de convergence. En faisant varier le degré du polynôme et en fixant un seuil d’erreur à ne pas dépasser, nous pourrons à la fois contrôler la complexité du modèle et renforcer notre exigence sur la qualité de l’approximation.</p>
+<p>Nous allons ajuster une régression polynomiale de degré 3 sur le jeu de données diabetes de scikit-learn afin d’obtenir une fonction analytique simple qui modélise la relation entre la composante principale (issue d’une PCA 1D) et la variable cible.</p>
+<p>Ce modèle polynomial, à la fois léger et transparent, joue le rôle d’un réseau de neurones simplifié : il illustre comment un simple polynôme peut apprendre une tendance sous-jacente avant de passer à des architectures plus complexes comme les réseaux profonds.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[2]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+<span class="py-k">import</span> matplotlib.pyplot <span class="py-k">as</span> <span class="py-b">plt</span>
+<span class="py-k">from</span> sklearn.datasets <span class="py-k">import</span> load_diabetes
+<span class="py-k">from</span> sklearn.preprocessing <span class="py-k">import</span> MinMaxScaler
+<span class="py-k">from</span> sklearn.decomposition <span class="py-k">import</span> PCA
+
+<span class="py-c"># on charge et normalise les données.</span>
+X, y = load_diabetes(return_X_y=<span class="py-k">True</span>)
+scaler_X = MinMaxScaler()
+scaler_y = MinMaxScaler()
+X = scaler_X.fit_transform(X)
+y = scaler_y.fit_transform(y.reshape(-<span class="py-n">1</span>, <span class="py-n">1</span>)).ravel()
+
+<span class="py-c"># on réduit à une seule dimension via PCA et on trie les points.</span>
+X1 = PCA(n_components=<span class="py-n">1</span>).fit_transform(X).ravel()
+order = <span class="py-b">np</span>.argsort(X1)
+X1, y = X1[order], y[order]
+
+<span class="py-c"># on approxime la relation par régression polynomiale de degré 3.</span>
+degree = <span class="py-n">3</span>
+coeffs = <span class="py-b">np</span>.polyfit(X1, y, deg=degree)
+poly = <span class="py-b">np</span>.poly1d(coeffs)
+y_approx = poly(X1)
+
+<span class="py-c"># on visualise l’original vs. l’approché.</span>
+<span class="py-b">plt</span>.figure(figsize=(<span class="py-n">8</span>, <span class="py-n">4</span>))
+<span class="py-b">plt</span>.plot(X1, y, <span class="py-s">'.'</span>, alpha=<span class="py-n">0.5</span>, label=<span class="py-s">'Données originales'</span>)
+<span class="py-b">plt</span>.plot(X1, y_approx, <span class="py-s">'-'</span>, color=<span class="py-s">'red'</span>,
+         label=<span class="py-s">f'Approx. poly (deg={degree})'</span>)
+<span class="py-b">plt</span>.xlabel(<span class="py-s">'Composante PCA-1'</span>)
+<span class="py-b">plt</span>.ylabel(<span class="py-s">'Cible normalisée'</span>)
+<span class="py-b">plt</span>.legend()
+<span class="py-b">plt</span>.tight_layout()
+<span class="py-c"># plt.show()</span>
+
+<span class="py-c"># on entraîne le modèle quantique sur la cible approchée.</span>
+circuit = <span class="py-s">"L(v,v,v,x)-"</span> * <span class="py-n">3</span> + <span class="py-s">"W(v,v,v)"</span>
+gamma = <span class="py-n">2</span>
+model = QuantumModel(circuit, gamma)
+model.train(
+    X1.reshape(-<span class="py-n">1</span>, <span class="py-n">1</span>),
+    y_approx,
+    steps=<span class="py-n">100</span>,
+    learning_rate=<span class="py-n">0.1</span>,
+    batch_size=<span class="py-n">25</span>
+)</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—[W(0j,—0j,—0j)]—&gt; M
+
+Step    1: Loss = 0.612519, Accuracy = 0.00%
+Step    2: Loss = 0.410928, Accuracy = 0.00%
+Step    3: Loss = 0.275450, Accuracy = 16.00%
+Step    4: Loss = 0.409954, Accuracy = 0.00%
+Step    5: Loss = 0.403405, Accuracy = 0.00%
+Step    6: Loss = 0.410189, Accuracy = 4.00%
+Step    7: Loss = 0.473555, Accuracy = 0.00%
+Step    8: Loss = 0.305826, Accuracy = 0.00%
+Step    9: Loss = 0.191955, Accuracy = 0.00%
+Step   10: Loss = 0.127171, Accuracy = 0.00%
+Step   11: Loss = 0.075441, Accuracy = 8.00%
+Step   12: Loss = 0.024639, Accuracy = 4.00%
+Step   13: Loss = 0.019962, Accuracy = 56.00%
+Step   14: Loss = 0.020561, Accuracy = 60.00%
+Step   15: Loss = 0.037448, Accuracy = 12.00%
+Step   16: Loss = 0.049780, Accuracy = 12.00%
+Step   17: Loss = 0.063507, Accuracy = 12.00%
+Step   18: Loss = 0.075445, Accuracy = 8.00%
+Step   19: Loss = 0.089226, Accuracy = 8.00%
+Step   20: Loss = 0.063085, Accuracy = 8.00%
+Step   21: Loss = 0.050287, Accuracy = 4.00%
+Step   22: Loss = 0.044828, Accuracy = 16.00%
+Step   23: Loss = 0.029766, Accuracy = 32.00%
+Step   24: Loss = 0.017388, Accuracy = 36.00%
+Step   25: Loss = 0.028839, Accuracy = 16.00%
+Step   26: Loss = 0.019822, Accuracy = 24.00%
+Step   27: Loss = 0.015590, Accuracy = 36.00%
+Step   28: Loss = 0.022780, Accuracy = 36.00%
+Step   29: Loss = 0.019903, Accuracy = 40.00%
+Step   30: Loss = 0.023299, Accuracy = 36.00%
+Step   31: Loss = 0.015664, Accuracy = 36.00%
+Step   32: Loss = 0.017608, Accuracy = 20.00%
+Step   33: Loss = 0.012325, Accuracy = 12.00%
+Step   34: Loss = 0.015631, Accuracy = 20.00%
+Step   35: Loss = 0.009518, Accuracy = 36.00%
+Step   36: Loss = 0.008162, Accuracy = 32.00%
+Step   37: Loss = 0.005657, Accuracy = 92.00%
+Step   38: Loss = 0.006733, Accuracy = 76.00%
+Step   39: Loss = 0.011016, Accuracy = 32.00%
+Step   40: Loss = 0.009128, Accuracy = 20.00%
+Step   41: Loss = 0.006714, Accuracy = 44.00%
+Step   42: Loss = 0.007385, Accuracy = 48.00%
+Step   43: Loss = 0.004813, Accuracy = 64.00%
+Step   44: Loss = 0.002224, Accuracy = 88.00%
+Step   45: Loss = 0.003427, Accuracy = 80.00%
+Step   46: Loss = 0.011546, Accuracy = 68.00%
+Step   47: Loss = 0.010753, Accuracy = 68.00%
+Step   48: Loss = 0.010764, Accuracy = 72.00%
+Step   49: Loss = 0.001684, Accuracy = 96.00%
+Step   50: Loss = 0.002734, Accuracy = 80.00%
+Step   51: Loss = 0.004376, Accuracy = 64.00%
+Step   52: Loss = 0.006810, Accuracy = 48.00%
+Step   53: Loss = 0.004592, Accuracy = 72.00%
+Step   54: Loss = 0.005180, Accuracy = 64.00%
+Step   55: Loss = 0.005677, Accuracy = 56.00%
+Step   56: Loss = 0.003662, Accuracy = 72.00%
+Step   57: Loss = 0.002658, Accuracy = 88.00%
+Step   58: Loss = 0.004294, Accuracy = 84.00%
+Step   59: Loss = 0.003342, Accuracy = 84.00%
+Step   60: Loss = 0.003230, Accuracy = 80.00%
+Step   61: Loss = 0.001223, Accuracy = 92.00%
+Step   62: Loss = 0.003547, Accuracy = 80.00%
+Step   63: Loss = 0.006357, Accuracy = 80.00%
+Step   64: Loss = 0.002393, Accuracy = 80.00%
+Step   65: Loss = 0.002085, Accuracy = 84.00%
+Step   66: Loss = 0.003964, Accuracy = 80.00%
+Step   67: Loss = 0.002974, Accuracy = 96.00%
+Step   68: Loss = 0.003609, Accuracy = 88.00%
+Step   69: Loss = 0.003185, Accuracy = 72.00%
+Step   70: Loss = 0.003764, Accuracy = 80.00%
+Step   71: Loss = 0.002209, Accuracy = 88.00%
+Step   72: Loss = 0.003134, Accuracy = 92.00%
+Step   73: Loss = 0.002984, Accuracy = 84.00%
+Step   74: Loss = 0.001663, Accuracy = 100.00%
+Step   75: Loss = 0.001603, Accuracy = 100.00%
+Step   76: Loss = 0.003003, Accuracy = 88.00%
+Step   77: Loss = 0.001106, Accuracy = 96.00%
+Step   78: Loss = 0.004287, Accuracy = 80.00%
+Step   79: Loss = 0.002607, Accuracy = 88.00%
+Step   80: Loss = 0.002789, Accuracy = 88.00%
+Step   81: Loss = 0.002177, Accuracy = 88.00%
+Step   82: Loss = 0.002115, Accuracy = 96.00%
+Step   83: Loss = 0.002177, Accuracy = 92.00%
+Step   84: Loss = 0.001609, Accuracy = 100.00%
+Step   85: Loss = 0.001144, Accuracy = 100.00%
+Step   86: Loss = 0.001497, Accuracy = 96.00%
+Step   87: Loss = 0.001181, Accuracy = 100.00%
+Step   88: Loss = 0.001903, Accuracy = 92.00%
+Step   89: Loss = 0.001213, Accuracy = 96.00%
+Step   90: Loss = 0.000923, Accuracy = 96.00%
+Step   91: Loss = 0.001034, Accuracy = 96.00%
+Step   92: Loss = 0.001127, Accuracy = 96.00%
+Step   93: Loss = 0.001913, Accuracy = 88.00%
+Step   94: Loss = 0.000896, Accuracy = 92.00%
+Step   95: Loss = 0.000831, Accuracy = 96.00%
+Step   96: Loss = 0.001326, Accuracy = 96.00%
+Step   97: Loss = 0.002155, Accuracy = 92.00%
+Step   98: Loss = 0.002268, Accuracy = 92.00%
+Step   99: Loss = 0.001796, Accuracy = 100.00%
+Step  100: Loss = 0.001412, Accuracy = 100.00%</pre><figure><img src="img/12-01.webp" width="790" height="390" loading="lazy" alt="Graphique produit par la cellule 2"></figure><figure><img src="img/12-02.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 2"></figure></div></figure>
+<div class="md"><p>On atteint 100 % de précision aux deux dernières itérations (entre 88 et 100 % sur les dix dernières) : le modèle a bien assimilé la structure de la cible approchée sur une seule dimension.</p>
+</div>
+<div class="md"><h2 id="Visualisation-classique-de-l'approximation-de-la-fonction-de-classification-:">Visualisation classique de l'approximation de la fonction de classification : <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.--> </h2>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[3]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+<span class="py-k">import</span> matplotlib.pyplot <span class="py-k">as</span> <span class="py-b">plt</span>
+
+<span class="py-k">def</span> <span class="py-f">plot_function_comparison</span>(model, x, y, title=<span class="py-s">"Approximation de la fonction"</span>):
+    x = <span class="py-b">np</span>.array(x).ravel()
+    X_in = x.reshape(-<span class="py-n">1</span>, <span class="py-n">1</span>)
+    y_pred = model.forward(X_in).ravel()
+
+    <span class="py-b">plt</span>.figure(figsize=(<span class="py-n">8</span>, <span class="py-n">5</span>))
+    <span class="py-b">plt</span>.plot(x, y,       label=<span class="py-s">"Fonction cible"</span>, linewidth=<span class="py-n">2</span>)
+    <span class="py-b">plt</span>.plot(x, y_pred, <span class="py-s">'--'</span>, label=<span class="py-s">"Prédiction"</span>,     linewidth=<span class="py-n">2</span>)
+    <span class="py-b">plt</span>.title(title)
+    <span class="py-b">plt</span>.xlabel(<span class="py-s">"x"</span>)
+    <span class="py-b">plt</span>.ylabel(<span class="py-s">"Valeur"</span>)
+    <span class="py-b">plt</span>.legend()
+    <span class="py-b">plt</span>.tight_layout()
+    <span class="py-b">plt</span>.show()
+
+plot_function_comparison(model, X1, y_approx,
+                         title=<span class="py-s">"Modèle quantique vs. cible approchée"</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><figure><img src="img/12-03.webp" width="790" height="490" loading="lazy" alt="Graphique produit par la cellule 3"></figure></div></figure>
+<div class="md"><h2 id="Fonction-d%E2%80%99Approximation-Quantique">Fonction d’Approximation Quantique <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.--> </h2><p>On peut observer sur le graphique ci-dessus une fonction offrant une approximation remarquable des résultats obtenus.</p>
+<p>L’intérêt majeur de cette méthode réside dans sa scalabilité : en mobilisant un seul qubit pour représenter une unique caractéristique, chaque qubit agit comme un maillon dans une chaîne d’approximation entre les éléments du dataset. Grâce à cette architecture, il devient possible de tisser des liens quantiques entre les données, facilitant ainsi une modélisation plus efficace et plus profonde des relations présentes dans le dataset.</p>
+<h3 id="Avantages-Concrets">Avantages Concrets <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.--> </h3><ul>
+<li><p><strong>Réduction de la complexité</strong><br>
+en répartissant la tâche entre plusieurs qubits, on diminue la taille de chaque sous-problème et on améliore la compréhensibilité de ces aspects, tout en conservant un niveau d’analyse équivalent.</p>
+</li>
+<li><p><strong>Prise en charge de fonctions complexes</strong><br>
+on peut intégrer des formules non linéaires, comme $\frac{x_1}{x_2}$, $x_1^2 \sin(x_2)$ ou d’autres combinaisons, pour capturer des interactions fines et enrichir l’approximation.</p>
+</li>
+<li><p><strong>Amélioration de la généralisation</strong><br>
+les interconnexions quantiques entre qubits pourraient permettre de détecter des tendances et des régularités plus subtiles ; ce notebook ne le compare pas encore à des méthodes classiques.</p>
+</li>
+<li><p><strong>Exploration intuitive du dataset</strong><br>
+chaque qubit servant de proxy pour une caractéristique facilite une navigation plus fluide à travers les données, mettant en lumière des corrélations invisibles autrement.</p>
+</li>
+</ul>
+<p>En somme, cette méthode ne se contente pas d’approximer les résultats : elle propose une nouvelle manière de structurer et d’interpréter les données, en tirant parti du potentiel unique de l’informatique quantique pour l’analyse et la compréhension des ensembles complexes.</p>
+</div>
+<div class="md"><h2 id="Approximation-du-dataset-diabete-avec-deux-qubits">Approximation du dataset diabete avec deux qubits <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.--> </h2>
+</div>
+<div class="md"><p>Mais on peut aussi approximer la fonction à deux variables pour complexifier la structure et rendre plus aisée la compréhension du circuit, avec une augmentation du degré pour approximer la relation de manière plus complexe.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[4]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+<span class="py-k">import</span> matplotlib.pyplot <span class="py-k">as</span> <span class="py-b">plt</span>
+<span class="py-k">from</span> sklearn.datasets <span class="py-k">import</span> fetch_california_housing
+<span class="py-k">from</span> sklearn.preprocessing <span class="py-k">import</span> MinMaxScaler, PolynomialFeatures
+<span class="py-k">from</span> sklearn.decomposition <span class="py-k">import</span> PCA
+<span class="py-k">from</span> sklearn.linear_model <span class="py-k">import</span> LinearRegression
+
+<span class="py-c"># on charge et normalise les données</span>
+X, y = load_diabetes(return_X_y=<span class="py-k">True</span>)
+X = MinMaxScaler().fit_transform(X)
+y = MinMaxScaler().fit_transform(y.reshape(-<span class="py-n">1</span>, <span class="py-n">1</span>)).ravel()
+
+<span class="py-c"># on réduit à deux dimensions via PCA</span>
+X2 = PCA(n_components=<span class="py-n">2</span>).fit_transform(X)
+
+<span class="py-c"># on génère des features polynomiales de degré 3 et on ajuste la régression</span>
+poly_feat = PolynomialFeatures(degree=<span class="py-n">5</span>, include_bias=<span class="py-k">False</span>)
+X_poly   = poly_feat.fit_transform(X2)
+linreg   = LinearRegression().fit(X_poly, y)
+y_approx = linreg.predict(X_poly)
+
+<span class="py-c"># on visualise l’approximation sous forme de contour</span>
+x1_lin = <span class="py-b">np</span>.linspace(X2[:,<span class="py-n">0</span>].<span class="py-b">min</span>(), X2[:,<span class="py-n">0</span>].<span class="py-b">max</span>(), <span class="py-n">100</span>)
+x2_lin = <span class="py-b">np</span>.linspace(X2[:,<span class="py-n">1</span>].<span class="py-b">min</span>(), X2[:,<span class="py-n">1</span>].<span class="py-b">max</span>(), <span class="py-n">100</span>)
+X1g, X2g = <span class="py-b">np</span>.meshgrid(x1_lin, x2_lin)
+Xg_poly = poly_feat.transform(<span class="py-b">np</span>.column_stack([X1g.ravel(), X2g.ravel()]))
+yg_pred  = linreg.predict(Xg_poly).reshape(X1g.shape)
+
+
+<span class="py-c"># on entraîne le modèle quantique sur la cible approchée</span>
+circuit =<span class="py-s">"""
+L(v,v,v,x)-L(v,v,v,x)-L(v,v,v,x)
+L(v,v,v,x)-L(v,v,v,x)-L(v,v,v,x)
+"""</span>
+gamma   = <span class="py-n">2</span>
+model   = QuantumModel(circuit, gamma)
+model.train(
+    X2,
+    y_approx,
+    steps=<span class="py-n">100</span>,
+    learning_rate=<span class="py-n">0.1</span>,
+    batch_size=<span class="py-n">25</span>
+)</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—&gt; M
+|1⟩—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—[L(0j,—0j,—0j,—0j)]—&gt; M
+
+Step    1: Loss = 0.548231, Accuracy = 0.00%
+Step    2: Loss = 0.339960, Accuracy = 8.00%
+Step    3: Loss = 0.180548, Accuracy = 8.00%
+Step    4: Loss = 0.226237, Accuracy = 8.00%
+Step    5: Loss = 0.166504, Accuracy = 8.00%
+Step    6: Loss = 0.181685, Accuracy = 24.00%
+Step    7: Loss = 0.180148, Accuracy = 4.00%
+Step    8: Loss = 0.150358, Accuracy = 0.00%
+Step    9: Loss = 0.070874, Accuracy = 24.00%
+Step   10: Loss = 0.022012, Accuracy = 28.00%
+Step   11: Loss = 0.074548, Accuracy = 8.00%
+Step   12: Loss = 0.062875, Accuracy = 16.00%
+Step   13: Loss = 0.093888, Accuracy = 8.00%
+Step   14: Loss = 0.067677, Accuracy = 4.00%
+Step   15: Loss = 0.041732, Accuracy = 20.00%
+Step   16: Loss = 0.024560, Accuracy = 40.00%
+Step   17: Loss = 0.014330, Accuracy = 60.00%
+Step   18: Loss = 0.032171, Accuracy = 44.00%
+Step   19: Loss = 0.010001, Accuracy = 60.00%
+Step   20: Loss = 0.019434, Accuracy = 48.00%
+Step   21: Loss = 0.025944, Accuracy = 60.00%
+Step   22: Loss = 0.014385, Accuracy = 48.00%
+Step   23: Loss = 0.005877, Accuracy = 64.00%
+Step   24: Loss = 0.007534, Accuracy = 68.00%
+Step   25: Loss = 0.004346, Accuracy = 76.00%
+Step   26: Loss = 0.014645, Accuracy = 32.00%
+Step   27: Loss = 0.005512, Accuracy = 60.00%
+Step   28: Loss = 0.005759, Accuracy = 40.00%
+Step   29: Loss = 0.007489, Accuracy = 48.00%
+Step   30: Loss = 0.006093, Accuracy = 56.00%
+Step   31: Loss = 0.004361, Accuracy = 76.00%
+Step   32: Loss = 0.006204, Accuracy = 64.00%
+Step   33: Loss = 0.003495, Accuracy = 72.00%
+Step   34: Loss = 0.003543, Accuracy = 76.00%
+Step   35: Loss = 0.003821, Accuracy = 80.00%
+Step   36: Loss = 0.003063, Accuracy = 76.00%
+Step   37: Loss = 0.004872, Accuracy = 76.00%
+Step   38: Loss = 0.005115, Accuracy = 80.00%
+Step   39: Loss = 0.006165, Accuracy = 76.00%
+Step   40: Loss = 0.004057, Accuracy = 76.00%
+Step   41: Loss = 0.002010, Accuracy = 84.00%
+Step   42: Loss = 0.001575, Accuracy = 88.00%
+Step   43: Loss = 0.003885, Accuracy = 68.00%
+Step   44: Loss = 0.002896, Accuracy = 80.00%
+Step   45: Loss = 0.001566, Accuracy = 92.00%
+Step   46: Loss = 0.005731, Accuracy = 76.00%
+Step   47: Loss = 0.002104, Accuracy = 88.00%
+Step   48: Loss = 0.003302, Accuracy = 92.00%
+Step   49: Loss = 0.002517, Accuracy = 84.00%
+Step   50: Loss = 0.002901, Accuracy = 80.00%
+Step   51: Loss = 0.001807, Accuracy = 92.00%
+Step   52: Loss = 0.003384, Accuracy = 80.00%
+Step   53: Loss = 0.001366, Accuracy = 92.00%
+Step   54: Loss = 0.001087, Accuracy = 96.00%
+Step   55: Loss = 0.001812, Accuracy = 92.00%
+Step   56: Loss = 0.001058, Accuracy = 96.00%
+Step   57: Loss = 0.003140, Accuracy = 88.00%
+Step   58: Loss = 0.001213, Accuracy = 92.00%
+Step   59: Loss = 0.001588, Accuracy = 88.00%
+Step   60: Loss = 0.001636, Accuracy = 84.00%
+Step   61: Loss = 0.003281, Accuracy = 88.00%
+Step   62: Loss = 0.001397, Accuracy = 92.00%
+Step   63: Loss = 0.001138, Accuracy = 96.00%
+Step   64: Loss = 0.002832, Accuracy = 84.00%
+Step   65: Loss = 0.002128, Accuracy = 92.00%
+Step   66: Loss = 0.000821, Accuracy = 100.00%
+Step   67: Loss = 0.001358, Accuracy = 92.00%
+Step   68: Loss = 0.001225, Accuracy = 96.00%
+Step   69: Loss = 0.003253, Accuracy = 88.00%
+Step   70: Loss = 0.004193, Accuracy = 84.00%
+Step   71: Loss = 0.001823, Accuracy = 96.00%
+Step   72: Loss = 0.001328, Accuracy = 96.00%
+Step   73: Loss = 0.001038, Accuracy = 96.00%
+Step   74: Loss = 0.001656, Accuracy = 92.00%
+Step   75: Loss = 0.001316, Accuracy = 92.00%
+Step   76: Loss = 0.000798, Accuracy = 100.00%
+Step   77: Loss = 0.001676, Accuracy = 96.00%
+Step   78: Loss = 0.001549, Accuracy = 96.00%
+Step   79: Loss = 0.001123, Accuracy = 100.00%
+Step   80: Loss = 0.003638, Accuracy = 88.00%
+Step   81: Loss = 0.001117, Accuracy = 92.00%
+Step   82: Loss = 0.001685, Accuracy = 88.00%
+Step   83: Loss = 0.001398, Accuracy = 92.00%
+Step   84: Loss = 0.001165, Accuracy = 96.00%
+Step   85: Loss = 0.002583, Accuracy = 96.00%
+Step   86: Loss = 0.001915, Accuracy = 92.00%
+Step   87: Loss = 0.003250, Accuracy = 84.00%
+Step   88: Loss = 0.001375, Accuracy = 96.00%
+Step   89: Loss = 0.001244, Accuracy = 92.00%
+Step   90: Loss = 0.002311, Accuracy = 84.00%
+Step   91: Loss = 0.000948, Accuracy = 92.00%
+Step   92: Loss = 0.003334, Accuracy = 84.00%
+Step   93: Loss = 0.001608, Accuracy = 92.00%
+Step   94: Loss = 0.006731, Accuracy = 88.00%
+Step   95: Loss = 0.003522, Accuracy = 84.00%
+Step   96: Loss = 0.002486, Accuracy = 84.00%
+Step   97: Loss = 0.001361, Accuracy = 96.00%
+Step   98: Loss = 0.002569, Accuracy = 88.00%
+Step   99: Loss = 0.002299, Accuracy = 92.00%
+Step  100: Loss = 0.002907, Accuracy = 80.00%</pre><figure><img src="img/12-04.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 4"></figure></div></figure>
+<div class="md"><h2 id="visualisation-de-la-fonction-%C3%A0-approximer-dans-un-plot-3D">visualisation de la fonction à approximer dans un plot 3D <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.--> </h2>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[5]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+<span class="py-k">import</span> matplotlib.pyplot <span class="py-k">as</span> <span class="py-b">plt</span>
+<span class="py-k">from</span> mpl_toolkits.mplot3d <span class="py-k">import</span> Axes3D
+<span class="py-k">from</span> sklearn.datasets <span class="py-k">import</span> load_iris
+<span class="py-k">from</span> sklearn.decomposition <span class="py-k">import</span> PCA
+<span class="py-k">from</span> scipy.interpolate <span class="py-k">import</span> griddata
+
+<span class="py-k">def</span> <span class="py-f">plot_3d_function_comparison</span>(model, X, y):
+    <span class="py-c"># Création d'une grille régulière basée sur les bornes des 2 composantes issu de PCA</span>
+    x1_min, x1_max = X[:, <span class="py-n">0</span>].<span class="py-b">min</span>(), X[:, <span class="py-n">0</span>].<span class="py-b">max</span>()
+    x2_min, x2_max = X[:, <span class="py-n">1</span>].<span class="py-b">min</span>(), X[:, <span class="py-n">1</span>].<span class="py-b">max</span>()
+    x1_lin = <span class="py-b">np</span>.linspace(x1_min, x1_max, <span class="py-n">50</span>)
+    x2_lin = <span class="py-b">np</span>.linspace(x2_min, x2_max, <span class="py-n">50</span>)
+    X1, X2 = <span class="py-b">np</span>.meshgrid(x1_lin, x2_lin)
+
+    <span class="py-c"># Calcul de l'approximation fournie par le modèle quantique sur chacune des combinaisons (x1, x2)</span>
+    approx_Z = <span class="py-b">np</span>.zeros_like(X1)
+    <span class="py-k">for</span> i <span class="py-k">in</span> <span class="py-b">range</span>(X1.shape[<span class="py-n">0</span>]):
+        <span class="py-k">for</span> j <span class="py-k">in</span> <span class="py-b">range</span>(X1.shape[<span class="py-n">1</span>]):
+            input_val = <span class="py-b">np</span>.array([X1[i, j], X2[i, j]]).reshape(<span class="py-n">1</span>, -<span class="py-n">1</span>)
+            approx_Z[i, j] = model.forward(input_val)
+
+    <span class="py-c"># Surface de référence obtenue par interpolation des données réelles sur la grille</span>
+    ref_Z = griddata(X, y, (X1, X2), method=<span class="py-s">'linear'</span>)
+
+    <span class="py-c"># Création des figures 3D pour comparer les surfaces</span>
+    fig = <span class="py-b">plt</span>.figure(figsize=(<span class="py-n">16</span>, <span class="py-n">7</span>))
+
+    <span class="py-c"># Surface de la fonction de référence (interpolée)</span>
+    ax1 = fig.add_subplot(<span class="py-n">121</span>, projection=<span class="py-s">"3d"</span>)
+    surf1 = ax1.plot_surface(X1, X2, ref_Z, cmap=<span class="py-s">"Blues"</span>, edgecolor=<span class="py-s">"none"</span>, alpha=<span class="py-n">0.8</span>)
+    ax1.set_title(<span class="py-s">"Fonction de Référence (Interpolation)"</span>, fontsize=<span class="py-n">14</span>)
+    ax1.set_xlabel(<span class="py-s">"x1"</span>, labelpad=<span class="py-n">10</span>)
+    ax1.set_ylabel(<span class="py-s">"x2"</span>, labelpad=<span class="py-n">10</span>)
+    ax1.set_zlabel(<span class="py-s">"y"</span>, labelpad=<span class="py-n">10</span>)
+    fig.colorbar(surf1, ax=ax1, shrink=<span class="py-n">0.5</span>)
+
+    <span class="py-c"># Surface de l'approximation quantique</span>
+    ax2 = fig.add_subplot(<span class="py-n">122</span>, projection=<span class="py-s">"3d"</span>)
+    surf2 = ax2.plot_surface(X2, X1, approx_Z, cmap=<span class="py-s">"Oranges"</span>, edgecolor=<span class="py-s">"none"</span>, alpha=<span class="py-n">0.8</span>)
+    ax2.set_title(<span class="py-s">"Approximation Quantum"</span>, fontsize=<span class="py-n">14</span>)
+    ax2.set_xlabel(<span class="py-s">"x1"</span>, labelpad=<span class="py-n">10</span>)
+    ax2.set_ylabel(<span class="py-s">"x2"</span>, labelpad=<span class="py-n">10</span>)
+    ax2.set_zlabel(<span class="py-s">"y"</span>, labelpad=<span class="py-n">10</span>)
+    fig.colorbar(surf2, ax=ax2, shrink=<span class="py-n">0.5</span>)
+
+    <span class="py-b">plt</span>.tight_layout()
+    <span class="py-b">plt</span>.show()
+plot_3d_function_comparison(model,X2,y_approx)</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button><div class="sortie"><span class="sortie__k">Sortie du notebook</span><figure><img src="img/12-05.webp" width="1530" height="682" loading="lazy" alt="Graphique produit par la cellule 5"></figure></div></figure>
+<div class="md"><h3 id="Augmentation-de-la-nuance-gr%C3%A2ce-aux-qubits-suppl%C3%A9mentaires-et-%C3%A0-la-PCA">Augmentation de la nuance grâce aux qubits supplémentaires et à la PCA <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.--> </h3><p>En ajoutant des qubits supplémentaires pour représenter de nouvelles caractéristiques et en appliquant une analyse en composantes principales (PCA), on peut enrichir la finesse de l’approximation. Cette combinaison permet de capturer des dimensions latentes et des corrélations subtiles via des rotations quantiques adaptées aux axes principaux du dataset.</p>
+<ul>
+<li><p><strong>Profondeur accrue de modélisation</strong><br>
+chaque qubit additionnel étend l’espace de Hilbert, offrant une granularité plus fine pour représenter les variations des données.</p>
+</li>
+<li><p><strong>Réduction de la dimensionnalité via PCA</strong><br>
+la PCA sélectionne les directions les plus informatives $$\mathrm{PC}_1,\mathrm{PC}_2,\dots$$ avant encodage quantique, limitant l’explosion du nombre de qubits requis.</p>
+</li>
+<li><p><strong>Complexité des états quantiques</strong><br>
+le nombre d’états superposés croît exponentiellement avec le nombre de qubits, impliquant des coûts de calcul et de contrôle significatifs.</p>
+</li>
+<li><p><strong>Défis de linéarisation</strong><br>
+l’ajout de qubits et de composantes principales renforce le besoin de circuits non linéaires, complexifiant la réduction à des opérations strictement linéaires.</p>
+</li>
+</ul>
+<p>En définitive, l’extension du système par des qubits additionnels et l’intégration de la PCA renforcent la nuance de l’analyse, mais exigent une gestion rigoureuse de la complexité des états et une stratégie pour maîtriser la linéarisation des circuits.</p>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><a class="precedent" href="11-l-ansatz.html"><span>← Étape 11</span>L&#x27;ansatz</a><a class="suivant" href="../simulations/index.html"><span>Pour aller plus loin →</span>Les simulations</a></nav>
+</main></div>
+<footer class="pied-page"><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
+<script src="../assets/coloration.js?v=202611291432"></script>
+<script src="../assets/python.js?v=202611291432"></script>
+<script src="../assets/cours.js?v=202611291432"></script>
+</body>
+</html>

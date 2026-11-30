@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L&#x27;expressivité des modèles quantiques · TER QML</title>
+<meta name="description" content="Mesurer ce qu&#x27;un modèle peut exprimer : calculer ses coefficients de Fourier, et voir comment le nombre de couches d&#x27;encodage limite les fréquences accessibles.">
+<meta name="theme-color" content="#0B1224">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=202611291432">
+<link rel="stylesheet" href="../assets/page.css?v=202611291432">
+<script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,packages:{"[+]":["braket"]}},loader:{load:["[tex]/braket"]},options:{ignoreHtmlClass:"tex2jax_ignore"},chtml:{scale:0.98}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html" aria-current="page">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a></nav></header>
+<section class="tete"><div class="tete__tache" aria-hidden="true"></div><div class="tete__in">
+<span class="tete__k">Étape 10 / 12 · Partie IV · Expressivité et apprentissage</span>
+<h1>L&#x27;expressivité des modèles quantiques</h1><p>Mesurer ce qu&#x27;un modèle peut exprimer : calculer ses coefficients de Fourier, et voir comment le nombre de couches d&#x27;encodage limite les fréquences accessibles.</p></div></section>
+<div class="chap">
+<details class="sommaire" open><summary>Les 12 étapes</summary><nav aria-label="Étapes du cours"><ol><li><a href="01-le-qubit.html"><b>01</b>Le qubit</a></li><li><a href="02-les-portes-quantiques.html"><b>02</b>Les portes quantiques</a></li><li><a href="03-l-encodage-des-donnees.html"><b>03</b>L&#x27;encodage des données</a></li><li><a href="04-la-serie-de-fourier.html"><b>04</b>La série de Fourier</a></li><li><a href="05-la-serie-de-fourier-quantique.html"><b>05</b>De l&#x27;encodage quantique à la série de Fourier quantique</a></li><li><a href="06-premier-modele-a-un-qubit.html"><b>06</b>Premier modèle à un seul qubit</a></li><li><a href="07-les-circuits-quantiques.html"><b>07</b>Les circuits quantiques</a></li><li><a href="08-les-portes-entremelees.html"><b>08</b>Les portes entremêlées</a></li><li><a href="09-le-modele-d-approximation.html"><b>09</b>Le modèle d&#x27;approximation quantique</a></li><li><a href="10-l-expressivite.html" aria-current="page"><b>10</b>L&#x27;expressivité des modèles quantiques</a></li><li><a href="11-l-ansatz.html"><b>11</b>L&#x27;ansatz</a></li><li><a href="12-vers-le-deep-learning.html"><b>12</b>Vers le deep learning</a></li></ol></nav></details>
+<main id="contenu" class="nb">
+<div class="md"><p>Dans notre premier modèle quantique mono-qubit, nous avons montré l'équivalence entre notre modèle de la série de Fourier et notre modèle quantique mono-qubit dans leur implémentation en NumPy.</p>
+<p>Notre dernier modèle, qui interagit avec notre simulation quantique, présente cette même caractéristique. Nous n'allons pas montrer leur équivalence pour prouver une même égalité à un niveau simplement plus complexe.</p>
+<p>Mais on peut en tirer une chose très importante. Par équivalence, notre modèle quantique générique dispose des mêmes propriétés que le modèle quantique qui infère avec une série de Fourier quantique.</p>
+<p>Donc, on en déduit que notre modèle quantique dispose aussi de coefficients de Fourier.</p>
+<p>Ces coefficients sont comme des moteurs pour notre modèle quantique. Jusqu'à présent, ils ne sont pas suggérés dans nos calculs. Mais ils sont sous-jacents.</p>
+<p>Ces coefficients sont essentiels pour notre modèle quantique. Ils sont un vrai outil d'optimisation.</p>
+</div>
+<div class="md"><h2 id="Le-calcules-des-coefficents-de-Fourrier">Le calcul des coefficients de Fourier</h2>
+</div>
+<div class="md"><p>Les calculs des coefficients de Fourier se font de la même manière que le modèle approxime de manière quantique ou qu'il approxime de manière classique des fonctions qui sont composées de fonctions sinusoïdales.</p>
+<p>Pour calculer les coefficients de Fourier, cela revient à décomposer la fonction approximée par le modèle en une somme de fonctions sinusoïdales.</p>
+<p>Ce qui revient à faire une série de Fourier rapide sur la valeur d'approximation du modèle, dans notre cas, on utilisera la méthode FFT de NumPy.</p>
+<p>Voilà l'implémentation de la fonction d'approximation par rapport à notre modèle de référence :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[1]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+<span class="py-k">import</span> matplotlib.pyplot <span class="py-k">as</span> <span class="py-b">plt</span>
+<span class="py-k">from</span> source.quantum_model <span class="py-k">import</span> *
+
+<span class="py-k">def</span> <span class="py-f">coefficients_fourier</span>(model, linespace=<span class="py-b">np</span>.linspace(-<span class="py-n">6</span>, <span class="py-n">6</span>), num_points=<span class="py-n">1024</span>):
+
+    <span class="py-c"># On définit la variable x sur l'espace de recherche donné</span>
+    x = linespace
+
+    <span class="py-c"># On évalue le modèle sur cet espace pour obtenir l'approximation de la série de Fourier</span>
+    y = model.forward(x)
+
+    <span class="py-c"># On applique la transformation de Fourier rapide (FFT) et calcule les fréquences correspondantes</span>
+    coeffs = <span class="py-b">np</span>.fft.fft(y) / num_points
+    freqs = <span class="py-b">np</span>.fft.fftfreq(num_points, d=(x[<span class="py-n">1</span>] - x[<span class="py-n">0</span>]))
+
+    <span class="py-c"># On retourne les fréquences et les coefficients de Fourier</span>
+    <span class="py-k">return</span> freqs, coeffs</code></pre></figure>
+<div class="md"><p>Pour le calcul des coefficients de Fourier, il est hyper important d'avoir une visualisation de ce que l'on fait. Voici une implémentation qui prend en charge ce calcul de coefficients et qui les affiche pour les visualiser, et qui, à terme, va nous servir d'outil.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[2]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">def</span> <span class="py-f">display_coefficients_fourier</span>(model, num_display, linspace=<span class="py-b">np</span>.linspace(-<span class="py-n">6</span>, <span class="py-n">6</span>, <span class="py-n">1024</span>), title=<span class="py-s">""</span>):
+    <span class="py-c"># On calcule les coefficients et les fréquences</span>
+    freqs, coeffs = coefficients_fourier(model, linspace)
+
+    <span class="py-c"># On prépare l'affichage</span>
+    fig, axes = <span class="py-b">plt</span>.subplots(<span class="py-n">1</span>, num_display, figsize=(<span class="py-n">2</span> * num_display, <span class="py-n">4</span>), sharex=<span class="py-k">True</span>, sharey=<span class="py-k">True</span>)
+
+    <span class="py-k">for</span> col <span class="py-k">in</span> <span class="py-b">range</span>(num_display):
+        ax = axes[col]
+        c = coeffs[col]
+
+        <span class="py-c"># Choix de couleur pour montrer l'importance du coefficient dans l'inférence quantique</span>
+        color = <span class="py-s">'gray'</span> <span class="py-k">if</span> <span class="py-b">round</span>(c.real , <span class="py-n">1</span>) == <span class="py-n">0.0</span> <span class="py-k">and</span> <span class="py-b">round</span>(c.imag , <span class="py-n">1</span>) == <span class="py-n">0.0</span> <span class="py-k">else</span> <span class="py-s">'blue'</span>
+
+        <span class="py-c"># Affichage du coefficient</span>
+        ax.scatter(c.real, c.imag, s=<span class="py-n">50</span>, marker=<span class="py-s">'o'</span>, facecolors=<span class="py-s">'none'</span>, edgecolors=color)
+        ax.set_xlim(-<span class="py-n">1</span>, <span class="py-n">1</span>)
+        ax.set_ylim(-<span class="py-n">1</span>, <span class="py-n">1</span>)
+        ax.set_aspect(<span class="py-s">'equal'</span>)
+        ax.set_xticks(<span class="py-b">np</span>.linspace(-<span class="py-n">1</span>, <span class="py-n">1</span>, <span class="py-n">5</span>))
+        ax.set_yticks(<span class="py-b">np</span>.linspace(-<span class="py-n">1</span>, <span class="py-n">1</span>, <span class="py-n">5</span>))
+        ax.grid(<span class="py-k">True</span>, linestyle=<span class="py-s">"--"</span>, alpha=<span class="py-n">0.6</span>)
+        ax.set_title(<span class="py-s">f"C{col}"</span>, fontsize=<span class="py-n">12</span>)
+
+        <span class="py-c"># Ajout d'une annotation affichant de manière permanente la fréquence correspondante</span>
+        freq_display = freqs[col]
+        ax.text(<span class="py-n">0.05</span>, <span class="py-n">0.9</span>, <span class="py-s">f"f = {freq_display:.2f}"</span>, transform=ax.transAxes,
+                fontsize=<span class="py-n">10</span>, color=<span class="py-s">'green'</span>,
+                bbox=<span class="py-b">dict</span>(facecolor=<span class="py-s">'white'</span>, alpha=<span class="py-n">0.5</span>, edgecolor=<span class="py-s">'none'</span>))
+
+    <span class="py-c"># Ajout du titre du schéma si nécessaire</span>
+    <span class="py-k">if</span> title:
+        fig.suptitle(title, fontsize=<span class="py-n">16</span>)
+
+    <span class="py-b">plt</span>.tight_layout()
+    <span class="py-b">plt</span>.show()</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button></figure>
+<div class="md"><p>Nous allons essayer d'exposer les coeficients de notre premier modèle mono-qubit avec une seul couche.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[3]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>num_layer = <span class="py-n">1</span>
+
+gamma = <span class="py-n">1</span>
+
+circuit_0 = <span class="py-s">"W(v,v,v)-S(x)-W(v,v,v)"</span>
+
+Qm = quantum_model(circuit_0, gamma)
+
+
+display_coefficients_fourier(Qm, <span class="py-n">6</span>, <span class="py-b">np</span>.linspace(-<span class="py-n">6</span>, <span class="py-n">6</span>, <span class="py-n">1024</span>), <span class="py-s">"Schéma des coefficients de Fourier sur un circuit quantique basique"</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[W(0j, 0j, 0j)]—[S(0j)]—[W(0j, 0j, 0j)]—&gt; M</pre><figure><img src="img/10-01.webp" width="1189" height="329" loading="lazy" alt="Graphique produit par la cellule 3"></figure></div></figure>
+<div class="md"><p>On remarque que certains coefficients sont illuminés et d'autres non.</p>
+<p>Les coefficients sont les coefficients qui servent à représenter la capacité d'expression du modèle quantique.</p>
+<p>On remarque que seuls les C1 et C2 sont allumés. Et on peut faire un lien avec notre démonstration de la série de Fourier quantique, dans laquelle on a montré ces termes C0 et C2. C0 dans notre cas exprime une certaine constance nulle pour le modèle.</p>
+<p>Cette visualisation montre effectivement cette similarité du modèle de série quantique avec l'expression de série quantique avec un layer.</p>
+<p><em>NB : C3 n'est pas strictement égal à 0, il est sufisamment proche de 0 pour être négligée dans l'expressivité de ce modèle quantique</em></p>
+<p>Ces coefficients se situent dans l'espace complexe et servent à décrire l'expressivité du circuit quantique.</p>
+</div>
+<div class="md"><p>Maintenant ajoutons un gestionnaire de poids</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[4]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>num_layer = <span class="py-n">2</span>
+
+gamma = <span class="py-n">1</span>
+
+circuit_1 = <span class="py-s">"W(v,v,v)-W(v,v,v)-S(x)-W(v,v,v)"</span>
+
+
+Qm1 = quantum_model(circuit_1, gamma)
+
+
+display_coefficients_fourier(Qm1, <span class="py-n">6</span>, <span class="py-b">np</span>.linspace(-<span class="py-n">6</span>, <span class="py-n">6</span>, <span class="py-n">1024</span>), <span class="py-s">"Schéma des coefficients de Fourier sur un circuit quantique basique"</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[W(0j, 0j, 0j)]—[W(0j, 0j, 0j)]—[S(0j)]—[W(0j, 0j, 0j)]—&gt; M</pre><figure><img src="img/10-02.webp" width="1189" height="329" loading="lazy" alt="Graphique produit par la cellule 4"></figure></div></figure>
+<div class="md"><p>On constate que l'augmentation des coefficients n'améliore pas l'expressivité du modèle.</p>
+<p>Essayons juste avec une couche X en plus, sans les nouveaux poids.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[5]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>num_layer = <span class="py-n">2</span>
+
+gamma = <span class="py-n">1</span>
+
+circuit_2 = <span class="py-s">"W(v,v,v)-S(x)-S(x)-W(v,v,v)"</span>
+
+
+Qm2 = quantum_model(circuit_2, gamma)
+
+
+display_coefficients_fourier(Qm2, <span class="py-n">10</span>, <span class="py-b">np</span>.linspace(-<span class="py-n">6</span>, <span class="py-n">6</span>, <span class="py-n">1024</span>), <span class="py-s">"Schéma des coefficients de Fourier sur un circuit quantique basique"</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[W(0j, 0j, 0j)]—[S(0j)]—[S(0j)]—[W(0j, 0j, 0j)]—&gt; M</pre><figure><img src="img/10-03.webp" width="1989" height="330" loading="lazy" alt="Graphique produit par la cellule 5"></figure></div></figure>
+<div class="md"><p>Directement, le modèle devient plus expressif dans l'approximation des fonctions. La capacité d'entrées des X augmente considérablement l'expressivité du modèle.</p>
+<p>Mais le fait d'être plus expressif ne garantit pas que l'on peut être plus performant dans l'approximation de fonction.</p>
+<p>Essayons sur cette fonction dont vous pouvez remarquer l'implémentation :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[6]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+<span class="py-k">import</span> matplotlib.pyplot <span class="py-k">as</span> <span class="py-b">plt</span>
+
+<span class="py-k">def</span> <span class="py-f">sinusoidale_complexe</span>(x):
+    <span class="py-k">return</span>  <span class="py-n">0.5</span>*<span class="py-b">np</span>.cos(<span class="py-n">2</span> * x) - <span class="py-n">0.3</span> * <span class="py-b">np</span>.sin(<span class="py-n">4</span> * x)
+
+<span class="py-c"># Génération des valeurs de x</span>
+x_values = <span class="py-b">np</span>.linspace(<span class="py-n">2</span>, <span class="py-n">6</span>, <span class="py-n">500</span>)
+y = sinusoidale_complexe(x_values)
+
+<span class="py-c"># Affichage avec Matplotlib</span>
+<span class="py-b">plt</span>.figure(figsize=(<span class="py-n">10</span>, <span class="py-n">6</span>))
+<span class="py-b">plt</span>.plot(x_values, y, label=<span class="py-s">"Fonction complexe 2"</span>, linewidth=<span class="py-n">2</span>)
+<span class="py-b">plt</span>.xlabel(<span class="py-s">"x"</span>)
+<span class="py-b">plt</span>.ylabel(<span class="py-s">"Amplitude"</span>)
+<span class="py-b">plt</span>.title(<span class="py-s">"Oscillations complexes des fonctions sinusoïdales"</span>)
+<span class="py-b">plt</span>.legend()
+<span class="py-b">plt</span>.grid(<span class="py-k">True</span>, linestyle=<span class="py-s">"--"</span>, alpha=<span class="py-n">0.7</span>)
+<span class="py-b">plt</span>.show()</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><figure><img src="img/10-04.webp" width="857" height="547" loading="lazy" alt="Graphique produit par la cellule 6"></figure></div></figure>
+<div class="md"><p>Maintenant, testons l'approximation des modèles précédents pour justifier la cohérence de nos résultats.</p>
+<p>Nous opérons avec 100 itérations pour tous les modèles, un gamma de 2 et un taux d'apprentissage de 0.05.</p>
+<p>Commençons avec le circuit 0 sans ajouts :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[7]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>approximate(
+        sinusoidale_complexe,
+        circuit_0,
+        linespace = (<span class="py-n">2</span>,<span class="py-n">6</span>),
+        number_points = <span class="py-n">100</span>,
+        gamma = <span class="py-n">2</span>,
+        steps = <span class="py-n">100</span>,
+        learning_rate = <span class="py-n">0.3</span>,
+        plot = <span class="py-k">False</span>
+    )</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[W(0j, 0j, 0j)]—[S(0j)]—[W(0j, 0j, 0j)]—&gt; M
+
+Step 1: Loss = 0.037177
+Step 2: Loss = 0.096643
+Step 3: Loss = 0.078426
+Step 4: Loss = 0.046997
+Step 5: Loss = 0.044001
+Step 6: Loss = 0.061798
+Step 7: Loss = 0.030270
+Step 8: Loss = 0.072376
+Step 9: Loss = 0.061820
+Step 10: Loss = 0.038474
+Step 11: Loss = 0.044907
+Step 12: Loss = 0.024073
+Step 13: Loss = 0.026864
+Step 14: Loss = 0.033110
+Step 15: Loss = 0.035016
+Step 16: Loss = 0.027797
+Step 17: Loss = 0.023721
+Step 18: Loss = 0.027359
+Step 19: Loss = 0.020264
+Step 20: Loss = 0.031846
+Step 21: Loss = 0.019285
+Step 22: Loss = 0.043254
+Step 23: Loss = 0.032904
+Step 24: Loss = 0.033014
+Step 25: Loss = 0.024329
+Step 26: Loss = 0.024757
+Step 27: Loss = 0.024901
+Step 28: Loss = 0.027764
+Step 29: Loss = 0.025377
+Step 30: Loss = 0.025933
+Step 31: Loss = 0.025642
+Step 32: Loss = 0.021913
+Step 33: Loss = 0.018223
+Step 34: Loss = 0.019118
+Step 35: Loss = 0.025385
+Step 36: Loss = 0.018872
+Step 37: Loss = 0.025021
+Step 38: Loss = 0.019469
+Step 39: Loss = 0.017241
+Step 40: Loss = 0.019537
+Step 41: Loss = 0.029166
+Step 42: Loss = 0.018252
+Step 43: Loss = 0.017177
+Step 44: Loss = 0.026677
+Step 45: Loss = 0.015742
+Step 46: Loss = 0.017476
+Step 47: Loss = 0.020960
+Step 48: Loss = 0.026429
+Step 49: Loss = 0.021623
+Step 50: Loss = 0.029865
+Step 51: Loss = 0.021800
+Step 52: Loss = 0.018918
+Step 53: Loss = 0.021313
+Step 54: Loss = 0.021841
+Step 55: Loss = 0.019236
+Step 56: Loss = 0.018143
+Step 57: Loss = 0.023567
+Step 58: Loss = 0.020774
+Step 59: Loss = 0.029173
+Step 60: Loss = 0.020499
+Step 61: Loss = 0.024580
+Step 62: Loss = 0.019827
+Step 63: Loss = 0.020891
+Step 64: Loss = 0.021475
+Step 65: Loss = 0.022536
+Step 66: Loss = 0.024215
+Step 67: Loss = 0.020235
+Step 68: Loss = 0.024845
+Step 69: Loss = 0.021456
+Step 70: Loss = 0.023573
+Step 71: Loss = 0.018472
+Step 72: Loss = 0.023049
+Step 73: Loss = 0.027293
+Step 74: Loss = 0.018221
+Step 75: Loss = 0.022268
+Step 76: Loss = 0.018817
+Step 77: Loss = 0.027479
+Step 78: Loss = 0.022709
+Step 79: Loss = 0.017716
+Step 80: Loss = 0.026387
+Step 81: Loss = 0.024450
+Step 82: Loss = 0.025461
+Step 83: Loss = 0.021114
+Step 84: Loss = 0.016557
+Step 85: Loss = 0.022871
+Step 86: Loss = 0.029539
+Step 87: Loss = 0.026668
+Step 88: Loss = 0.025553
+Step 89: Loss = 0.026347
+Step 90: Loss = 0.020555
+Step 91: Loss = 0.026892
+Step 92: Loss = 0.020571
+Step 93: Loss = 0.024993
+Step 94: Loss = 0.020245
+Step 95: Loss = 0.020929
+Step 96: Loss = 0.021366
+Step 97: Loss = 0.022569
+Step 98: Loss = 0.020940
+Step 99: Loss = 0.025589
+Step 100: Loss = 0.025412</pre><figure><img src="img/10-05.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 7"></figure></div></figure>
+<div class="md"><p>Notre circuit initial ne permet pas d'approximer la fonction sinusoïdale complexe. Cette approximation nous donne un point de départ pour comparer les différents circuits.</p>
+<p>Passons à l'approximation du circuit 1 :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[8]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>approximate(
+        sinusoidale_complexe,
+        circuit_1,
+        linespace = (<span class="py-n">2</span>,<span class="py-n">6</span>),
+        number_points = <span class="py-n">100</span>,
+        gamma = <span class="py-n">2</span>,
+        steps = <span class="py-n">100</span>,
+        learning_rate = <span class="py-n">0.3</span>,
+        plot = <span class="py-k">False</span>
+    )</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[W(0j, 0j, 0j)]—[W(0j, 0j, 0j)]—[S(0j)]—[W(0j, 0j, 0j)]—&gt; M
+
+Step 1: Loss = 0.055956
+Step 2: Loss = 0.043355
+Step 3: Loss = 0.064441
+Step 4: Loss = 0.046432
+Step 5: Loss = 0.068305
+Step 6: Loss = 0.046026
+Step 7: Loss = 0.051214
+Step 8: Loss = 0.031075
+Step 9: Loss = 0.024927
+Step 10: Loss = 0.030237
+Step 11: Loss = 0.040712
+Step 12: Loss = 0.034520
+Step 13: Loss = 0.021320
+Step 14: Loss = 0.021622
+Step 15: Loss = 0.024500
+Step 16: Loss = 0.040651
+Step 17: Loss = 0.030406
+Step 18: Loss = 0.032513
+Step 19: Loss = 0.025762
+Step 20: Loss = 0.032647
+Step 21: Loss = 0.029431
+Step 22: Loss = 0.022102
+Step 23: Loss = 0.024278
+Step 24: Loss = 0.028846
+Step 25: Loss = 0.026575
+Step 26: Loss = 0.023645
+Step 27: Loss = 0.028504
+Step 28: Loss = 0.026562
+Step 29: Loss = 0.026282
+Step 30: Loss = 0.028034
+Step 31: Loss = 0.027181
+Step 32: Loss = 0.023999
+Step 33: Loss = 0.034511
+Step 34: Loss = 0.018152
+Step 35: Loss = 0.019918
+Step 36: Loss = 0.020950
+Step 37: Loss = 0.023332
+Step 38: Loss = 0.024541
+Step 39: Loss = 0.021535
+Step 40: Loss = 0.023706
+Step 41: Loss = 0.021334
+Step 42: Loss = 0.028011
+Step 43: Loss = 0.026608
+Step 44: Loss = 0.030723
+Step 45: Loss = 0.020604
+Step 46: Loss = 0.021202
+Step 47: Loss = 0.022873
+Step 48: Loss = 0.021031
+Step 49: Loss = 0.021753
+Step 50: Loss = 0.021798
+Step 51: Loss = 0.022239
+Step 52: Loss = 0.025965
+Step 53: Loss = 0.021546
+Step 54: Loss = 0.025737
+Step 55: Loss = 0.025433
+Step 56: Loss = 0.021883
+Step 57: Loss = 0.025850
+Step 58: Loss = 0.020388
+Step 59: Loss = 0.022569
+Step 60: Loss = 0.020450
+Step 61: Loss = 0.018503
+Step 62: Loss = 0.031918
+Step 63: Loss = 0.025459
+Step 64: Loss = 0.019543
+Step 65: Loss = 0.023031
+Step 66: Loss = 0.024372
+Step 67: Loss = 0.023353
+Step 68: Loss = 0.021015
+Step 69: Loss = 0.029008
+Step 70: Loss = 0.019037
+Step 71: Loss = 0.028326
+Step 72: Loss = 0.023815
+Step 73: Loss = 0.026230
+Step 74: Loss = 0.027739
+Step 75: Loss = 0.019220
+Step 76: Loss = 0.031229
+Step 77: Loss = 0.025643
+Step 78: Loss = 0.026707
+Step 79: Loss = 0.028392
+Step 80: Loss = 0.017969
+Step 81: Loss = 0.022112
+Step 82: Loss = 0.024897
+Step 83: Loss = 0.018439
+Step 84: Loss = 0.019619
+Step 85: Loss = 0.023138
+Step 86: Loss = 0.028929
+Step 87: Loss = 0.025582
+Step 88: Loss = 0.019304
+Step 89: Loss = 0.024731
+Step 90: Loss = 0.027371
+Step 91: Loss = 0.024200
+Step 92: Loss = 0.021470
+Step 93: Loss = 0.023808
+Step 94: Loss = 0.020725
+Step 95: Loss = 0.023963
+Step 96: Loss = 0.023650
+Step 97: Loss = 0.016374
+Step 98: Loss = 0.019782
+Step 99: Loss = 0.025722
+Step 100: Loss = 0.028786</pre><figure><img src="img/10-06.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 8"></figure></div></figure>
+<div class="md"><p>Comme on a pu le prévoir avec notre analyse des coefficients de Fourier quantique, le fait d’augmenter les poids n’améliore pas la capacité à approximer la fonction, celle-ci reste constante.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[9]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>approximate(
+        sinusoidale_complexe,
+        circuit_2,
+        linespace = (<span class="py-n">2</span>,<span class="py-n">6</span>),
+        number_points = <span class="py-n">100</span>,
+        gamma = <span class="py-n">2</span>,
+        steps = <span class="py-n">100</span>,
+        learning_rate = <span class="py-n">0.3</span>,
+        plot = <span class="py-k">False</span>
+    )</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[W(0j, 0j, 0j)]—[S(0j)]—[S(0j)]—[W(0j, 0j, 0j)]—&gt; M
+
+Step 1: Loss = 0.296218
+Step 2: Loss = 0.162582
+Step 3: Loss = 0.103134
+Step 4: Loss = 0.177933
+Step 5: Loss = 0.121708
+Step 6: Loss = 0.106040
+Step 7: Loss = 0.094704
+Step 8: Loss = 0.063889
+Step 9: Loss = 0.061362
+Step 10: Loss = 0.066461
+Step 11: Loss = 0.076243
+Step 12: Loss = 0.124221
+Step 13: Loss = 0.098411
+Step 14: Loss = 0.073462
+Step 15: Loss = 0.085124
+Step 16: Loss = 0.069043
+Step 17: Loss = 0.066106
+Step 18: Loss = 0.091246
+Step 19: Loss = 0.094274
+Step 20: Loss = 0.095864
+Step 21: Loss = 0.071930
+Step 22: Loss = 0.056406
+Step 23: Loss = 0.025734
+Step 24: Loss = 0.055376
+Step 25: Loss = 0.069847
+Step 26: Loss = 0.078729
+Step 27: Loss = 0.042405
+Step 28: Loss = 0.065943
+Step 29: Loss = 0.068462
+Step 30: Loss = 0.045926
+Step 31: Loss = 0.084791
+Step 32: Loss = 0.040876
+Step 33: Loss = 0.050884
+Step 34: Loss = 0.065525
+Step 35: Loss = 0.053133
+Step 36: Loss = 0.078290
+Step 37: Loss = 0.085127
+Step 38: Loss = 0.072738
+Step 39: Loss = 0.044966
+Step 40: Loss = 0.051728
+Step 41: Loss = 0.056274
+Step 42: Loss = 0.055744
+Step 43: Loss = 0.054606
+Step 44: Loss = 0.050562
+Step 45: Loss = 0.055231
+Step 46: Loss = 0.051168
+Step 47: Loss = 0.053678
+Step 48: Loss = 0.061409
+Step 49: Loss = 0.044705
+Step 50: Loss = 0.063048
+Step 51: Loss = 0.062276
+Step 52: Loss = 0.056669
+Step 53: Loss = 0.066025
+Step 54: Loss = 0.062578
+Step 55: Loss = 0.045075
+Step 56: Loss = 0.051645
+Step 57: Loss = 0.057642
+Step 58: Loss = 0.049024
+Step 59: Loss = 0.049939
+Step 60: Loss = 0.055011
+Step 61: Loss = 0.046876
+Step 62: Loss = 0.048427
+Step 63: Loss = 0.037472
+Step 64: Loss = 0.073942
+Step 65: Loss = 0.045969
+Step 66: Loss = 0.051329
+Step 67: Loss = 0.041839
+Step 68: Loss = 0.054719
+Step 69: Loss = 0.047563
+Step 70: Loss = 0.044688
+Step 71: Loss = 0.067613
+Step 72: Loss = 0.052338
+Step 73: Loss = 0.053690
+Step 74: Loss = 0.065288
+Step 75: Loss = 0.057925
+Step 76: Loss = 0.067096
+Step 77: Loss = 0.049971
+Step 78: Loss = 0.059830
+Step 79: Loss = 0.048767
+Step 80: Loss = 0.047240
+Step 81: Loss = 0.061939
+Step 82: Loss = 0.049505
+Step 83: Loss = 0.046779
+Step 84: Loss = 0.061978
+Step 85: Loss = 0.048715
+Step 86: Loss = 0.049244
+Step 87: Loss = 0.051543
+Step 88: Loss = 0.060884
+Step 89: Loss = 0.053129
+Step 90: Loss = 0.054708
+Step 91: Loss = 0.045753
+Step 92: Loss = 0.047352
+Step 93: Loss = 0.061546
+Step 94: Loss = 0.058868
+Step 95: Loss = 0.058900
+Step 96: Loss = 0.056189
+Step 97: Loss = 0.037828
+Step 98: Loss = 0.048609
+Step 99: Loss = 0.063130
+Step 100: Loss = 0.063184</pre><figure><img src="img/10-07.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 9"></figure></div></figure>
+<div class="md"><p>Augmenter le nombre d’entrées de features (x) dans le système améliore considérablement l’expressivité du modèle. On observe plus d’oscillations, mieux ciblées, mais on a problème. Le nombre de paramètres n’est assez impoortant pour faire converger le modèle : avec notre un seul bloc de poids, on ne peut contrôler qu’un seul type d’oscillation dans le circuit.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[10]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>circuit = <span class="py-s">"W(v,v,v)-S(x)-W(v,v,v)-S(x)-W(v,v,v)"</span>
+
+approximate(
+        sinusoidale_complexe,
+        circuit,
+        linespace = (<span class="py-n">2</span>,<span class="py-n">6</span>),
+        number_points = <span class="py-n">100</span>,
+        gamma = <span class="py-n">2</span>,
+        steps = <span class="py-n">100</span>,
+        learning_rate = <span class="py-n">0.3</span>,
+        plot = <span class="py-k">False</span>
+    )</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[W(0j, 0j, 0j)]—[S(0j)]—[W(0j, 0j, 0j)]—[S(0j)]—[W(0j, 0j, 0j)]—&gt; M
+
+Step 1: Loss = 0.267504
+Step 2: Loss = 0.211109
+Step 3: Loss = 0.062501
+Step 4: Loss = 0.097822
+Step 5: Loss = 0.021454
+Step 6: Loss = 0.031067
+Step 7: Loss = 0.082307
+Step 8: Loss = 0.071697
+Step 9: Loss = 0.067715
+Step 10: Loss = 0.070939
+Step 11: Loss = 0.112802
+Step 12: Loss = 0.077902
+Step 13: Loss = 0.057240
+Step 14: Loss = 0.024788
+Step 15: Loss = 0.034311
+Step 16: Loss = 0.050273
+Step 17: Loss = 0.041363
+Step 18: Loss = 0.038451
+Step 19: Loss = 0.025103
+Step 20: Loss = 0.032150
+Step 21: Loss = 0.035301
+Step 22: Loss = 0.017794
+Step 23: Loss = 0.009297
+Step 24: Loss = 0.011207
+Step 25: Loss = 0.019537
+Step 26: Loss = 0.018488
+Step 27: Loss = 0.010787
+Step 28: Loss = 0.008781
+Step 29: Loss = 0.003836
+Step 30: Loss = 0.008871
+Step 31: Loss = 0.008985
+Step 32: Loss = 0.005488
+Step 33: Loss = 0.007982
+Step 34: Loss = 0.007489
+Step 35: Loss = 0.010345
+Step 36: Loss = 0.006713
+Step 37: Loss = 0.001983
+Step 38: Loss = 0.001617
+Step 39: Loss = 0.002426
+Step 40: Loss = 0.003055
+Step 41: Loss = 0.002908
+Step 42: Loss = 0.004333
+Step 43: Loss = 0.003851
+Step 44: Loss = 0.001830
+Step 45: Loss = 0.000494
+Step 46: Loss = 0.001065
+Step 47: Loss = 0.002548
+Step 48: Loss = 0.001743
+Step 49: Loss = 0.001130
+Step 50: Loss = 0.001203
+Step 51: Loss = 0.001469
+Step 52: Loss = 0.000912
+Step 53: Loss = 0.000610
+Step 54: Loss = 0.000914
+Step 55: Loss = 0.001065
+Step 56: Loss = 0.000725
+Step 57: Loss = 0.000252
+Step 58: Loss = 0.000469
+Step 59: Loss = 0.000490
+Step 60: Loss = 0.000779
+Step 61: Loss = 0.000331
+Step 62: Loss = 0.000626
+Step 63: Loss = 0.000457
+Step 64: Loss = 0.000167
+Step 65: Loss = 0.000151
+Step 66: Loss = 0.000160
+Step 67: Loss = 0.000295
+Step 68: Loss = 0.000367
+Step 69: Loss = 0.000331
+Step 70: Loss = 0.000118
+Step 71: Loss = 0.000176
+Step 72: Loss = 0.000173
+Step 73: Loss = 0.000246
+Step 74: Loss = 0.000160
+Step 75: Loss = 0.000078
+Step 76: Loss = 0.000076
+Step 77: Loss = 0.000097
+Step 78: Loss = 0.000136
+Step 79: Loss = 0.000109
+Step 80: Loss = 0.000082
+Step 81: Loss = 0.000052
+Step 82: Loss = 0.000031
+Step 83: Loss = 0.000057
+Step 84: Loss = 0.000090
+Step 85: Loss = 0.000049
+Step 86: Loss = 0.000030
+Step 87: Loss = 0.000055
+Step 88: Loss = 0.000048
+Step 89: Loss = 0.000057
+Step 90: Loss = 0.000042
+Step 91: Loss = 0.000046
+Step 92: Loss = 0.000019
+Step 93: Loss = 0.000044
+Step 94: Loss = 0.000048
+Step 95: Loss = 0.000037
+Step 96: Loss = 0.000011
+Step 97: Loss = 0.000012
+Step 98: Loss = 0.000019
+Step 99: Loss = 0.000014
+Step 100: Loss = 0.000027</pre><figure><img src="img/10-08.webp" width="1189" height="490" loading="lazy" alt="Graphique produit par la cellule 10"></figure></div></figure>
+<div class="md"><p>La fonction est correctement approximée. Les portes d’encodage et de contrôle des poids forment un tout : elles sont complémentaires, l’une ne va pas sans l’autre.</p>
+</div>
+<section class="labo tex2jax_ignore" data-labo="fourier" aria-label="Plus de couches, plus de fréquences"><div><span class="labo__k">Labo · expressivité</span><h3 class="labo__titre">Plus de couches, plus de fréquences</h3><p class="labo__txt">Augmente le nombre de couches d'encodage L : le spectre du modèle s'élargit d'une fréquence à chaque couche. C'est la limite d'expressivité montrée dans ce chapitre.</p><div class="labo__ctrl"><label>L <input type="range" min="1" max="6" value="1" data-l><output data-lo>1</output></label><div class="labo__ligne"><button type="button" class="porte-btn plein" data-tirer>Nouvelles portes W</button></div></div></div><div style="display:flex;flex-direction:column;gap:14px"><canvas class="large" aria-hidden="true"></canvas><p class="labo__note" data-lecture></p></div></section>
+<div class="md"><h2 id="La-limite-de-l'expr%C3%A9ssivit%C3%A9-quantique">La limite de l'expressivité quantique</h2>
+</div>
+<div class="md"><p>Nous venons de voir que l’expressivité d’un modèle quantique est limitée par son nombre de portes qui encodent les features X.</p>
+<p><strong>Mais jusqu’où cette expressivité est-elle limitée ?</strong></p>
+</div>
+<div class="md"><p>On suppose une liste $\lambda$ de taille $d$ dans le circuit quantique</p>
+<p>$$
+   \lambda_1,\;\lambda_2,\;\dots,\;\lambda_d.
+   $$</p>
+<p>Pour chacune de ces valeurs propres, on va trouver des triplets de poids corrects $\Theta$ de cette manière qui correspondent au nombre de layers $L$ :<br>
+$$
+   (\theta_1,\theta_2,\dots,\theta_L)\quad\text{où}\quad \theta_t\in\{1,\dots,d\}.
+   $$</p>
+<p>On formalise la somme de tous ces composants $\theta$ :</p>
+<p>$$
+   s_{\theta_1,\dots,\theta_L} \;=\;\sum_{t=1}^L \lambda_{\theta_t}.
+   $$</p>
+<p>$\Sigma = \{\,s_{\theta_1,\dots,\theta_L}\mid \theta_t\in\{1,\dots,d\}\}$.</p>
+<p>Chaque choix de ($\theta_1$,…,$\theta_L$) correspond à une seule somme possible, et comme il y a $d^L$ choix possibles,</p>
+<p>on obtient $$ \bigl|\Sigma\bigr|\;\le\;d^L. $$</p>
+<p>Les fréquences sont les <strong>différences</strong> entre deux valeurs du spectre du modèle :<br>
+$$
+   \Omega \;=\;\bigl\{\,\omega = x - y \;\bigm|\; x,y\in \Sigma \bigr\}.
+   $$</p>
+<p>$$
+   \bigl|\Omega\bigr|\;\le\;|\Sigma|\times|\Sigma|
+   \;\le\;d^L\times d^L
+   \;=\;d^{2L}.
+$$</p>
+<p>On fixe $K$, l'expressivité maximale d'un système quantique :</p>
+<p>$$
+K = |\Sigma|\times|\Sigma|
+$$</p>
+<p>Ainsi</p>
+<p>$$
+      K 
+      \;\le\;d^{2L}
+$$</p>
+<p>On divise par 2 pour ne pas compter la fréquence homologue dans le calcul des deux listes de valeurs :</p>
+<p>$$
+       K 
+       \;\le\;\frac{d^{2L}}{2}
+$$</p>
+<p>La fréquence $0$ est exclue :</p>
+<p>$$
+       K 
+       \;\le\;\frac{d^{2L}}{2}-1
+$$</p>
+</div>
+<div class="md"><p>Maintenant, nous avons comment un modèle devient expressif et convergent, et la limite de cette convergence intrinsèquement liée au circuit qui le compose.</p>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><a class="precedent" href="09-le-modele-d-approximation.html"><span>← Étape 09</span>Le modèle d&#x27;approximation quantique</a><a class="suivant" href="11-l-ansatz.html"><span>Étape 11 →</span>L&#x27;ansatz</a></nav>
+</main></div>
+<footer class="pied-page"><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
+<script src="../assets/coloration.js?v=202611291432"></script>
+<script src="../assets/python.js?v=202611291432"></script>
+<script src="../assets/cours.js?v=202611291432"></script>
+</body>
+</html>

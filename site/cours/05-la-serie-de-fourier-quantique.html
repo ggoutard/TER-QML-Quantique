@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>De l&#x27;encodage quantique à la série de Fourier quantique · TER QML</title>
+<meta name="description" content="Le résultat central de l&#x27;article : la sortie d&#x27;un circuit d&#x27;encodage s&#x27;écrit comme une série de Fourier, dont les coefficients dépendent des portes W.">
+<meta name="theme-color" content="#0B1224">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=202611291432">
+<link rel="stylesheet" href="../assets/page.css?v=202611291432">
+<script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,packages:{"[+]":["braket"]}},loader:{load:["[tex]/braket"]},options:{ignoreHtmlClass:"tex2jax_ignore"},chtml:{scale:0.98}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html" aria-current="page">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a></nav></header>
+<section class="tete"><div class="tete__tache" aria-hidden="true"></div><div class="tete__in">
+<span class="tete__k">Étape 05 / 12 · Partie II · De l&#x27;encodage à Fourier</span>
+<h1>De l&#x27;encodage quantique à la série de Fourier quantique</h1><p>Le résultat central de l&#x27;article : la sortie d&#x27;un circuit d&#x27;encodage s&#x27;écrit comme une série de Fourier, dont les coefficients dépendent des portes W.</p></div></section>
+<div class="chap">
+<details class="sommaire" open><summary>Les 12 étapes</summary><nav aria-label="Étapes du cours"><ol><li><a href="01-le-qubit.html"><b>01</b>Le qubit</a></li><li><a href="02-les-portes-quantiques.html"><b>02</b>Les portes quantiques</a></li><li><a href="03-l-encodage-des-donnees.html"><b>03</b>L&#x27;encodage des données</a></li><li><a href="04-la-serie-de-fourier.html"><b>04</b>La série de Fourier</a></li><li><a href="05-la-serie-de-fourier-quantique.html" aria-current="page"><b>05</b>De l&#x27;encodage quantique à la série de Fourier quantique</a></li><li><a href="06-premier-modele-a-un-qubit.html"><b>06</b>Premier modèle à un seul qubit</a></li><li><a href="07-les-circuits-quantiques.html"><b>07</b>Les circuits quantiques</a></li><li><a href="08-les-portes-entremelees.html"><b>08</b>Les portes entremêlées</a></li><li><a href="09-le-modele-d-approximation.html"><b>09</b>Le modèle d&#x27;approximation quantique</a></li><li><a href="10-l-expressivite.html"><b>10</b>L&#x27;expressivité des modèles quantiques</a></li><li><a href="11-l-ansatz.html"><b>11</b>L&#x27;ansatz</a></li><li><a href="12-vers-le-deep-learning.html"><b>12</b>Vers le deep learning</a></li></ol></nav></details>
+<main id="contenu" class="nb">
+<div class="md"><p>Jusqu'à présent, nous avons défini ce qu'était un qubit, ses opérations élémentaires et comment lui transmettre des informations pour que ces dernières soient encodées dans sa structure. Avec une initialisation complémentaire à la série de Fourier, nous arrivons au point où toutes ces connaissances vont se rejoindre autour d'un simple et premier modèle.</p>
+<p>Il était important de comprendre ce qu'est le qubit dans notre simulation, ses portes et chacune de leurs spécificités pour que l'encodage des données soit accessible. Maintenant que tout cela est acquis, nous allons utiliser les connaissances élémentaires de la série de Fourier à un tout autre niveau : l'apprentissage d'une fonction élémentaire à l'aide de rotations quantiques.</p>
+<p>Nous allons repartir de l'encodage de données quantiques $ U(x) $ présenté précédemment, que nous rappelons ici pour le représenter par une série de Fourier :
+$$ U(x) = W^{(2)} G(x) W^{(1)} $$</p>
+<h2 id="Reformulation-sous-une-forme-trigonom%C3%A9trique">Reformulation sous une forme trigonométrique</h2><p>Comme présenté précédemment, $H$ est un opérateur hermitien à spectre réel $\{\lambda_j\}$ et vecteurs propres $\{\ket{\lambda_j}\}$.</p>
+<p>Par la <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://en.wikipedia.org/wiki/Matrix_exponential#Properties">série de Taylor</a>, on a :</p>
+<p>$$
+G(x) \;=\;e^{\,i xH}
+\;=\;
+\sum_{n=0}^{+\infty}\frac{(i xH)^n}{n!}
+$$</p>
+<p>on définit <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://en.wikipedia.org/wiki/Spectral_theory?#Resolution_of_the_identity$">$\mathbb{I}$</a>:
+$$
+
+\mathbb{I}
+\;=\;
+\sum_{j}\ket{\lambda_j}\bra{\lambda_j}\ \ \ \  avec \ \ \ \bra{\lambda_j}
+\;=\;
+\bigl(\ket{\lambda_j}\bigr)^\dagger
+
+$$
+On peut alors écrire chaque puissance de (H) comme :
+$$
+H^n
+\;=\;
+\Bigl(\sum_j\lambda_j\ket{\lambda_j}\bra{\lambda_j}\Bigr)^n
+\;=\;
+\sum_j\lambda_j^n\,\ket{\lambda_j}\bra{\lambda_j},
+$$</p>
+<p>Avec l’orthogonalité et à la propriété $\ket{\lambda_i}\bra{\lambda_i}\,\ket{\lambda_j}\bra{\lambda_j}=\delta_{ij}\,\ket{\lambda_j}\bra{\lambda_j}.$</p>
+<p>$$
+\begin{aligned}
+G(x) \;=\;e^{\,i xH}
+&amp;=\;
+\sum_{n=0}^{+\infty}\frac{(i x)^n}{n!}\;H^n
+\\
+\end{aligned}
+
+
+\begin{aligned}
+G(x)
+&amp;=\;
+\sum_{n=0}^{+\infty}\frac{(i x)^n}{n!}\;
+\sum_j\lambda_j^n\,\ket{\lambda_j}\bra{\lambda_j}
+\\
+&amp;=\;
+\sum_j\Bigl[\sum_{n=0}^{+\infty}\frac{(i x\lambda_j)^n}{n!}\Bigr]\,
+\ket{\lambda_j}\bra{\lambda_j}.
+\end{aligned}
+$$</p>
+<p>Le terme entre crochets ne dépend pas de $x$ :</p>
+<p>$$
+\sum_{n=0}^{+\infty}\frac{(i x\lambda_j)^n}{n!}
+\;=\;
+e^{\,i x\lambda_j}.
+$$
+D’où la forme spectrale finale :
+$$
+\boxed{
+G(x)=e^{\,i xH}
+\;=\;
+\sum_j e^{\,i x\lambda_j}\,\ket{\lambda_j}\bra{\lambda_j}.
+}
+$$</p>
+<p>On remplace $G(x)$ dans $U(x)$ :</p>
+<p>$$
+U(x)
+=
+W^{(2)}\,G(x)\,W^{(1)}
+=
+W^{(2)}\Bigl(\sum_j e^{\,i x\lambda_j}\ket{\lambda_j}\bra{\lambda_j}\Bigr)W^{(1)}
+=
+\sum_j e^{\,i x\lambda_j}\,M_j,
+$$</p>
+<p>avec</p>
+<p>$$
+M_j = W^{(2)}\,\ket{\lambda_j}\bra{\lambda_j}\,W^{(1)} \in \mathbb{C}^{d_{\mathrm{out}}\times d_{\mathrm{in}}}.
+$$</p>
+<p>Chaque matrice $ M_j $ est fixe et ne dépend pas de $ x $.</p>
+<p>On réduit à deux valeurs propres pour faire apparaître une sigmoïde unique.</p>
+<p>$$
+\lambda_1 = +\gamma,
+\quad
+\lambda_2 = -\gamma,
+$$</p>
+<p>avec matrices associées $M_1$ et $M_2$, ce qui se traduit par :</p>
+<p>$$
+U(x)
+=
+e^{\,i\gamma x}\,M_1 \;+\; e^{-\,i\gamma x}\,M_2.
+$$</p>
+<p>Rappel de la formule d’Euler et des relations trigonométriques usuelles :</p>
+<p>$$ e^{i\theta} = \cos\theta + i\,\sin\theta $$</p>
+<p>$$ \sin\theta = \frac{e^{i\theta} - e^{-i\theta}}{2i}, \qquad \cos\theta = \frac{e^{i\theta} + e^{-i\theta}}{2} $$</p>
+<p>En utilisant les formules d’Euler :</p>
+<p>$$
+e^{\pm i\gamma x} = \cos(\gamma x)\pm i\sin(\gamma x),
+$$</p>
+<p>on obtient :</p>
+<p>$$
+U(x)
+=
+\bigl(M_1+M_2\bigr)\cos(\gamma x)
+\;+\;
+i\bigl(M_1 - M_2\bigr)\sin(\gamma x).
+$$</p>
+<p>Soit un vecteur d’entrée $\ket{\psi_{\rm in}}$ et un vecteur de sortie $\bra{\psi_{\rm out}}$.</p>
+<p>Définissons</p>
+<p>$$
+f(x)
+=
+\bra{\psi_{\rm out}}\,U(x)\,\ket{\psi_{\rm in}}.
+$$</p>
+<p>Alors</p>
+<p>$$
+\begin{aligned}
+f(x)
+&amp;=
+\bra{\psi_{\rm out}}\bigl(M_1+M_2\bigr)\ket{\psi_{\rm in}}\;\cos(\gamma x)
+\;+\;
+i\,\bra{\psi_{\rm out}}\bigl(M_1 - M_2\bigr)\ket{\psi_{\rm in}}\;\sin(\gamma x)
+\\[6pt]
+&amp;=
+C\,\cos(\gamma x) \;+\; A\,e^{\,iB}\,\sin(\gamma x),
+\end{aligned}
+$$</p>
+<p>pour des réels $A,B,C$ choisis via la phase de $\bra{\psi}$. </p>
+<p>En combinant, on obtient :</p>
+<p>$$
+\boxed{
+f(x) \;=\; A\,\sin\bigl(2\gamma x + B\bigr) \;+\; C.
+}
+$$</p>
+</div>
+<div class="md"><p>On souhaite approximer la fonction élémentaire en l’écrivant sous la forme :</p>
+<p>$$ f(x) = c_{-2}\,e^{\,i2\tilde{x}} + c_0 + c_{2}\,e^{-\,i2\tilde{x}} $$</p>
+<p>$$ f(x) = c_0 \;+\; 2\,\lvert c_2\rvert\;\cos\!\bigl(2\tilde{x} - \arg(c_2)\bigr) $$</p>
+<p>où l’on pose :</p>
+<p>$$ \tilde{x} = \gamma x. $$</p>
+<h3 id="Expression-sous-forme-exponentielle">Expression sous forme exponentielle</h3><p>On écrit d’abord sous forme exponentielle :</p>
+<p>$$ A\,\sin\bigl(2\gamma x + B\bigr) = A \;\frac{e^{\,i(2\gamma x + B)} - e^{-\,i(2\gamma x + B)}}{2i} $$</p>
+<p>En remplaçant par la valeur de $\tilde{x}$, cela devient :</p>
+<p>$$
+\begin{aligned}
+A\,\sin\bigl(2\gamma x + B\bigr)
+&amp;= \frac{A}{2i}\,e^{\,i B}\;e^{\,i2\tilde{x}}
+  \;-\;\frac{A}{2i}\,e^{-\,i B}\;e^{-\,i2\tilde{x}} \\[6pt]
+&amp;= \underbrace{\frac{A\,e^{\,iB}}{2i}}_{c_{-2}}\;e^{\,i2\tilde{x}}
+  \;+\;\underbrace{\Bigl(-\frac{A\,e^{-\,iB}}{2i}\Bigr)}_{c_{2}}\;e^{-\,i2\tilde{x}}
+\end{aligned}
+$$</p>
+<p>On en déduit :</p>
+<p>$$ c_{-2} = \frac{A\,e^{\,iB}}{2i}, \qquad c_{2} = -\frac{A\,e^{-\,iB}}{2i}, \qquad c_0 = C. $$</p>
+<p>On a alors :</p>
+<p>$$ f(x) = c_{-2}\,e^{\,i2\tilde{x}} + c_0 + c_{2}\,e^{-\,i2\tilde{x}} $$</p>
+<h3 id="Expression-sous-forme-trigonom%C3%A9trique">Expression sous forme trigonométrique</h3><p>On pose l’identité d’Euler :</p>
+<p>Soit $z$ et son conjugué $z^*$, qui peuvent être exprimés sous la forme exponentielle :</p>
+<p>$$ z = |z| e^{i \arg z}, \qquad z^* = |z| e^{-i \arg z} $$</p>
+<p>On pose la formule :</p>
+<p>$$ z e^{-i\phi} + z^* e^{i\phi} $$</p>
+<p>On remplace $z$ et $z^*$ par leurs expressions exponentielles :</p>
+<p>$$ z e^{-i\phi} = |z| e^{i (\arg z - \phi)}, \qquad z^* e^{i\phi} = |z| e^{-i (\arg z - \phi)} $$</p>
+<p>Cela donne :</p>
+<p>$$ z e^{-i\phi} + z^* e^{i\phi} = |z| e^{i (\arg z - \phi)} + |z| e^{-i (\arg z - \phi)} $$</p>
+<p>Pour un angle $\theta$, on sait que :</p>
+<p>$$ e^{i\theta} + e^{-i\theta} = 2 \cos(\theta) $$</p>
+<p>Donc :</p>
+<p>$$ z e^{-i\phi} + z^* e^{i\phi} = 2 |z| \cos(\phi - \arg z) $$</p>
+<p>Ici, avec :</p>
+<p>$$ z = c_2, \qquad \phi = 2\tilde{x} $$</p>
+<p>On obtient :</p>
+<p>$$ c_{-2}\,e^{\,i2\tilde{x}} + c_{2}\,e^{-\,i2\tilde{x}} = 2\,\lvert c_2\rvert\;\cos\!\bigl(2\tilde{x} - \arg(c_2)\bigr) $$</p>
+<h4 id="Conclusion-:">Conclusion :</h4><p>$$
+\boxed{
+f(x) = c_0 \;+\; 2\,\lvert c_2\rvert\;\cos\!\bigl(2\tilde{x} - \arg(c_2)\bigr)
+}
+$$</p>
+<p>avec :</p>
+<p>$$ c_0 = C, \qquad c_{-2} = \frac{A\,e^{\,iB}}{2i}, \qquad c_{2} = -\frac{A\,e^{-\,iB}}{2i} $$</p>
+</div>
+<section class="labo tex2jax_ignore" data-labo="fourier" aria-label="Un circuit à un qubit est une série de Fourier"><div><span class="labo__k">Labo · série de Fourier quantique</span><h3 class="labo__titre">Un circuit à un qubit est une série de Fourier</h3><p class="labo__txt">Ce labo simule vraiment le circuit W · S(x) · W … répété L fois, avec des portes W tirées au hasard, puis mesure Z. À droite de la courbe, son spectre : il n'y a jamais de fréquence au-delà de L.</p><div class="labo__ctrl"><label>L <input type="range" min="1" max="6" value="1" data-l><output data-lo>1</output></label><div class="labo__ligne"><button type="button" class="porte-btn plein" data-tirer>Nouvelles portes W</button></div></div></div><div style="display:flex;flex-direction:column;gap:14px"><canvas class="large" aria-hidden="true"></canvas><p class="labo__note" data-lecture></p></div></section>
+<div class="md"><h2 id="Les-param%C3%A8tres-de-la-fonction-d'approximation-quantique">Les paramètres de la fonction d'approximation quantique</h2>
+</div>
+<div class="md"><h3 id="$$-c_0-$$">$$ c_0 $$</h3>
+</div>
+<div class="md"><p>Comme pour la fonction précédente, la fonction possède son terme moyen, il est défini par notre article de la manière suivante :</p>
+<p>$$
+    c_0 = C = \sum_{i,i'} M_{ii'}(W^*)^{(1)}_{12} (W^*)^{(2)}_{2i} W^{(2)}_{i'1} W^{(1)}_{11}
+$$</p>
+<p>Quelques points de définitions, nous détaillerons les points non évoqués jusqu'alors après ces courtes définitions :</p>
+<ul>
+<li><p>W : comme dit initialement dans l'encodage des données dans les qubits, ici les W sont des matrices qui est une rotation ROT.</p>
+</li>
+<li><p>W * : Comme les W, ici on parle de conjugaison complexe des matrices, <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://fr.wikipedia.org/wiki/M%C3%A9canique_matricielle#Le_raisonnement_d%27Heisenberg">d'après Le raisonnement d'Heisenberg</a></p>
+</li>
+<li><p>M : Une valeur d'observation du qubit, elle est le point central des matrices mises en jeu lors de la définition de $c_0$ et repose sur une matrice hermitienne $\psi$.</p>
+</li>
+</ul>
+<h3 id="D%C3%A9monstration">Démonstration</h3><p>$$
+c_0 \;=\;\sum_{i,i'} M_{ii'}\,(W^{*})^{(1)}_{12}\,(W^{*})^{(2)}_{2i}\;W^{(2)}_{i'1}\;W^{(1)}_{11}
+$$</p>
+<p>Dans la série de Fourier, le coefficient associé à la fréquence nulle est la définition pure de la valeur moyenne dans notre cas $c_0$  qui est une valeur observée.</p>
+<p>On est initialement dans un qubit avec un état $\lvert0\rangle$, dans l'état à fréquence nulle, l'état fondamental, et on lui applique les portes $ W^{(1)}$ puis $ W^{(2)}$ pour arriver dans un état final $\lvert\psi\rangle$ <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://en.wikipedia.org/wiki/Matrix_multiplication">défini par</a>:</p>
+<p>$$
+    \psi_i
+    = \bigl(W^{(2)}\,W^{(1)}\bigr)_{i,1}
+    = \sum_{j} W^{(2)}_{i,j}\;W^{(1)}_{j,1}.
+$$</p>
+<p><!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://en.wikipedia.org/wiki/Expectation_value_%28quantum_mechanics%29#Operational_definition">Definition de la valeur moyenne de l’observable</a> qui repose sur <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/Supplemental_Modules_(Physical_and_Theoretical_Chemistry">l'équivalance suivante</a>/Quantum_Mechanics/03.<em>The_Tools_of_Quantum_Mechanics/Bra-Ket_Notation/Bra_space):
+$$
+\boxed{ c_0 = \langle\psi\lvert,M,\rvert\psi\rangle = \sum</em>{i,i'} \psi_i ;M_{i,i'};\psi^<em>_{i'}}
+$$  
+   On applique le remplacement de  $\psi$ et $\psi^</em><em>{i'}$ :  
+   $$
+\psi^*</em>{i'}
+= \sum_{k} \bigl(W^{(2)}<em>{i',k}\bigr)^*;(W^{(1)}</em>{k,1})^*.
+$$</p>
+<p>On développe  :
+$$
+   \begin{aligned}
+     c_0
+     &amp;= \sum_{i,i'} \Bigl(\sum_{j}W^{(2)}_{i,j}W^{(1)}_{j,1}\Bigr)
+             M_{i,i'}
+             \Bigl(\sum_{k}(W^{(2)}_{k,i})^*(W^{(1)}_{k,1})^*\Bigr)\\[6pt]
+     &amp;= \sum_{i,i'}\sum_{j,k}
+        M_{i,i'}\;
+        W^{(2)}_{i,j}\;W^{(1)}_{j,1}\;
+        (W^{(2)*})_{k,i}\;(W^{(1)*})_{1,k}
+   \end{aligned}
+   $$</p>
+<p>On fixe $j=1$ et $k=2$, avec ces valeurs choisies car elles représentent le qubit à deux dimensions dans l'espace de Hilbert avec ces probabilité d'avoir 0 et d'avoir 1 :</p>
+<p>$$
+    W^{(1)}_{1,1},\quad (W^{(1)*})_{1,2},\quad W^{(2)}_{i,1},\quad (W^{(2)*})_{2,i}.
+$$</p>
+<p>Et donc on obtient la formule finale<br>
+$$
+\boxed
+{    c_0
+    = \sum_{i,i'} M_{i,i'}\;
+    (W^{(1)*})_{1,2}\;
+    (W^{(2)*})_{2,i}\;
+    W^{(2)}_{i,1}\;
+    W^{(1)}_{1,1}}
+$$</p>
+<h3 id="Les-membres-de-la-d%C3%A9finition-de-$c_0$">Les membres de la définition de $c_0$</h3><p>Parlons d'abord de la conjugaison de la matrice complexe W * , c'est ni plus ni moins que la l'inversion des signes des valeur irréel de la matrice</p>
+<p>Algorithmiquement parlant cela donne  :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[1]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.quantum_encoding <span class="py-k">import</span> *
+
+<span class="py-c"># Définition de la fonction qui prend W et génère sa conjugaison complexe W*</span>
+
+<span class="py-k">def</span> <span class="py-f">W_conjuguee</span>(qubit, theta):
+    <span class="py-c"># Inversion des angles</span>
+    neg_theta = [-theta[<span class="py-n">2</span>], -theta[<span class="py-n">1</span>], -theta[<span class="py-n">0</span>]]
+    <span class="py-c"># Appel à la porte W avec les angles inversés</span>
+    <span class="py-k">return</span> quantum_encoding.W(qubit, neg_theta)
+
+<span class="py-c"># Obtenir la porte de conjugaison complexe W*</span>
+
+<span class="py-k">def</span> <span class="py-f">get_door_W_conjuguee</span>(theta):
+    <span class="py-c"># Inversion des angles</span>
+    neg_theta = [-theta[<span class="py-n">2</span>], -theta[<span class="py-n">1</span>], -theta[<span class="py-n">0</span>]]
+    <span class="py-c"># Appel du getter de porte W avec les angles inversés</span>
+    <span class="py-k">return</span> quantum_encoding.get_door_W(neg_theta)</code></pre></figure>
+<div class="md"><p>Voilà un exemple complet sur Pauli-X :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[2]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.quantum_encoding <span class="py-k">import</span> *
+
+<span class="py-c"># Définition du qubit de base</span>
+qubit_fondamental = <span class="py-b">np</span>.array([<span class="py-n">1</span>, <span class="py-n">0</span>])
+
+<span class="py-c"># Définition des angles pour W</span>
+theta = [<span class="py-b">np</span>.pi / <span class="py-n">3</span>, <span class="py-b">np</span>.pi / <span class="py-n">4</span>, <span class="py-b">np</span>.pi / <span class="py-n">6</span>]
+
+<span class="py-c"># Application de W</span>
+new_qubit = quantum_encoding.W(qubit_fondamental, theta)
+<span class="py-b">print</span>(<span class="py-s">"Pauli X : W = \n"</span>, new_qubit)
+
+<span class="py-c"># Application de W* (conjugaison complexe)</span>
+new_qubit = W_conjuguee(new_qubit, theta)
+<span class="py-b">print</span>(<span class="py-s">"Pauli X : W* = \n"</span>, new_qubit)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>Pauli X : W = 
+ [0.65328148-0.65328148j 0.36964381+0.09904576j]
+Pauli X : W* = 
+ [ 1.00000000e+00+2.77555756e-17j -6.08033262e-17-1.24424842e-17j]</pre></div></figure>
+<div class="md"><p>On remarque bien la réflexivité des opérations $W$ et $W^*$, appliquer l'une sur l'autre amène au point initial.</p>
+</div>
+<div class="md"><p>Dans le cas de M, c'est une matrice Pauli comme la matrice H, donc on va retrouver le même code.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[3]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition de la fonction M</span>
+<span class="py-k">def</span> <span class="py-f">M</span>(pauli):
+
+   <span class="py-c"># Liste des valeurs valides</span>
+    valid = [quantum_encoding.Pauli.X, quantum_encoding.Pauli.Y, quantum_encoding.Pauli.Z]
+
+    <span class="py-c"># Parcourt chaque valeur valide et on retourne la porte Pauli</span>
+    <span class="py-k">if</span> any(<span class="py-b">np</span>.array_equal(pauli, valid_pauli) <span class="py-k">for</span> valid_pauli <span class="py-k">in</span> valid):
+        <span class="py-k">return</span> pauli
+    <span class="py-k">else</span>:
+        <span class="py-c"># On lève une exception dans le cas contraire</span>
+        <span class="py-k">raise</span> ValueError(<span class="py-s">f"Erreur : {pauli} n'est pas un Pauli valide"</span>)</code></pre></figure>
+<div class="md"><p>Passons au calcul général de c0 dans une fonction Python :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[4]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.quantum_encoding <span class="py-k">import</span> *
+
+<span class="py-c"># Définition du calcul de C0</span>
+<span class="py-k">def</span> <span class="py-f">c0</span>(M, theta1, theta2):
+
+    <span class="py-c"># On initialise la valeur initiale de la somme</span>
+    c_0 = <span class="py-n">0</span>
+
+    W_1 = quantum_encoding.get_door_W(theta1)
+    W_2 = quantum_encoding.get_door_W(theta2)
+
+    W_conj_1 = get_door_W_conjuguee(theta1)
+    W_conj_2 = get_door_W_conjuguee(theta2)
+
+    <span class="py-c"># On parcourt tous les indices de i à i'</span>
+    <span class="py-k">for</span> i <span class="py-k">in</span> <span class="py-b">range</span>(M.shape[<span class="py-n">0</span>]):
+        <span class="py-k">for</span> i_prime <span class="py-k">in</span> <span class="py-b">range</span>(M.shape[<span class="py-n">1</span>]):
+
+            <span class="py-c"># Multiplier les termes selon l'expression donnée</span>
+            term = M[i, i_prime] * W_conj_1[<span class="py-n">0</span>, <span class="py-n">1</span>] * W_conj_2[<span class="py-n">1</span>, i] * W_2[i, <span class="py-n">0</span>] * W_1[<span class="py-n">0</span>, <span class="py-n">0</span>]
+            c_0 += term
+
+    <span class="py-k">return</span> c_0</code></pre></figure>
+<div class="md"><h3 id="$$-c_2-$$">$$ c_2 $$</h3>
+</div>
+<div class="md"><h3 id="D%C3%A9monstration">Démonstration</h3><p>La formule de $ c_2 $ est donnée par :</p>
+<p>$$
+c_2 = \sum_{i,i'} M_{ii'} (W^*)^{(1)}_{11} (W^*)^{(2)}_{1i} W^{(2)}_{i'2} W^{(1)}_{21}
+$$</p>
+<p>Comme dans le cas de $ c_0 $, nous considérons l'état initial du qubit $ \lvert 0 \rangle $ et appliquons successivement les matrices $ W^{(1)} $ et $ W^{(2)} $ pour obtenir l'état final $ \lvert \psi \rangle $, défini comme :</p>
+<p>$$
+\psi_i = \sum_{j} W^{(2)}_{i,j} W^{(1)}_{j,2}
+$$</p>
+<p>L'observable $ c_2 $ repose sur la valeur moyenne définie comme :</p>
+<p>$$
+c_2 = \langle \psi \lvert M \rvert \psi \rangle = \sum_{i,i'} \psi_i M_{ii'} \psi^*_{i'}
+$$</p>
+<p>En remplaçant $ \psi $ et $ \psi^*_{i'} $ :</p>
+<p>$$
+\psi^*_{i'} = \sum_{k} \bigl(W^{(2)}_{i',k} \bigr)^* (W^{(1)}_{k,2})^*
+$$</p>
+<p>En développant :</p>
+<p>$$
+\begin{aligned}
+    c_2
+    &amp;= \sum_{i,i'} \Bigl(\sum_{j}W^{(2)}_{i,j}W^{(1)}_{j,2}\Bigr)
+            M_{i,i'}
+            \Bigl(\sum_{k}(W^{(2)}_{k,i'})^*(W^{(1)}_{k,2})^*\Bigr) \\
+
+    &amp;= \sum_{i,i'}\sum_{j,k}
+    M_{i,i'}\;
+    W^{(2)}_{i,j}\;W^{(1)}_{j,2}\;
+    (W^{(2)*})_{k,i'}\;(W^{(1)*})_{2,k}
+\end{aligned}
+$$</p>
+<p>En fixant $ j=1 $ et $ k=2 $, nous obtenons la formule finale :</p>
+<p>$$
+\boxed{
+    c_2 = \sum_{i,i'} M_{ii'}
+    (W^{(1)*})_{2,1}
+    (W^{(2)*})_{1,i}
+    W^{(2)}_{i',2}
+    W^{(1)}_{21}
+}
+$$</p>
+<h5 id="D%C3%A9monstration-de-l'%C3%A9quivalence-avec-la-valeur-trouv%C3%A9e-dans-la-d%C3%A9monstration-de-Fourier-quantique">Démonstration de l'équivalence avec la valeur trouvée dans la démonstration de Fourier quantique</h5><p>On rappelle la formule que l'on avait trouvée à la suite de la démonstration de la série de Fourier quantique :</p>
+<p>$$
+c_{2} \;=\; -\frac{A\,e^{-\,iB}}{2i}
+$$</p>
+<p>On part de deux formes dont l'on veut prouver l'égalité :</p>
+<ul>
+<li>Une forme polaire :</li>
+</ul>
+<p>$$
+c_{2} \;=\;-\,\frac{A\,e^{-\,iB}}{2i}
+$$</p>
+<ul>
+<li>Une forme matricielle :</li>
+</ul>
+<p>$$
+c_{2}
+\;=\;\sum_{i,i'} 
+  M_{ii'}\,
+  \bigl(W^*\bigr)^{(1)}_{11}\,
+  \bigl(W^*\bigr)^{(2)}_{1i}\,
+  W^{(2)}_{i'2}\,
+  W^{(1)}_{21}
+$$</p>
+<p>On simplifie la forme :</p>
+<p>$$
+c_{2}
+= -\,\frac{A\,e^{-\,iB}}{2i}
+= \frac{i}{2}\;A\,e^{-\,iB}
+$$</p>
+<p>Décomposons la matrice en chaque partie unitaire :</p>
+<p>$$
+W^{(p)} = e^{-\,iB/4}\,\widetilde W^{(p)}
+\quad(p=1,2),
+\quad
+\bigl(e^{-\,iB/4}\bigr)^4 = e^{-\,iB}
+$$</p>
+<p>On définit :</p>
+<p>$$
+A 
+=\;
+\sum_{i,i'} 
+M'_{ii'}\,
+\bigl(W^*\bigr)^{(1)}_{11}\,
+\bigl(W^*\bigr)^{(2)}_{1i}\,
+W^{(2)}_{i'2}\,
+W^{(1)}_{21}
+$$</p>
+<p>Alors, dans la somme de $A$ :</p>
+<p>$$
+A
+= \sum_{i,i'}
+  M'_{ii'}\,
+  \bigl(\widetilde W^*\bigr)^{(1)}_{11}\,
+  \bigl(\widetilde W^*\bigr)^{(2)}_{1i}\,
+  \widetilde W^{(2)}_{i'2}\,
+  \widetilde W^{(1)}_{21}
+  \times e^{-\,iB}
+$$</p>
+<p>On simplifie $e^{-\,iB}$ dans les  $W$ :</p>
+<p>$$
+A\,e^{-\,iB}
+= \sum_{i,i'} 
+  M'_{ii'}\,
+  \bigl(W^*\bigr)^{(1)}_{11}\,
+  \bigl(W^*\bigr)^{(2)}_{1i}\,
+  W^{(2)}_{i'2}\,
+  W^{(1)}_{21}.
+$$</p>
+<p>Et on pose l'équivalence suivante :</p>
+<p>$$
+M_{ii'} = \frac{i}{2}\,M'_{ii'}
+$$</p>
+<p>En multipliant par $\frac{i}{2}$ :</p>
+<p>$$
+\frac{i}{2}A\,e^{-\,iB}
+= \sum_{i,i'} 
+  M_{ii'}\,
+  \bigl(W^*\bigr)^{(1)}_{11}\,
+  \bigl(W^*\bigr)^{(2)}_{1i}\,
+  W^{(2)}_{i'2}\,
+  W^{(1)}_{21}.
+$$</p>
+<p>On a bien montré que :</p>
+<p>$$
+\boxed{
+c_{2} = \sum_{i,i'} 
+  M_{ii'}\,
+  \bigl(W^*\bigr)^{(1)}_{11}\,
+  \bigl(W^*\bigr)^{(2)}_{1i}\,
+  W^{(2)}_{i'2}\,
+  W^{(1)}_{21}
+}
+$$</p>
+</div>
+<div class="md"><p>Comme pour c0 on retrouve la même structure pour la fonction de programmation  :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[5]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition du calcul de C2</span>
+<span class="py-k">def</span> <span class="py-f">c2</span>(M, theta1, theta2):
+
+    <span class="py-c"># On initialise la valeur initiale de la somme</span>
+    c_2 = <span class="py-n">0</span>
+
+    <span class="py-c"># On parcourt tous les indices de i à i'</span>
+
+
+    W_1 = quantum_encoding.get_door_W(theta1)
+    W_2 = quantum_encoding.get_door_W(theta2)
+
+    W_conj_1 = get_door_W_conjuguee(theta1)
+    W_conj_2 = get_door_W_conjuguee(theta2)
+
+
+    <span class="py-k">for</span> i <span class="py-k">in</span> <span class="py-b">range</span>(M.shape[<span class="py-n">0</span>]):
+
+        <span class="py-k">for</span> i_prime <span class="py-k">in</span> <span class="py-b">range</span>(M.shape[<span class="py-n">1</span>]):
+
+            <span class="py-c"># Multiplier les termes selon l'expression donnée</span>
+            term = M[i, i_prime] * W_conj_1[<span class="py-n">0</span>, <span class="py-n">0</span>] * W_conj_2[<span class="py-n">0</span>, i] * W_2[i_prime, <span class="py-n">1</span>] * W_1[<span class="py-n">1</span>, <span class="py-n">0</span>]
+            c_2 += term
+
+    <span class="py-k">return</span> c_2</code></pre></figure>
+<div class="md"><h3 id="$$-%5Ctilde%7Bx%7D-$$">$$ \tilde{x} $$</h3>
+</div>
+<div class="md"><p>Cette valeur correspond aux features encodées selon la mise en échelle gamma que l'on peut retrouver dans la fonction suivante :</p>
+<p>$$ \tilde{x} = \gamma x $$</p>
+<p>Il faut savoir que gamma est un paramètre d'amplitude de x, il fait changer de taille les valeurs d'entrée dans le modèle.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[6]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition du calcul de la mise en échelle</span>
+
+<span class="py-k">def</span> <span class="py-f">x_tilde</span>(gamma, x):
+
+    <span class="py-c"># On retourne la valeur du calcul</span>
+
+    <span class="py-k">return</span> gamma * x</code></pre></figure>
+<div class="md"><h2 id="Impl%C3%A9mentation-de-la-fonction-de-s%C3%A9rie-de-Fourrier-quantique">Implémentation de la fonction de série de Fourrier quantique</h2>
+</div>
+<div class="md"><p>Maintenant que nous avons vu tous les éléments importants de sa définition mathématique, nous pouvons parler de son implémentation.
+On reprend sa définition mathématique et on l'implémente de cette manière :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[7]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition de la fonction de série quantique</span>
+<span class="py-k">def</span> <span class="py-f">fourier</span>(x, theta1, theta2, gamma=<span class="py-n">0.5</span>):
+
+    <span class="py-c"># Définition de la matrice d'observation Z</span>
+
+    M_matrix = M(quantum_encoding.Pauli.Z)
+
+    <span class="py-c"># On rescale x avec le coefficient gamma</span>
+
+    x_rescale = x_tilde(gamma, x)
+
+    <span class="py-c"># On récupère c0 et c2</span>
+
+    c2_val = c2(M_matrix, theta1, theta1)
+    c0_val = c0(M_matrix, theta2, theta2)
+
+    <span class="py-c"># On applique le calcul de la série de Fourier quantique</span>
+
+    <span class="py-k">return</span> c0_val + <span class="py-n">2</span> * <span class="py-b">np</span>.<span class="py-b">abs</span>(c2_val) * <span class="py-b">np</span>.cos(<span class="py-n">2</span>*x_rescale - <span class="py-b">np</span>.angle(c2_val+<span class="py-n">1e-8</span>))</code></pre></figure>
+<div class="md"><p>Maintenant, nous pouvons dire que la fonction d'encodage peut s'exprimer comme une série de Fourier avec des portes quantiques. Cela nous amène à pouvoir dire que nous pouvons approximer n'importe quel type de fonction avec cette approximation.</p>
+<p>C'est ce qui va nous amener à notre premier modèle de deep learning d'approximation de fonction.</p>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><a class="precedent" href="04-la-serie-de-fourier.html"><span>← Étape 04</span>La série de Fourier</a><a class="suivant" href="06-premier-modele-a-un-qubit.html"><span>Étape 06 →</span>Premier modèle à un seul qubit</a></nav>
+</main></div>
+<footer class="pied-page"><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
+<script src="../assets/coloration.js?v=202611291432"></script>
+<script src="../assets/python.js?v=202611291432"></script>
+<script src="../assets/cours.js?v=202611291432"></script>
+</body>
+</html>

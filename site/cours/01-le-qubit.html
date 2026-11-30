@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le qubit · TER QML</title>
+<meta name="description" content="Ce qu&#x27;est un qubit : deux amplitudes α et β, les probabilités de mesurer 0 ou 1, et les angles θ et φ qui le placent sur la sphère de Bloch.">
+<meta name="theme-color" content="#0B1224">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=202611291432">
+<link rel="stylesheet" href="../assets/page.css?v=202611291432">
+<script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,packages:{"[+]":["braket"]}},loader:{load:["[tex]/braket"]},options:{ignoreHtmlClass:"tex2jax_ignore"},chtml:{scale:0.98}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html" aria-current="page">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a></nav></header>
+<section class="tete"><div class="tete__tache" aria-hidden="true"></div><div class="tete__in">
+<span class="tete__k">Étape 01 / 12 · Partie I · Le qubit et ses portes</span>
+<h1>Le qubit</h1><p>Ce qu&#x27;est un qubit : deux amplitudes α et β, les probabilités de mesurer 0 ou 1, et les angles θ et φ qui le placent sur la sphère de Bloch.</p></div></section>
+<div class="chap">
+<details class="sommaire" open><summary>Les 12 étapes</summary><nav aria-label="Étapes du cours"><ol><li><a href="01-le-qubit.html" aria-current="page"><b>01</b>Le qubit</a></li><li><a href="02-les-portes-quantiques.html"><b>02</b>Les portes quantiques</a></li><li><a href="03-l-encodage-des-donnees.html"><b>03</b>L&#x27;encodage des données</a></li><li><a href="04-la-serie-de-fourier.html"><b>04</b>La série de Fourier</a></li><li><a href="05-la-serie-de-fourier-quantique.html"><b>05</b>De l&#x27;encodage quantique à la série de Fourier quantique</a></li><li><a href="06-premier-modele-a-un-qubit.html"><b>06</b>Premier modèle à un seul qubit</a></li><li><a href="07-les-circuits-quantiques.html"><b>07</b>Les circuits quantiques</a></li><li><a href="08-les-portes-entremelees.html"><b>08</b>Les portes entremêlées</a></li><li><a href="09-le-modele-d-approximation.html"><b>09</b>Le modèle d&#x27;approximation quantique</a></li><li><a href="10-l-expressivite.html"><b>10</b>L&#x27;expressivité des modèles quantiques</a></li><li><a href="11-l-ansatz.html"><b>11</b>L&#x27;ansatz</a></li><li><a href="12-vers-le-deep-learning.html"><b>12</b>Vers le deep learning</a></li></ol></nav></details>
+<main id="contenu" class="nb">
+<div class="md"><p>Le qubit est un concept d'informatique quantique qui repose sur des particules comme les ions ou les photons, qui sont des particules de lumière. Il se distingue par sa faculté à être simultanément dans l'état 0 et l'état 1 grâce à une mécanique probabiliste.</p>
+</div>
+<div class="md"><h2 id="Repr%C3%A9sentation">Représentation</h2>
+</div>
+<div class="md"><p>Mathématiquement, un qubit est noté de la <a target="_blank" href="https://learn.microsoft.com/fr-fr/azure/quantum/concepts-the-qubit#representing-a-qubit">manière suivante :</a></p>
+<p>$$ |\psi\rangle = \alpha|0\rangle + \beta|1\rangle $$</p>
+<p>$\alpha $ et $\beta$ sont les amplitudes du qubit.</p>
+<p>Avec $\psi\rangle$ définissant l'état du qubit reposant sur deux valeurs $\alpha$ et $\beta$ définissant les amplitudes $0\rangle$ et réciproquement $1\rangle$ sur le qubit.</p>
+<p>Autrement, il peut être représenté sous forme matricielle :</p>
+<p>$$
+|\psi\rangle = \begin{pmatrix} \alpha \\ \beta \end{pmatrix}.
+$$</p>
+<p>En programmation, cela donne :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[1]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+alpha = <span class="py-n">1</span>
+beta  = <span class="py-n">0</span>
+
+qubit = <span class="py-b">np</span>.array([alpha, beta])</code></pre></figure>
+<div class="md"><h2 id="Les-probabilit%C3%A9s">Les probabilités</h2>
+</div>
+<div class="md"><p>Les amplitudes sont rattachées à des probabilités : celle d'obtenir 0 ou 1, notée $P(0)$, et réciproquement $P(1)$ lors de l'observation.</p>
+<p>On définit la probabilité d'obtenir 0 lors d'une observation :</p>
+<p>$$
+P(0) = |\alpha|^2
+$$</p>
+<p>et d'obtenir 1 :</p>
+<p>$$
+P(1) = |\beta|^2
+$$</p>
+</div>
+<div class="md"><p>Les valeurs de alpha  et beta  (les amplitudes) respectent la règle de <a target="_blank" href="https://fr.wikipedia.org/wiki/Th%C3%A9orie_des_probabilit%C3%A9s#Historique">Max Born</a> suivante :</p>
+<p>$$ |\alpha|^2 + |\beta|^2 = 1 $$</p>
+</div>
+<div class="md"><p>On définit les fonctions de récupération des probabilités de la manière suivante :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[2]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition de la fonction de la probabilité d'avoir 0 (P(0)) sur un qubit</span>
+
+<span class="py-k">def</span> <span class="py-f">P0</span>(qubit):
+    <span class="py-k">return</span> <span class="py-b">abs</span>(qubit[<span class="py-n">0</span>])**<span class="py-n">2</span> * <span class="py-n">100</span>
+
+
+<span class="py-c"># Définition de la fonction de la probabilité d'avoir 1 (P(1)) sur un qubit</span>
+
+<span class="py-k">def</span> <span class="py-f">P1</span>(qubit):
+    <span class="py-k">return</span> <span class="py-b">abs</span>(qubit[<span class="py-n">1</span>])**<span class="py-n">2</span> * <span class="py-n">100</span></code></pre></figure>
+<div class="md"><h2 id="Le-Qubit-et-ses-deux-%C3%89tats-majeurs-:-%7C0%E2%9F%A9-et-%7C1%E2%9F%A9">Le Qubit et ses deux États majeurs : |0⟩ et |1⟩</h2>
+</div>
+<div class="md"><p>Pourquoi définir alpha à 1 et beta à 0 ?</p>
+<p>Ces valeurs sont assignées de cette manière pour correspondre à l'état fondamental dans l'espace de Hilbert, représenté comme ceci :</p>
+<p>$$
+|0\rangle = \begin{pmatrix} 1 \\ 0 \end{pmatrix}
+$$</p>
+<p>Cet état correspond à une probabilité d'observer la valeur 0 égale à 100 %.</p>
+<p>Le vecteur ci-dessus illustre que la probabilité d'obtenir 0 est de 100 %, tandis que la probabilité d'obtenir 1 est de 0 %.</p>
+<p>Réciproquement, on a l'état excité :</p>
+<p>$$
+|1\rangle = \begin{pmatrix} 0 \\ 1 \end{pmatrix}
+$$</p>
+<p>L'excitation, en physique, correspond au moment où un qubit parvient à acquérir une énergie supérieure à son état fondamental |0⟩.</p>
+<p>En somme, plus la probabilité P(1) est élevée, plus l'excitation du qubit est grande. À l'inverse, plus P(0) est haute, plus le qubit correspond à son état de base.</p>
+<p>À noter que cette graduation est notable uniquement par estimation ; lorsqu'on observe un qubit, sa valeur est strictement égale à 0 ou 1.</p>
+</div>
+<div class="md"><p>Visuellement, cela pourrait être représenté sous forme de sphère de Bloch (généré par mon code et inspiré de <a target="_blank" href="https://www.utc.fr/~wschon/sr06/demonstrateur-algorithmes-quantiques-master/website/_site/qubitAnimation.html">cette simulation</a>)</p>
+</div>
+<div class="md"><p><img alt="image.png" src="img/01-01.webp" width="872" height="712" loading="lazy" class="nb__img"></p>
+</div>
+<div class="md"><p>L'orientation d'un qubit est régie par trois axes : X, Y et Z, comme illustré sur le schéma ci-dessus.
+Cependant, elle est principalement déterminée par phi et theta, qui définissent la direction du qubit en degrés dans l'espace.</p>
+<p>NB : Dans la section suivante, nous expliquerons comment calculer ces valeurs.</p>
+<p>La sphère squelettique représente l'ensemble des états possibles d'un qubit : un état pur se trouve toujours sur sa surface. La sphère jaune marque la position actuelle du qubit sur cette surface ; c'est sa direction, donnée par theta et phi, qui fixe les probabilités P(0) et P(1).</p>
+</div>
+<section class="labo tex2jax_ignore" data-labo="bloch" aria-label="Place le qubit avec θ et φ"><div><span class="labo__k">Labo · sphère de Bloch</span><h3 class="labo__titre">Place le qubit avec θ et φ</h3><p class="labo__txt">Fais varier les deux angles : la flèche reste sur la surface de la sphère, et les probabilités P(0) = cos²(θ/2) et P(1) = sin²(θ/2) changent avec θ seulement. φ ne change que la phase.</p><div class="labo__ctrl"><label>θ <input type="range" min="0" max="180" value="60" data-t><output data-to>60°</output></label><label>φ <input type="range" min="0" max="360" value="45" data-p><output data-po>45°</output></label></div></div><div style="display:flex;flex-direction:column;gap:14px"><canvas aria-hidden="true"></canvas><div class="labo__lecture" data-lecture></div></div></section>
+<div class="md"><h2 id="Les-angles-dans-les-qubits">Les angles dans les qubits</h2>
+</div>
+<div class="md"><p>D'après le lien précédent qui définit <a target="_blank" href="https://en.wikipedia.org/wiki/Qubit#Bloch_sphere_representation">l'équivalence</a> entre alpha, bêta et les angles phi et theta, on peut déduire que :</p>
+<p>$$
+\alpha = \cos\!\Bigl(\frac{\theta}{2}\Bigr)
+\quad\Longrightarrow\quad
+\theta = 2\,\arccos\!\bigl(\alpha\bigr)
+$$</p>
+<p>$$
+\beta = e^{i\phi}\,\sin\!\Bigl(\frac{\theta}{2}\Bigr)
+\quad\Longrightarrow\quad
+e^{i\phi} = \frac{\beta}{\sin(\theta/2)}
+\quad\Longrightarrow\quad
+\phi = \arg\!\Bigl(\tfrac{\beta}{\sin(\theta/2)}\Bigr)
+= \arg(\beta)
+$$</p>
+</div>
+<div class="md"><p>On définit leurs équivalents en code  :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[3]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">import</span> cmath
+<span class="py-k">import</span> math
+
+<span class="py-c"># Définition de la fonction pour le calcul de theta</span>
+
+<span class="py-k">def</span> <span class="py-f">theta</span>(qubit):
+
+    <span class="py-c"># On applique la formule de base de theta en radian</span>
+    rad = <span class="py-n">2</span> * cmath.acos(qubit[<span class="py-n">0</span>]).real
+    <span class="py-k">return</span> rad
+
+<span class="py-k">def</span> <span class="py-f">theta_degre</span>(qubit):
+
+    <span class="py-c"># On passe en degrés</span>
+    <span class="py-k">return</span> math.degrees(theta(qubit))
+
+
+<span class="py-c"># Définition de la fonction pour le calcul de phi</span>
+
+<span class="py-k">def</span> <span class="py-f">phi</span>(qubit):
+
+    <span class="py-c"># On applique la formule de base de phi en radian</span>
+    rad = <span class="py-b">np</span>.angle(qubit[<span class="py-n">1</span>])
+
+    <span class="py-k">return</span> rad
+
+
+<span class="py-k">def</span> <span class="py-f">phi_degre</span>(qubit):
+
+    <span class="py-c"># On passe en degrés</span>
+    <span class="py-k">return</span> math.degrees(phi(qubit))</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button></figure>
+<div class="md"><p>Exemple d'application :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[4]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-b">print</span>(<span class="py-s">"\nValeur des angles du qubit en état fondamental (|0&gt;) : "</span>)
+
+alpha = <span class="py-n">1</span>
+beta = <span class="py-n">0</span>
+
+qubit_fondamental = <span class="py-b">np</span>.array([alpha, beta])
+
+<span class="py-b">print</span>(<span class="py-s">"phi :"</span>, phi_degre(qubit_fondamental))
+<span class="py-b">print</span>(<span class="py-s">"theta :"</span>, theta_degre(qubit_fondamental))
+
+
+<span class="py-b">print</span>(<span class="py-s">"\nValeur des angles du qubit en état excité (|1&gt;) : "</span>)
+
+alpha = <span class="py-n">0</span>
+beta = <span class="py-n">1</span>
+
+qubit_excite = <span class="py-b">np</span>.array([alpha, beta])
+
+<span class="py-b">print</span>(<span class="py-s">"phi :"</span>, phi_degre(qubit_excite))
+<span class="py-b">print</span>(<span class="py-s">"theta :"</span>, theta_degre(qubit_excite))</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>Valeur des angles du qubit en état fondamental (|0&gt;) : 
+phi : 0.0
+theta : 0.0
+
+Valeur des angles du qubit en état excité (|1&gt;) : 
+phi : 0.0
+theta : 180.0</pre></div></figure>
+<nav class="suite" aria-label="Chapitres voisins"><a class="suivant" href="02-les-portes-quantiques.html"><span>Étape 02 →</span>Les portes quantiques</a></nav>
+</main></div>
+<footer class="pied-page"><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
+<script src="../assets/coloration.js?v=202611291432"></script>
+<script src="../assets/python.js?v=202611291432"></script>
+<script src="../assets/cours.js?v=202611291432"></script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TER · QML — Le deep learning quantique, du qubit au réseau</title>
+<meta name="description" content="TER QML : un article de machine learning quantique réimplémenté ligne par ligne, devenu un cours en douze étapes, exécutable et interrogeable dans le navigateur.">
+<meta name="theme-color" content="#0B1224">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=202611292033">
+</head>
+<body>
+<a class="evitement" href="#projet">Aller au contenu</a>
+<div class="lecture" aria-hidden="true"><span></span></div>
+
+<!-- OUVERTURE -->
+<header id="haut" class="ouverture">
+  <div class="vitrine" aria-roledescription="carrousel" aria-label="Les nouveautés du site">
+<article class="vue active" aria-roledescription="diapositive" aria-label="1 sur 5"><div class="vue__fond vue__fond--code" aria-hidden="true"><div class="vitrine-ide"><div class="vitrine-ide__barre"><span class="vitrine-ide__nom">simulateur.py</span></div><pre class="js-code"></pre><div class="vitrine-ide__sugg"><b>qc.apply_circuit()</b><span>moteur C++ · WebAssembly</span></div><div class="vitrine-ide__compil"><span class="vitrine-ide__etat">⚡ Compilation C++ → WASM…</span><span class="vitrine-ide__prog"><i></i></span></div><div class="vitrine-ide__result"><div class="vitrine-ide__log"><span>▶ moteur : C++ WASM (0.14 ms)</span><span>|00⟩  0.750   |11⟩  0.250</span><span>✓ spectre Fourier : 4 fréquences</span></div><div class="vitrine-ide__graphe"><svg viewBox="0 0 180 76" aria-hidden="true"><line x1="8" y1="62" x2="86" y2="62" stroke="rgba(255,255,255,0.22)" stroke-width="1"/><rect class="vg__bar vg__bar--1" x="14" y="14" width="12" height="48" rx="3" fill="#2EDDB0"/><rect class="vg__bar vg__bar--2" x="32" y="57" width="12" height="5" rx="2" fill="rgba(164,139,255,0.45)"/><rect class="vg__bar vg__bar--3" x="50" y="57" width="12" height="5" rx="2" fill="rgba(164,139,255,0.45)"/><rect class="vg__bar vg__bar--4" x="68" y="38" width="12" height="24" rx="3" fill="#A48BFF"/><text x="20" y="72" fill="rgba(255,255,255,0.65)" font-size="7" text-anchor="middle">00</text><text x="38" y="72" fill="rgba(255,255,255,0.45)" font-size="7" text-anchor="middle">01</text><text x="56" y="72" fill="rgba(255,255,255,0.45)" font-size="7" text-anchor="middle">10</text><text x="74" y="72" fill="rgba(255,255,255,0.65)" font-size="7" text-anchor="middle">11</text><line x1="98" y1="62" x2="174" y2="62" stroke="rgba(255,255,255,0.18)" stroke-width="1"/><line x1="98" y1="38" x2="174" y2="38" stroke="rgba(164,139,255,0.22)" stroke-width="1" stroke-dasharray="2 3"/><path class="vg__cible" d="M98,44 C112,14 126,60 140,30 C152,10 162,56 174,26" fill="none" stroke="rgba(164,139,255,0.5)" stroke-width="1.5" stroke-dasharray="3 2"/><path class="vg__courbe" d="M98,44 C112,14 126,60 140,30 C152,10 162,56 174,26" fill="none" stroke="#2EDDB0" stroke-width="2.4" stroke-linecap="round"/></svg></div></div></div></div><div class="vue__texte"><h2>Un IDE Python quantique,<br>dans ton navigateur.</h2><p>Coloration, autocomplétion et exécution en direct sans rien installer : Python, NumPy, la bibliothèque du cours et un vrai moteur C++ compilé en WebAssembly.</p></div></article>
+<article class="vue" aria-roledescription="diapositive" aria-label="2 sur 5"><canvas class="vue__fond" data-scene="ordi" aria-hidden="true"></canvas><div class="vue__texte"><h2>Un ordinateur quantique en particules.</h2><p>Des qubits qui s'agitent avec la température et s'intriquent en se percutant. Leur couleur passe du violet au vert selon leur état, et les liens blancs montrent les paires intriquées, en direct dans le navigateur.</p></div></article>
+<article class="vue" aria-roledescription="diapositive" aria-label="3 sur 5"><canvas class="vue__fond" data-scene="bloch" aria-hidden="true"></canvas><div class="vue__texte"><h2>Le qubit, sous tes doigts.</h2><p>Une sphère de Bloch et les portes X, Y, Z, H, S et T à appliquer d'un clic, directement dans les chapitres du cours. Chaque porte multiplie l'état par sa matrice, et la flèche montre aussitôt le résultat.</p></div></article>
+<article class="vue" aria-roledescription="diapositive" aria-label="4 sur 5"><canvas class="vue__fond" data-scene="fourier" aria-hidden="true"></canvas><div class="vue__texte"><h2>Un circuit est<br>une série de Fourier.</h2><p>Les 12 notebooks, et un vrai simulateur pour voir les fréquences apparaître.</p></div></article>
+<article class="vue" aria-roledescription="diapositive" aria-label="5 sur 5"><canvas class="vue__fond" data-scene="qubo" aria-hidden="true"></canvas><div class="vue__texte"><h2>Qubo, un LLM local<br>au cœur du cours.</h2><p>Un assistant basé sur un modèle de langage ternaire qui tourne directement dans ton navigateur : pose-lui une question, il génère la réponse sans aucun serveur.</p></div></article>
+    <div class="vitrine__voile" aria-hidden="true"></div>
+    <div class="vitrine__points"><button type="button" class="vitrine__pt" aria-label="Diapositive 1" aria-current="true"><i></i></button><button type="button" class="vitrine__pt" aria-label="Diapositive 2"><i></i></button><button type="button" class="vitrine__pt" aria-label="Diapositive 3"><i></i></button><button type="button" class="vitrine__pt" aria-label="Diapositive 4"><i></i></button><button type="button" class="vitrine__pt" aria-label="Diapositive 5"><i></i></button></div>
+  </div>
+  <div class="ouverture__centre">
+    <h1>TER QML</h1>
+  </div>
+  <div class="ouverture__meta">
+    <dl>
+      <div><dt>Projet</dt><dd>TER · stage universitaire de 10 semaines</dd></div>
+      <div><dt>Article de référence</dt><dd>Schuld, Sweke et Meyer, 2020</dd></div>
+    </dl>
+  </div>
+</header>
+
+<main>
+<!-- LA QUESTION -->
+<section class="bandeau" aria-labelledby="h-question">
+  <div class="bandeau__onde" aria-hidden="true"></div>
+  <div class="bandeau__tache" aria-hidden="true"></div>
+  <div class="bandeau__cercle" aria-hidden="true"></div>
+  <div class="bandeau__in">
+    <h2 id="h-question">Problématique</h2>
+    <span class="bandeau__source">La question posée par l'article de référence</span>
+    <p class="bandeau__question" data-reveal>Quand un circuit quantique encode ses données par des <em>rotations</em>, tout ce qu'il peut apprendre s'écrit comme <mark>une série de Fourier</mark>. Lesquelles, et jusqu'où ?</p>
+    <div class="bandeau__pilules" data-reveal><span>Encoder</span><span>Approximer</span><span>Mesurer l'expressivité</span></div>
+  </div>
+</section>
+
+<!-- 01 LE PROJET -->
+<section id="projet" class="sec" aria-labelledby="h-projet">
+  <div class="deco deco--tache deco--dh" aria-hidden="true"></div><div class="deco deco--anneau deco--gb" aria-hidden="true"></div>
+  <div class="sec__in">
+    <div class="sec__tete">
+      <div class="forme" aria-hidden="true"><div class="forme__in"><svg viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8h18l8 8v24H12z"></path><path d="M30 8v8h8M18 24h14M18 30h14M18 36h9"></path></svg></div></div>
+      <p class="sec__titre-num"><span class="n">01</span>Le projet</p>
+    </div>
+    <div class="sec__corps">
+      <h2 id="h-projet" class="h2" data-reveal>Entre la physique fondamentale et l'intelligence artificielle.</h2>
+      <div class="colonnes" data-reveal>
+        <p>Le machine learning quantique se situe au croisement de la physique fondamentale et de l'intelligence artificielle moderne : une autre façon de coder, de penser et de traiter l'information, dans une logique non classique. Ce site s'inscrit dans une démarche de vulgarisation scientifique : il propose une reconstruction illustrée d'un article de recherche, réimplémenté ligne par ligne en Python, pour en éclairer la mécanique profonde.</p>
+        <p>Ce projet a été réalisé dans le cadre d'un stage universitaire de dix semaines. Mon objectif était d'approfondir l'article ci-dessous en réimplémentant intégralement les modèles, à partir de zéro, afin d'en tester la validité, d'analyser leur fonctionnement et de les rendre accessibles dans un cadre pédagogique. Chaque notebook est une étape d'ascension, du socle des fondamentaux jusqu'aux expériences.</p>
+      </div>
+      <blockquote class="citation" data-reveal>
+        <p><a href="https://arxiv.org/abs/2008.08605" rel="noopener">« The Effect of Data Encoding on the Expressive Power of Variational Quantum Machine Learning Models »</a></p>
+        <footer>Maria Schuld, Ryan Sweke et Johannes Jakob Meyer · arXiv, 2020</footer>
+      </blockquote>
+      <p class="texte" data-reveal>L'ensemble est structuré en notebooks, organisés en modules progressifs, comme support de cours : comprendre pas à pas, reproduire les résultats, acquérir des compétences pratiques. Il ne s'agit pas de simplement reproduire, mais de s'immerger : apprendre avec curiosité, expérimenter sans crainte, et partager ouvertement chaque découverte.</p>
+      <p class="avertissement" data-reveal><strong>Avertissement pédagogique.</strong> Ce travail a une visée strictement pédagogique. Il ne revendique en aucun cas la paternité des découvertes originales et s'inscrit dans un hommage rigoureux et respectueux aux auteurs du modèle.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CITATION -->
+<section class="pasteur" aria-label="Citation de Louis Pasteur">
+  <div class="deco deco--points deco--dh" aria-hidden="true"></div>
+  <div class="pasteur__in">
+    <figure class="pasteur__portrait">
+      <div class="pasteur__cadre"><img src="assets/img/pasteur.webp" alt="Portrait photographique de Louis Pasteur" loading="lazy" width="560" height="560"></div>
+      <span class="pasteur__anneau" aria-hidden="true"></span>
+      <figcaption>Portrait : <a href="https://commons.wikimedia.org/wiki/Category:Louis_Pasteur" rel="noopener">Wikimedia Commons</a></figcaption>
+    </figure>
+    <blockquote class="pasteur__citation" data-reveal>
+      <p>« La science n'a pas de patrie, parce que le savoir est le <em>patrimoine de l'humanité</em>, le flambeau qui éclaire le monde. »</p>
+      <footer><a href="https://fr.wikipedia.org/wiki/Louis_Pasteur" rel="noopener">Louis Pasteur</a><span>1822 – 1895</span></footer>
+    </blockquote>
+  </div>
+</section>
+
+<!-- 02 L'ASSISTANT -->
+<section id="qubo" class="sec" aria-labelledby="h-qubo">
+  <div class="sec__in">
+    <div class="sec__tete">
+      <div class="forme" aria-hidden="true"><div class="forme__in forme__in--menthe"><svg viewBox="0 0 48 48" fill="none" stroke="#1A0E4A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h32v20H22l-8 7v-7H8z"></path><circle cx="18" cy="22" r="1.6" fill="#1A0E4A"></circle><circle cx="30" cy="22" r="1.6" fill="#1A0E4A"></circle></svg></div></div>
+      <p class="sec__titre-num"><span class="n">02</span>L'assistant</p>
+    </div>
+    <div class="sec__corps">
+      <h2 id="h-qubo" class="h2" data-reveal>Voici Qubo, ton assistant pour apprendre.</h2>
+      <div class="qubo-zone" data-reveal>
+        <div class="qubo-scene" data-qubo></div>
+        <div class="qubo-texte">
+          <p class="qubo-texte__chapo">Qubo connaît les douze étapes du cours. Pose-lui une question en français : un modèle de langage ternaire tourne directement dans ton navigateur, répond à partir des notebooks et cite le passage utilisé.</p>
+          <ul class="cours-liste">
+            <li><b>1</b><span><strong>Il cite le cours.</strong> Chaque réponse s'appuie sur le texte corrigé des notebooks, avec l'extrait exact cité dessous et un lien vers l'étape.</span></li>
+            <li><b>2</b><span><strong>Il dit quand il ne sait pas.</strong> Si le cours ne parle pas de ta question, Qubo te le dit clairement au lieu d'inventer.</span></li>
+            <li><b>3</b><span><strong>Tout reste chez toi.</strong> Le modèle tourne entièrement sur ton appareil en WebGPU : aucune question n'est envoyée à un serveur.</span></li>
+          </ul>
+          <div class="ouverture__actions" style="justify-content: flex-start"><a class="btn btn--violet est-bloque" aria-disabled="true" title="Bientôt disponible">Parler à Qubo</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cours" class="sec sec--bg2" aria-labelledby="h-cours">
+  <div class="deco deco--tache-violet deco--gh" aria-hidden="true"></div><div class="deco deco--points deco--db" aria-hidden="true"></div>
+  <div class="sec__in">
+    <div class="sec__tete">
+      <div class="forme" aria-hidden="true"><div class="forme__in forme__in--menthe"><svg viewBox="0 0 48 48" fill="none" stroke="#1A0E4A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="36" r="3"></circle><circle cx="24" cy="22" r="3"></circle><circle cx="38" cy="10" r="3"></circle><path d="M12.5 34l9-9M26.5 19.5l9-7"></path></svg></div></div>
+      <p class="sec__titre-num"><span class="n">03</span>Le cours</p>
+    </div>
+    <div class="sec__corps">
+      <h2 id="h-cours" class="h2" data-reveal>Douze étapes, du qubit seul jusqu'au réseau qui apprend.</h2>
+      <div class="cours-zone" data-reveal>
+        <div class="cours-texte">
+          <p class="cours-texte__chapo">Douze étapes, du qubit au deep learning. Chaque étape est une page de cours avec son code.</p>
+          <ul class="cours-liste">
+            <li><b>1</b><span><strong>Une page, une idée.</strong> La théorie, les formules et un exemple, sans prérequis en physique quantique.</span></li>
+            <li><b>2</b><span><strong>Du code qui s'exécute.</strong> Tu modifies une cellule Python, tu l'exécutes et tu vois le résultat, directement dans la page.</span></li>
+            <li><b>3</b><span><strong>Un parcours libre.</strong> Tu suis l'ordre proposé ou tu ouvres n'importe quelle étape.</span></li>
+          </ul>
+          <p class="cours-texte__note">Le code s'exécute dans ton navigateur : Python, NumPy et ta bibliothèque, dont les circuits sont calculés en C++.</p>
+        </div>
+        <div class="cours-illus" aria-hidden="true">
+          <div class="cours-illus__tache"></div>
+          <svg viewBox="0 0 400 340" fill="none">
+            <path d="M32 92 Q116 66 200 100 Q284 66 368 92 L368 296 Q284 270 200 302 Q116 270 32 296 Z" fill="#5B2EE0"></path>
+            <path d="M44 84 Q122 62 200 92 L200 284 Q122 258 44 280 Z" fill="#FFFFFF"></path>
+            <path d="M200 92 Q278 62 356 84 L356 280 Q278 258 200 284 Z" fill="#F4F2FF"></path>
+            <path d="M200 92 V284" stroke="#C6BDF2" stroke-width="2"></path>
+            <rect x="66" y="112" width="92" height="10" rx="5" fill="#5B2EE0"></rect>
+            <rect x="66" y="138" width="110" height="6" rx="3" fill="#D3D6E4"></rect>
+            <rect x="66" y="154" width="100" height="6" rx="3" fill="#D3D6E4"></rect>
+            <rect x="66" y="170" width="112" height="6" rx="3" fill="#D3D6E4"></rect>
+            <rect x="66" y="186" width="84" height="6" rx="3" fill="#D3D6E4"></rect>
+            <circle cx="122" cy="232" r="26" stroke="#1A0E4A" stroke-width="2.5"></circle>
+            <ellipse cx="122" cy="232" rx="26" ry="7.5" stroke="#1A0E4A" stroke-width="2" stroke-dasharray="4 4"></ellipse>
+            <path d="M122 232L141 213" stroke="#5B2EE0" stroke-width="4" stroke-linecap="round"></path>
+            <circle cx="141" cy="213" r="5" fill="#5B2EE0"></circle>
+            <rect x="220" y="116" width="124" height="36" rx="9" fill="#1A0E4A"></rect>
+            <text x="282" y="139" fill="#2EDDB0" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" textLength="104" lengthAdjust="spacingAndGlyphs">|ψ⟩ = α|0⟩ + β|1⟩</text>
+            <rect x="222" y="172" width="112" height="6" rx="3" fill="#D3D6E4"></rect>
+            <rect x="222" y="188" width="92" height="6" rx="3" fill="#D3D6E4"></rect>
+            <rect x="222" y="204" width="104" height="6" rx="3" fill="#D3D6E4"></rect>
+            <rect x="222" y="236" width="86" height="26" rx="13" fill="#2EDDB0"></rect>
+            <text x="265" y="254" fill="#1A0E4A" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle">▶ exécuter</text>
+            <path d="M318 80V108L328 101L338 108V76Z" fill="#2EDDB0"></path>
+            <circle cx="52" cy="46" r="7" fill="#FFFFFF"></circle>
+            <circle cx="352" cy="38" r="13" stroke="#FFFFFF" stroke-width="3"></circle>
+          </svg>
+        </div>
+      </div>
+      <div class="ouverture__actions" style="justify-content: flex-start" data-reveal>
+        <a class="btn btn--violet" href="cours/01-le-qubit.html">Commencer à l'étape 1</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 GALERIE -->
+<section id="galerie" class="sec" aria-labelledby="h-galerie">
+  <div class="deco deco--anneau deco--dh" aria-hidden="true"></div><div class="deco deco--tache deco--gb" aria-hidden="true"></div>
+  <div class="sec__in">
+    <div class="sec__tete">
+      <div class="forme" aria-hidden="true"><div class="forme__in forme__in--menthe"><svg viewBox="0 0 48 48" fill="none" stroke="#1A0E4A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6l16 9v18l-16 9-16-9V15z"></path><path d="M8 15l16 9 16-9M24 24v18"></path></svg></div></div>
+      <p class="sec__titre-num"><span class="n">04</span>Galerie des modélisations</p>
+    </div>
+    <div class="sec__corps">
+      <h2 id="h-galerie" class="h2" data-reveal>Voir ce qu'on ne peut pas voir.</h2>
+      <div class="grille" data-reveal>
+        <article class="carte carte--violet">
+          <div class="micro-wrap">
+            <canvas id="micro-ordi" class="micro" role="img" aria-label="Des qubits qui se déplacent, se heurtent et s'intriquent"></canvas>
+          </div>
+          <h3>Les qubits dans un ordinateur quantique</h3>
+          <p>Plongée au cœur d'un ordinateur quantique : les qubits se heurtent, et chaque collision peut les intriquer.</p>
+          <a class="carte__lien" href="simulations/ordinateur/index.html" rel="noopener">Explorer →</a>
+        </article>
+        <article class="carte carte--violet">
+          <canvas id="micro-qubit" class="micro" role="img" aria-label="Un qubit en superposition : une sphère qui tourne avec la flèche de son état"></canvas>
+          <h3>L'intérieur d'un qubit</h3>
+          <p>Un qubit en superposition, suspendu entre ses deux états de base.</p>
+          <a class="carte__lien" href="simulations/qubit/index.html" rel="noopener">Explorer →</a>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 LA SIMULATION -->
+<section id="simulation" class="sec sec--bg2" aria-labelledby="h-simulation">
+  <div class="deco deco--points deco--gh" aria-hidden="true"></div><div class="deco deco--tache deco--db" aria-hidden="true"></div>
+  <div class="sec__in">
+    <div class="sec__tete">
+      <div class="forme" aria-hidden="true"><div class="forme__in"><svg viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 40h36M8 34c6-1 8-14 14-16s10 8 18-12"></path><circle cx="22" cy="18" r="2.5"></circle></svg></div></div>
+      <p class="sec__titre-num"><span class="n">05</span>La simulation quantique</p>
+    </div>
+    <div class="sec__corps">
+      <h2 id="h-simulation" class="h2" data-reveal>Compose ton circuit, regarde le réseau apprendre en direct.</h2>
+      <div class="emu" data-reveal>
+        <div class="emu__gauche">
+          <span class="sim-kicker">Studio QML · Moteur C++ → WebAssembly</span>
+          <p class="emu__desc">Un vrai laboratoire d'apprentissage quantique dans ton navigateur : tu construis un circuit variationnel <code>W(θ) · S(x) · W(θ')</code>, tu choisis une fonction cible et tu vois la série de Fourier converger étape par étape — calculée en C++ natif compilé en WebAssembly.</p>
+          <ul class="cours-liste">
+            <li><b>1</b><span><strong>Circuit modulable à la volée.</strong> Empile rotations <code>Rx/Ry/Rz</code>, encodages de données et portes d'intrication <code>CNOT</code> sur plusieurs qubits.</span></li>
+            <li><b>2</b><span><strong>Apprentissage en temps réel.</strong> Suis la descente de gradient, la courbe d'erreur et les fréquences de Fourier qui s'ajustent devant tes yeux.</span></li>
+            <li><b>3</b><span><strong>Moteur C++ dans la page.</strong> Aucun serveur : ton simulateur C++ tourne en WebAssembly et s'appelle aussi depuis l'éditeur Python.</span></li>
+          </ul>
+          <div class="emu__actions">
+            <a class="btn btn--violet" href="simulations/qml/index.html">Ouvrir le simulateur →</a>
+            <a class="btn btn--contour est-bloque" aria-disabled="true" title="Bientôt disponible">Éditeur Python ↗</a>
+          </div>
+        </div>
+        <div class="emu__droite">
+          <div class="sim-card" data-sim-demo>
+            <div class="sim-card__top">
+              <span class="sim-card__titre">Studio QML · aperçu direct</span>
+            </div>
+            <div class="sim-card__cibles" role="tablist" aria-label="Fonction cible">
+              <button type="button" class="sim-pill actif" data-cible="onde">sin(x) + ½ cos(2x)</button>
+              <button type="button" class="sim-pill" data-cible="sin">sin(2x)</button>
+              <button type="button" class="sim-pill" data-cible="carre">Créneau</button>
+            </div>
+            <div class="sim-circuit" aria-hidden="true">
+              <svg viewBox="0 0 460 94" fill="none">
+                <defs>
+                  <linearGradient id="simWire" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#5B2EE0" stop-opacity="0.35"/>
+                    <stop offset="50%" stop-color="#2EDDB0" stop-opacity="0.75"/>
+                    <stop offset="100%" stop-color="#A48BFF" stop-opacity="0.45"/>
+                  </linearGradient>
+                </defs>
+                <text x="8" y="32" fill="#9AA3C7" font-family="JetBrains Mono, monospace" font-size="11">q₀ |0⟩</text>
+                <text x="8" y="70" fill="#9AA3C7" font-family="JetBrains Mono, monospace" font-size="11">q₁ |0⟩</text>
+                <line x1="56" y1="28" x2="438" y2="28" stroke="url(#simWire)" stroke-width="1.8"/>
+                <line x1="56" y1="66" x2="438" y2="66" stroke="url(#simWire)" stroke-width="1.8"/>
+                <circle class="sim-pulse sim-pulse--0" cx="56" cy="28" r="4" fill="#2EDDB0"/>
+                <circle class="sim-pulse sim-pulse--1" cx="56" cy="66" r="4" fill="#A48BFF"/>
+                <g font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <rect x="76" y="14" width="48" height="28" rx="8" fill="#5B2EE0"/>
+                  <text x="100" y="32" fill="#FFFFFF">W(θ₁)</text>
+                  <rect x="76" y="52" width="48" height="28" rx="8" fill="#5B2EE0"/>
+                  <text x="100" y="70" fill="#FFFFFF">W(θ₂)</text>
+                  <rect x="148" y="14" width="46" height="28" rx="8" fill="#0B1224" stroke="#F0B45B" stroke-width="1.6"/>
+                  <text x="171" y="32" fill="#F0B45B">S(x)</text>
+                  <rect x="148" y="52" width="46" height="28" rx="8" fill="#0B1224" stroke="#F0B45B" stroke-width="1.6"/>
+                  <text x="171" y="70" fill="#F0B45B">S(x)</text>
+                  <line x1="226" y1="28" x2="226" y2="66" stroke="#2EDDB0" stroke-width="2"/>
+                  <circle cx="226" cy="28" r="5" fill="#2EDDB0"/>
+                  <circle cx="226" cy="66" r="10" fill="#0B1224" stroke="#2EDDB0" stroke-width="2"/>
+                  <line x1="220" y1="66" x2="232" y2="66" stroke="#2EDDB0" stroke-width="1.8"/>
+                  <line x1="226" y1="60" x2="226" y2="72" stroke="#2EDDB0" stroke-width="1.8"/>
+                  <rect x="256" y="14" width="48" height="28" rx="8" fill="#5B2EE0"/>
+                  <text x="280" y="32" fill="#FFFFFF">W(θ₃)</text>
+                  <rect x="256" y="52" width="48" height="28" rx="8" fill="#5B2EE0"/>
+                  <text x="280" y="70" fill="#FFFFFF">W(θ₄)</text>
+                  <rect x="328" y="14" width="46" height="28" rx="8" fill="#0B1224" stroke="#F0B45B" stroke-width="1.6"/>
+                  <text x="351" y="32" fill="#F0B45B">S(x)</text>
+                  <rect x="328" y="52" width="46" height="28" rx="8" fill="#0B1224" stroke="#F0B45B" stroke-width="1.6"/>
+                  <text x="351" y="70" fill="#F0B45B">S(x)</text>
+                  <rect x="396" y="14" width="38" height="28" rx="8" fill="rgba(46,221,176,0.16)" stroke="#2EDDB0" stroke-width="1.4"/>
+                  <text x="415" y="32" fill="#2EDDB0">⟨Z⟩</text>
+                </g>
+              </svg>
+            </div>
+            <div class="sim-graphe">
+              <canvas id="sim-canvas" aria-label="Courbe d'apprentissage quantique en direct : fonction cible et approximation du circuit"></canvas>
+              <div class="sim-legende">
+                <span><i style="background:#A48BFF"></i>Cible f(x)</span>
+                <span><i style="background:#2EDDB0"></i>Circuit f<sub>θ</sub>(x)</span>
+              </div>
+            </div>
+            <div class="sim-stats">
+              <div><span>Époque</span><strong data-sim-epoque>000 / 100</strong></div>
+              <div><span>Erreur MSE</span><strong data-sim-mse>0.3820</strong></div>
+              <div><span>Spectre</span><strong data-sim-freq>4 fréquences</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 CRÉER SA SIMULATION -->
+<section id="creer" class="sec" aria-labelledby="h-creer">
+  <div class="deco deco--tache-violet deco--dh" aria-hidden="true"></div><div class="deco deco--anneau deco--gb" aria-hidden="true"></div>
+  <div class="sec__in">
+    <div class="sec__tete">
+      <div class="forme" aria-hidden="true"><div class="forme__in forme__in--menthe"><svg viewBox="0 0 48 48" fill="none" stroke="#1A0E4A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="3"></rect><rect x="27" y="8" width="13" height="13" rx="3"></rect><rect x="8" y="27" width="13" height="13" rx="3"></rect><path d="M33.5 27v13M27 33.5h13"></path></svg></div></div>
+      <p class="sec__titre-num"><span class="n">06</span>Créer ta simulation</p>
+    </div>
+    <div class="sec__corps">
+      <h2 id="h-creer" class="h2" data-reveal>Et si tu construisais ton propre simulateur ?</h2>
+      <div class="grille" data-reveal>
+        <article class="carte carte--violet"><span class="anneau" aria-hidden="true"></span><span class="pastille-n">1</span><h3>Fondations quantiques</h3><p>Crée la classe Qubit et le dictionnaire de portes pour modéliser états, amplitudes et opérations unitaires.</p></article>
+        <article class="carte carte--violet"><span class="anneau" aria-hidden="true"></span><span class="pastille-n">2</span><h3>Syntaxe et analyse</h3><p>Formalise une notation linéaire pour tes circuits, développe un analyseur et génère la grille d'exécution.</p></article>
+        <article class="carte carte--violet"><span class="anneau" aria-hidden="true"></span><span class="pastille-n">3</span><h3>Orchestration</h3><p>Orchestre l'application des portes, compose des primitives dynamiques et collecte les mesures pour analyser tes résultats.</p></article>
+      </div>
+      <div class="ouverture__actions" style="justify-content: center" data-reveal><a class="btn btn--violet" href="creer/index.html" rel="noopener">Commencer ce cours</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 MODULES ET DOC -->
+<section id="modules" class="sec sec--bg2" aria-labelledby="h-modules">
+  <div class="deco deco--tache deco--db" aria-hidden="true"></div>
+  <div class="sec__in">
+    <div class="sec__tete">
+      <div class="forme" aria-hidden="true"><div class="forme__in"><svg viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14L7 24l10 10M31 14l10 10-10 10M27 10l-6 28"></path></svg></div></div>
+      <p class="sec__titre-num"><span class="n">07</span>Modules et doc Python</p>
+    </div>
+    <div class="sec__corps">
+      <h2 id="h-modules" class="h2" data-reveal>Ici, la théorie devient manipulation, et l'idée devient programme.</h2>
+      <p class="texte" data-reveal>Le cœur actif du projet : les notebooks, véritables cartes de l'apprentissage quantique, et la documentation Python qui outille chaque étape du parcours.</p>
+      <div class="grille" data-reveal>
+        <a class="carte" href="documentation/index.html" rel="noopener"><span class="carte__haut">Espace de programmation</span><h3>La documentation des modules</h3><p>Les modules Python du projet, avec de quoi les installer et les comprendre : la logique de chaque composant et les fondements des circuits simulés.</p><span class="carte__lien">Voir la documentation →</span></a>
+        <a class="carte carte--violet est-bloque" aria-disabled="true" title="Bientôt disponible"><span class="anneau" aria-hidden="true"></span><span class="carte__haut">Aller plus loin</span><h3>Crée ton propre simulateur</h3><p>Ouvre l'éditeur Python dans une nouvelle fenêtre : écris et exécute ton simulateur de circuits quantiques, avec NumPy, la bibliothèque du cours et le moteur C++ du studio.</p><span class="carte__lien">Ouvrir l'éditeur ↗</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="pied">
+  <div class="pied__in">
+    <div class="pied__col"><span class="pied__titre">Sources</span><span>Article de référence : <a href="https://arxiv.org/abs/2008.08605" rel="noopener">Schuld, Sweke et Meyer, 2020</a>.<br>Code du cours : <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">dépôt TER-QML-Quantique</a>.</span></div>
+    <div class="pied__col"><span class="pied__titre">Auteur</span><span>ggoutard · <a href="mailto:contact.ggoutard@gmail.com">contact.ggoutard@gmail.com</a></span><span>TER · QML Quantique · 2026</span></div>
+    <div class="pied__col" id="mentions"><span class="pied__titre">Mentions légales</span>
+      <details class="legal">
+        <summary>Lire les mentions légales</summary>
+        <p>Le site et l'ensemble des contenus qui y sont publiés (textes, illustrations, schémas, etc.) sont protégés par le droit d'auteur. Toute reproduction, représentation, adaptation ou diffusion, partielle ou intégrale, sur quelque support que ce soit, est interdite sans l'autorisation écrite préalable de l'auteur.</p>
+        <p>Sont exclus de cette protection :</p>
+        <ul>
+          <li>Les images et vidéos provenant de Pixabay (libres de droits).</li>
+          <li>Le code généré automatiquement via Jupyter Notebook et pdoc.</li>
+          <li>Le jeu de données California Housing, utilisé pour l'apprentissage automatique de la simulation : ces données n'appartiennent pas à l'auteur du site et restent soumises aux conditions de leurs auteurs. Citation : Pace, R. K. et Barry, R., « Sparse Spatial Autoregressions », <em>Statistics &amp; Probability Letters</em>, 33 (3), 1997, p. 291-297. Données issues du recensement américain de 1990, diffusées par StatLib et par scikit-learn (<code>fetch_california_housing</code>).</li>
+        </ul>
+        <p>Détails des licences Jupyter Notebook et pdoc : dans le dépôt GitHub du projet, et dans les sections « À propos de la galerie de notebooks » et « À propos de la documentation » des pages générées par ces modules.</p>
+        <p>Toute personne souhaitant partager ou citer un extrait de ce site doit obtenir l'accord explicite de l'auteur et indiquer clairement la source.</p>
+        <p>Malgré le soin apporté à la rédaction, des erreurs ou omissions peuvent subsister. L'auteur ne peut être tenu responsable des inexactitudes éventuelles.</p>
+        <p>Tous droits réservés. Ce principe s'applique à l'ensemble des contenus et sur l'intégralité du site, hors éléments expressément exclus ci-dessus.</p>
+        <p>Hébergeur : GitHub, Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA · Tél. : +1 415 200 4842</p>
+      </details>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js?v=202611291852"></script>
+<script src="assets/vitrine.js?v=202611291905"></script>
+<script src="assets/qubo.js?v=202611291907"></script>
+<script src="assets/galerie.js?v=202611291852"></script>
+<script src="assets/emulateur.js?v=202611292002"></script>
+</body>
+</html>

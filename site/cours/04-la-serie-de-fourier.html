@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La série de Fourier · TER QML</title>
+<meta name="description" content="La série de Fourier classique : calcul des coefficients a₀, aₙ et bₙ, puis approximation d&#x27;une fonction par une somme de cosinus et de sinus.">
+<meta name="theme-color" content="#0B1224">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=202611291432">
+<link rel="stylesheet" href="../assets/page.css?v=202611291432">
+<script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,packages:{"[+]":["braket"]}},loader:{load:["[tex]/braket"]},options:{ignoreHtmlClass:"tex2jax_ignore"},chtml:{scale:0.98}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html" aria-current="page">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a></nav></header>
+<section class="tete"><div class="tete__tache" aria-hidden="true"></div><div class="tete__in">
+<span class="tete__k">Étape 04 / 12 · Partie II · De l&#x27;encodage à Fourier</span>
+<h1>La série de Fourier</h1><p>La série de Fourier classique : calcul des coefficients a₀, aₙ et bₙ, puis approximation d&#x27;une fonction par une somme de cosinus et de sinus.</p></div></section>
+<div class="chap">
+<details class="sommaire" open><summary>Les 12 étapes</summary><nav aria-label="Étapes du cours"><ol><li><a href="01-le-qubit.html"><b>01</b>Le qubit</a></li><li><a href="02-les-portes-quantiques.html"><b>02</b>Les portes quantiques</a></li><li><a href="03-l-encodage-des-donnees.html"><b>03</b>L&#x27;encodage des données</a></li><li><a href="04-la-serie-de-fourier.html" aria-current="page"><b>04</b>La série de Fourier</a></li><li><a href="05-la-serie-de-fourier-quantique.html"><b>05</b>De l&#x27;encodage quantique à la série de Fourier quantique</a></li><li><a href="06-premier-modele-a-un-qubit.html"><b>06</b>Premier modèle à un seul qubit</a></li><li><a href="07-les-circuits-quantiques.html"><b>07</b>Les circuits quantiques</a></li><li><a href="08-les-portes-entremelees.html"><b>08</b>Les portes entremêlées</a></li><li><a href="09-le-modele-d-approximation.html"><b>09</b>Le modèle d&#x27;approximation quantique</a></li><li><a href="10-l-expressivite.html"><b>10</b>L&#x27;expressivité des modèles quantiques</a></li><li><a href="11-l-ansatz.html"><b>11</b>L&#x27;ansatz</a></li><li><a href="12-vers-le-deep-learning.html"><b>12</b>Vers le deep learning</a></li></ol></nav></details>
+<main id="contenu" class="nb">
+<div class="md"><p>La série de <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+--> <a target="_blank" href="https://fr.wikipedia.org/wiki/S%C3%A9rie_de_Fourier#:~:text=En%20analyse%20math%C3%A9matique%2C%20les%20s%C3%A9ries,Fourier%20pour%20un%20signal%20carr%C3%A9.">Fourier</a> est une méthode d'analyse des signaux périodiques, cette méthode se construit sur deux concepts majeurs :</p>
+<ul>
+<li><strong>L'analyse</strong> : le fait de déterminer les coefficients représentatifs de la fonction sur la série de Fourier.</li>
+<li><strong>La synthèse</strong> : le fait de retrouver la fonction à partir de ses coefficients.</li>
+</ul>
+<p>Précisons les choses avec un exemple : construisons la représentation de la fonction $ \cos(x) $.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[1]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+<span class="py-k">import</span> matplotlib.pyplot <span class="py-k">as</span> <span class="py-b">plt</span>
+
+<span class="py-k">def</span> <span class="py-f">fonction</span>(x):
+    <span class="py-k">return</span> <span class="py-b">np</span>.cos(x)
+
+<span class="py-c"># Définition du nombre de points et de l'espacement de la courbe</span>
+x = <span class="py-b">np</span>.linspace(-<span class="py-n">2</span> * <span class="py-b">np</span>.pi, <span class="py-n">2</span> * <span class="py-b">np</span>.pi, <span class="py-n">100</span>)
+
+<span class="py-c"># Calculer les valeurs de cos(x)</span>
+y = fonction(x)
+
+<span class="py-c"># Tracer la courbe</span>
+<span class="py-b">plt</span>.plot(x, y)
+<span class="py-b">plt</span>.show()</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><figure><img src="img/04-01.webp" width="568" height="413" loading="lazy" alt="Graphique produit par la cellule 1"></figure></div></figure>
+<div class="md"><p>Maintenant que nous avons une fonction périodique, la série de Fourier va la représenter par des sommes infinies.</p>
+<p>La série de Fourier s'exprime de <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+--> <a target="_blank" href="https://questions-responses.com/mathematiques-et-sciences/quest-ce-quune-serie-de-fourier/">la manière suivante</a> :</p>
+<p>$$ f(x) = \frac{a_0}{2} + \sum_{n=1}^\infty \left[ a_n \cos(nx) + b_n \sin(nx) \right] $$</p>
+<h4 id="Les-param%C3%A8tres">Les paramètres</h4><p>$$ a_0 $$</p>
+<p>Dans cette formule, $ a_0 $ représente le terme moyen, le coefficient constant de la série de Fourier relative à la fonction que l'on analyse, dans notre cas $ \cos(x) $.</p>
+<p>On a alors $ a_0 $ qui s'exprime de la manière suivante :</p>
+<p>$$ a_0 = \frac{1}{T} \int_{0}^{T} f(x) \, dx $$</p>
+<p>où $ T $ est la période de la fonction $ f(x) $, qui vaut :</p>
+<p>$$ f(x + T) = f(x) \quad \text{pour tout } x $$</p>
+<p>On les définit en Python de la manière suivante :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[2]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> scipy.integrate <span class="py-k">import</span> quad
+
+<span class="py-c"># On définit le calcul de la période T avec un step pour la précision et un epsilon pour le taux d'imprécision</span>
+
+<span class="py-k">def</span> <span class="py-f">delta_T</span>(f, x, step=<span class="py-n">0.01</span>, epsilon=<span class="py-n">0.001</span>, TMAX=<span class="py-n">1000</span>, TMIN=<span class="py-n">0.5</span>):
+
+    <span class="py-c"># On initialise T</span>
+    t = TMIN
+
+    <span class="py-c"># On vérifie si elles sont égales</span>
+    <span class="py-k">while</span> <span class="py-b">abs</span>(f(x + t) - f(x)) &gt; epsilon:
+        t += step
+
+    <span class="py-k">return</span> t
+
+<span class="py-c"># Définition du calcul a0</span>
+
+<span class="py-k">def</span> <span class="py-f">a0</span>(f):
+
+    <span class="py-c"># On récupère T</span>
+    T = delta_T(f, <span class="py-n">0</span>)
+
+    <span class="py-c"># On calcule l'intégrale sans dx qui n'est pas nécessaire pour la méthode quad, il est géré en interne</span>
+    integral, _ = quad(f, <span class="py-n">0</span>, T)
+
+    <span class="py-c"># On retourne le résultat du calcul de a0</span>
+    <span class="py-k">return</span> (<span class="py-n">1</span>/T) * integral</code></pre></figure>
+<div class="md"><p>$$ a_n $$</p>
+<p>Dans cette formule, $ a_n $ représente le coefficient associé à cosinus que l'on détermine de la manière suivante :</p>
+<p>$$
+a_n = \frac{1}{T} \int_{0}^{T}\ g(x) \ dx
+$$</p>
+<p>$$
+g(x) = f(x) \cdot \cos\left(\frac{2\pi nx}{T}\right) 
+$$</p>
+<p>Dans la formule de la série de Fourier, $ n $ est appelé coefficient d'harmonie. Il est au début choisi de manière arbitraire et ensuite réajusté pour correspondre à $ f(x) $ par tâtonnement. Elle introduit aussi l'idée de troncature d'ordre $ n $ dans la série de Fourier : on se limite aux valeurs les plus significatives au cours de l'approximation de la fonction.</p>
+</div>
+<div class="md"><p>comme a0 on définit $an$ en python :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[3]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition du calcul a_n</span>
+<span class="py-k">def</span> <span class="py-f">an</span>(f, n):
+
+    <span class="py-c"># On récupère T comme pour a0</span>
+    T = delta_T(f,<span class="py-n">0</span>)
+
+    <span class="py-c"># Définition de la fonction g(x) comme produit entre f(x) et cosinus</span>
+    <span class="py-k">def</span> <span class="py-f">g</span>(x):
+        <span class="py-k">return</span> f(x) * <span class="py-b">np</span>.cos(<span class="py-n">2</span> * <span class="py-b">np</span>.pi * n * x / T)
+
+     <span class="py-c"># On calcule l'intégrale sans dx qui n'est pas nécessaire pour la méthode quad,il est géré en interne</span>
+    integral, _ = quad(g, <span class="py-n">0</span>, T)
+
+    <span class="py-c"># On retourne le résultat du calcul de a_n</span>
+    <span class="py-k">return</span> (<span class="py-n">2</span> / T) * integral</code></pre></figure>
+<div class="md"><p>$$ b_n $$</p>
+<p>Réciproquement à (an), (bn) est le coefficient associé à sinus que l'on détermine de manière suivante :</p>
+<p>$$ b_n = \frac{1}{T} \int_{0}^{T} f(x) \cdot \sin\left(\frac{2\pi nx}{T}\right) , dx $$</p>
+<p>En code cela donne :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[4]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition du calcul b_n</span>
+
+<span class="py-k">def</span> <span class="py-f">bn</span>(f, n):
+
+    <span class="py-c"># On récupère T comme pour a0</span>
+    T = delta_T(f, <span class="py-n">0</span>)
+
+    <span class="py-c"># Définition de la fonction g(x) comme produit entre f(x) et sinus</span>
+
+    <span class="py-k">def</span> <span class="py-f">g</span>(x):
+        <span class="py-k">return</span> f(x) * <span class="py-b">np</span>.sin(<span class="py-n">2</span> * <span class="py-b">np</span>.pi * n * x / T)
+
+    <span class="py-c"># On calcule l'intégrale sans dx, qui n'est pas nécessaire pour la méthode quad, il est géré en interne</span>
+    integral, _ = quad(g, <span class="py-n">0</span>, T)
+
+    <span class="py-c"># On retourne le résultat du calcul de b_n</span>
+    <span class="py-k">return</span> (<span class="py-n">2</span> / T) * integral</code></pre></figure>
+<div class="md"><h3 id="Application-de-la-s%C3%A9rie-de-Fourier">Application de la série de Fourier</h3>
+</div>
+<div class="md"><p>Nous avons défini ce qu'était la série de Fourier avec des fonctions sur chacun de ses paramètres. Maintenant, définissons la fonction d'approximation de la série de Fourier :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[5]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition de la série de Fourier</span>
+
+<span class="py-k">def</span> <span class="py-f">fourier</span>(f, x, n_terms):
+
+    <span class="py-c"># On récupère la période</span>
+    T = delta_T(f, <span class="py-n">0</span>)
+
+    <span class="py-c"># On calcule comme première valeur de retour a0</span>
+    somme = a0(f) / <span class="py-n">2</span>
+
+    <span class="py-c"># On fait la somme relative à n de la série de Fourier</span>
+    <span class="py-k">for</span> n <span class="py-k">in</span> <span class="py-b">range</span>(<span class="py-n">1</span>, n_terms + <span class="py-n">1</span>):
+
+        somme += an(f, n) * <span class="py-b">np</span>.cos(<span class="py-n">2</span> * <span class="py-b">np</span>.pi * n * x / T) + bn(f, n) * <span class="py-b">np</span>.sin(<span class="py-n">2</span> * <span class="py-b">np</span>.pi * n * x / T)
+
+    <span class="py-c"># On retourne la somme finale</span>
+    <span class="py-k">return</span> somme</code></pre></figure>
+<div class="md"><p>Maintenant regardont son approximation en sur la fonction cosinus</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[6]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Fonction cible</span>
+
+<span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+<span class="py-k">import</span> matplotlib.pyplot <span class="py-k">as</span> <span class="py-b">plt</span>
+
+<span class="py-c"># Définir l'intervalle</span>
+intervalle = <span class="py-b">np</span>.linspace(-<span class="py-n">2</span> * <span class="py-b">np</span>.pi, <span class="py-n">2</span> * <span class="py-b">np</span>.pi, <span class="py-n">500</span>)
+
+<span class="py-c"># Calculer la série de Fourier</span>
+n_terms = <span class="py-n">1</span>
+
+<span class="py-c"># Affichage du graphique</span>
+
+<span class="py-b">plt</span>.plot(intervalle, [fonction(x) <span class="py-k">for</span> x <span class="py-k">in</span> intervalle], label=<span class="py-s">"Fonction originale"</span>, linewidth=<span class="py-n">5</span>)
+
+<span class="py-b">plt</span>.plot(intervalle, [fourier(fonction, x, n_terms) <span class="py-k">for</span> x <span class="py-k">in</span> intervalle], label=<span class="py-s">"Série de Fourier"</span>, color=<span class="py-s">'red'</span>)
+
+<span class="py-b">plt</span>.legend()
+<span class="py-b">plt</span>.xlabel(<span class="py-s">"x"</span>)
+<span class="py-b">plt</span>.ylabel(<span class="py-s">"Valeur"</span>)
+<span class="py-b">plt</span>.title(<span class="py-s">"Série de Fourier"</span>)
+<span class="py-b">plt</span>.grid(<span class="py-k">True</span>)
+<span class="py-b">plt</span>.show()</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><figure><img src="img/04-02.webp" width="587" height="455" loading="lazy" alt="Graphique produit par la cellule 6"></figure></div></figure>
+<nav class="suite" aria-label="Chapitres voisins"><a class="precedent" href="03-l-encodage-des-donnees.html"><span>← Étape 03</span>L&#x27;encodage des données</a><a class="suivant" href="05-la-serie-de-fourier-quantique.html"><span>Étape 05 →</span>De l&#x27;encodage quantique à la série de Fourier quantique</a></nav>
+</main></div>
+<footer class="pied-page"><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
+<script src="../assets/coloration.js?v=202611291432"></script>
+<script src="../assets/python.js?v=202611291432"></script>
+<script src="../assets/cours.js?v=202611291432"></script>
+</body>
+</html>

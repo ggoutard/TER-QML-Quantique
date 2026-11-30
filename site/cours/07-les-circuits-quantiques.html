@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les circuits quantiques · TER QML</title>
+<meta name="description" content="Passer à plusieurs qubits : construire, afficher et simuler un circuit quantique avec la bibliothèque écrite pour le projet.">
+<meta name="theme-color" content="#0B1224">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=202611291432">
+<link rel="stylesheet" href="../assets/page.css?v=202611291432">
+<script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,packages:{"[+]":["braket"]}},loader:{load:["[tex]/braket"]},options:{ignoreHtmlClass:"tex2jax_ignore"},chtml:{scale:0.98}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html" aria-current="page">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a></nav></header>
+<section class="tete"><div class="tete__tache" aria-hidden="true"></div><div class="tete__in">
+<span class="tete__k">Étape 07 / 12 · Partie III · Circuits</span>
+<h1>Les circuits quantiques</h1><p>Passer à plusieurs qubits : construire, afficher et simuler un circuit quantique avec la bibliothèque écrite pour le projet.</p></div></section>
+<div class="chap">
+<details class="sommaire" open><summary>Les 12 étapes</summary><nav aria-label="Étapes du cours"><ol><li><a href="01-le-qubit.html"><b>01</b>Le qubit</a></li><li><a href="02-les-portes-quantiques.html"><b>02</b>Les portes quantiques</a></li><li><a href="03-l-encodage-des-donnees.html"><b>03</b>L&#x27;encodage des données</a></li><li><a href="04-la-serie-de-fourier.html"><b>04</b>La série de Fourier</a></li><li><a href="05-la-serie-de-fourier-quantique.html"><b>05</b>De l&#x27;encodage quantique à la série de Fourier quantique</a></li><li><a href="06-premier-modele-a-un-qubit.html"><b>06</b>Premier modèle à un seul qubit</a></li><li><a href="07-les-circuits-quantiques.html" aria-current="page"><b>07</b>Les circuits quantiques</a></li><li><a href="08-les-portes-entremelees.html"><b>08</b>Les portes entremêlées</a></li><li><a href="09-le-modele-d-approximation.html"><b>09</b>Le modèle d&#x27;approximation quantique</a></li><li><a href="10-l-expressivite.html"><b>10</b>L&#x27;expressivité des modèles quantiques</a></li><li><a href="11-l-ansatz.html"><b>11</b>L&#x27;ansatz</a></li><li><a href="12-vers-le-deep-learning.html"><b>12</b>Vers le deep learning</a></li></ol></nav></details>
+<main id="contenu" class="nb">
+<div class="md"><p>Les <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+  # Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+  # améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!--><a target="_blank" href="https://fr.wikipedia.org/wiki/Porte_quantique">circuits quantiques</a> sont, comme leur nom l'indique, des circuits, une structure siminlaire à des circuits électriques conçus au collège.</p>
+<p>Ils sont composés de briques de base que l'on a déjà vues : les portes quantiques. Il faut savoir que les portes quantiques sont des circuits quantiques.</p>
+<p>On définit un circuit quantique comme l'ensemble des compositions possiblement unitaire d'opérations que l'on fait subir à des qubits.</p>
+<p>On en déduit facilement que les portes sont des circuits élémentaires et, par conséquent, elles représentent nos briques de base pour les circuits quantiques.</p>
+</div>
+<div class="md"><h2 id="Visualisation-et-Mod%C3%A9lisation">Visualisation et Modélisation</h2>
+</div>
+<div class="md"><p>Tout comme les circuits électriques, les circuits quantiques disposent de standards de schématisation.</p>
+<p>Ces structures étant faciles à comprendre, les comprendre sera essentiel pour l'apprentissage des parties qui suivent.</p>
+<p>Ces structures permettent de visualiser un circuit quantique en isolant chaque partie algorithmiquement, en présentant les interactions entre les qubits et les concepts reposant sur les circuits quantiques.
+L'explication suivante s'inspire de <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!--><a target="_blank" href="https://docs.quantum.ibm.com/guides/construct-circuits">la documentation d'IBM sur la schématisation quantique </a>:</p>
+</div>
+<div class="md"><p>Voici un exemple de circuit quantique vide :</p>
+<p>$$
+|0⟩—&gt; M 
+$$</p>
+<p>où $ |0⟩ $ est un qubit dans son état fondamental et $M$ représente la mesure de sa valeur.</p>
+<p>Si l'on applique la porte de Hadamard $H$, cela donne :</p>
+<p>$$
+|0⟩—[H]—&gt; M 
+$$</p>
+<p>L'intérêt des circuits, c'est que l'on peut agir sur plusieurs qubits.</p>
+<p>Voilà un exemple de circuit avec deux qubits, auquel on applique deux portes $X$ et $Y$, notées respectivement ● et $[Y]$.</p>
+<p>Que l'on représente comme cela  :</p>
+<p>$$
+
+|0⟩—●——————&gt; M \\
+|0⟩—————[Y]—&gt; M 
+
+$$</p>
+<p>ou bien :</p>
+<p>$$
+|0⟩—————●——&gt; M \\
+|0⟩—[Y]—————&gt; M 
+$$</p>
+<p>Dans notre cas, les espaces vides sont tout simplement une autre porte : une porte matrice identité I qui ne fait rien, mais la notation complète serait :</p>
+<p>$$
+|0⟩—[\ I\ ]————●—&gt; M \\
+|0⟩—[Y]———[\ I\ ]—&gt; M 
+
+$$</p>
+<p>Autrement, une autre écriture possible :
+$$
+|0⟩—●——&gt; M \\
+|0⟩—[Y]—&gt; M 
+
+$$</p>
+<p>Voici la notation que nous utiliserons pour représenter les portes de base dans les circuits quantiques.</p>
+<table>
+<thead>
+<tr>
+<th><strong>Porte</strong></th>
+<th><strong>Notation</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pauli-X ($X$)</td>
+<td>$—●—$</td>
+</tr>
+<tr>
+<td>Pauli-Y ($Y$)</td>
+<td>$—[Y]—$</td>
+</tr>
+<tr>
+<td>Pauli-Z ($Z$)</td>
+<td>$—[Z]—$</td>
+</tr>
+<tr>
+<td>Hadamard ($H$)</td>
+<td>$—[H]—$</td>
+</tr>
+<tr>
+<td>Rotation $R_x(\theta)$</td>
+<td>$—[RX(\theta)]—$</td>
+</tr>
+<tr>
+<td>Rotation $R_y(\theta)$</td>
+<td>$—[RY(\theta)]—$</td>
+</tr>
+<tr>
+<td>Rotation $R_z(\theta)$</td>
+<td>$-[RY(\theta)]—$</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="md"><p>Si on devait schématiser notre modèle à un qubit de la section précédente, on le ferait de la manière suivante :</p>
+<p>On note $G(x)$ avec $x$ une liste de valeurs d'encodage de type $[x_0, x_1, ..., x_n]$.</p>
+<p>Cette fonction d'encodage est basée sur la rotation $RX(\theta)$ :</p>
+<p>$$
+|0⟩———[RX(x)]——&gt; M \\
+$$</p>
+<p>et $S(x)$ est la porte d'encodage :</p>
+<p>$$
+|0⟩———[G(x)]——&gt; M \\
+$$</p>
+<p>On note $W^{(k)}(\Theta)$ avec $x$ qui est un triplet de 3 valeurs $[\theta_0, \theta_1, \theta_2]$ :</p>
+<p>$$
+|0⟩——[RZ(\theta_0)]———[RY(\theta_1)]———[RZ(\theta_2)]——&gt; M \\
+$$</p>
+<p>Pour le modèle $U(x)$ :</p>
+<p>$$
+|0⟩——[W^{(2)}(\Theta)]———[S(x)]———[W^{(1)}(\Theta)]——&gt; M \\
+$$</p>
+</div>
+<div class="md"><h2 id="Le-simulateur-de-circuit-quantique">Le simulateur de circuit quantique</h2>
+</div>
+<div class="md"><p>Pour les structures de plus en plus complexes que nous allons être amenés à analyser, il nous faut un gestionnaire, un support pour la gestion des circuits de calcul et leur analyse.</p>
+<p>Nous n’exposerons pas cette classe ici, son implémentation n’apporte rien. En revanche, nous allons exposer ses atouts.</p>
+<h3 id="Un-simulateur-avec-une-syntaxe-claire,-simple-et-efficace">Un simulateur avec une syntaxe claire, simple et efficace</h3><p>Dans le <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+  # Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+  # améliorant ainsi l'expérience utilisateur et la fluidité de navigation.!--><a target="_blank" href="https://www.utc.fr/~wschon/sr06/demonstrateur-algorithmes-quantiques-master/website/_site/portePlusieursQubits.html">site suivant</a>, on est face à une interface de gestion de circuit quantique. C'est sa syntaxe qui va attirer notre attention. Elle est propre, simple et épurée.</p>
+<p>En voici un exemple qui explore tous les aspects du langage :</p>
+</div>
+<div class="md"><pre><code class="language-plaintext">plaintext
+H-I-Z-I-I-X-H
+X-H-X-I-I-I-H
+I-X-H-Y-H-I-H 
+H-I-I-X-X-H-Z
+        
+</code></pre>
+</div>
+<div class="md"><p>qui donne graphiquement (image tirée du site de référence) :</p>
+</div>
+<div class="md"><p><img alt="image.png" src="img/07-01.webp" width="847" height="402" loading="lazy" class="nb__img"></p>
+</div>
+<div class="md"><p>Nous avons adopté cette syntaxe de base qui facilite grandement la modélisation, tout en intégrant davantage de fonctionnalités. Parmi celles-ci, on retrouve les opérations de rotation ainsi que la construction empirique des fonctions abordées précédemment.</p>
+<p>La syntaxe s’apparente à un tableau, où chaque ligne représente une séquence d’opérations appliquées au qubit correspondant.</p>
+<p>Dans les circuits quantiques, les espaces entre opérations correspondent à des opérateurs identité, notés $I$. Ceux-ci permettent de structurer visuellement le circuit de manière ordonnée et claire.</p>
+</div>
+<div class="md"><h3 id="Une-mod%C3%A9lisation-simple-des-valeurs-dans-le-circuit-quantique">Une modélisation simple des valeurs dans le circuit quantique</h3>
+</div>
+<div class="md"><p>Pour notre simulateur et afin de simplifier la modélisation, on fixe $V$ comme un vecteur de valeurs $v$ sous la forme $[v_0, v_1, ... v_n]$.</p>
+<p>Dans notre cas, une valeur $v$ est une valeur qui regroupe tous les types de valeurs que l'on peut introduire dans le circuit quantique.</p>
+<p>Pour être plus claire nous repartons de cette modélisation :</p>
+<p>$$
+|0⟩——[W^{(2)}(\Theta)]———[S(x)]———[W^{(1)}(\Theta)]——&gt; M \\
+$$</p>
+<p>si on décompose toutes les formules en retournant bas niveau on aura :</p>
+<p>$$
+|0⟩——[RZ(\theta_0)]——[RY(\theta_1)]——[RZ(\theta_2)]——[RX(x)]——[RZ(\theta'_0)]——[RY(\theta'_1)]——[RZ(\theta'_2)]——&gt; M \\
+$$</p>
+<p>Avec notre syntaxe évoluée, on obtient donc :</p>
+<pre><code class="language-plaintext">plaintext
+RZ(v)-RY(v)-RZ(v)-RX(v)-RZ(v)-RZ(v)-RZ(v)-RZ(v)
+</code></pre>
+<p>Et en utilisant notre simulateur :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[1]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.quantum_circuit <span class="py-k">import</span> *
+
+<span class="py-c"># Code de configuration</span>
+
+code  = <span class="py-s">"""
+RZ(v)-RY(v)-RZ(v)-RX(v)-RZ(v)-RY(v)-RZ(v)
+"""</span>
+
+<span class="py-c"># Construction du circuit avec son affichage</span>
+
+qc = quantum_circuit(code)
+qc.draw(<span class="py-k">True</span>)</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[RZ(0j)]—[RY(0j)]—[RZ(0j)]—[RX(0j)]—[RZ(0j)]—[RY(0j)]—[RZ(0j)]—&gt; M</pre></div></figure>
+<div class="md"><p>Un autre aspect pratique de notre simulation, c'est la représentativité de la série de calculs.</p>
+<p>Pendant une itération, suivre les valeurs injectées dans le modèle et les valeurs des qubits après modification se révèle fondamental, nous l'avons implémenté et en voici un exemple :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[2]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code>qc.replace_values([<span class="py-n">0.2</span>, <span class="py-n">0.5</span>,<span class="py-n">0.6</span>,<span class="py-n">5</span>, <span class="py-n">0.3</span>, <span class="py-n">0.6</span>, <span class="py-n">0.3</span>])
+qc.apply_circuit()</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>[array([-0.45716642+0.50645903j, -0.4240708 -0.59553517j])]</pre></div></figure>
+<div class="md"><p>Les valeurs que l'on injecte dans le modèle sont un simple vecteur de valeurs et le resteront pour simplifier l'encodage des données ; le modèle en question ne va pas opérer avec des matrices de certaine taille à encoder, mais une simple liste qui va remplacer, occurrence par occurrence, toutes les valeurs par celles que l'on encode dans la carte pour simplifier la gestion.</p>
+</div>
+<div class="md"><h2 id="Un-simulateur-avec-une-conception-de-porte-empirique">Un simulateur avec une conception de porte empirique</h2>
+</div>
+<div class="md"><p>Dans notre simulation, les portes sont représentées sous forme de dictionnaire avec une fonction qui leur est associée.</p>
+</div>
+<div class="md"><p><img alt="image.png" src="img/07-02.webp" width="570" height="341" loading="lazy" class="nb__img"></p>
+</div>
+<div class="md"><p>Cette méthode de configuration des portes nous permet aisément de construire des super-portes incluant des sous-portes.</p>
+<p>Nous allons refaire la démarche de généralisation empirique des portes que nous avons effectuée au début de cette section pour illustrer notre propos.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[3]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-c"># Pour assurer un bon fonctionnement du programme, on supprime les nouvelles au début pour éviter</span>
+<span class="py-c"># la saturation du dictionnaire avec des exécutions consécutives dans le notebook.</span>
+
+quantum_circuit.clear_gates()
+
+<span class="py-c"># On définit G(X)</span>
+
+quantum_circuit.add_door(<span class="py-s">"G"</span>, <span class="py-s">"RX(v)"</span>)
+
+<span class="py-c"># On définit S(X)</span>
+
+quantum_circuit.add_door(<span class="py-s">"S"</span>, <span class="py-s">"G(v)"</span>)
+
+<span class="py-c"># On définit W(theta)</span>
+
+quantum_circuit.add_door(<span class="py-s">"W"</span>, <span class="py-s">"RZ(v)-RY(v)-RZ(v)"</span>)
+
+
+quantum_circuit.display_gates()
+
+code  = <span class="py-s">"""
+W(v,v,v)-G(v)-W(v,v,v)
+"""</span>
+
+<span class="py-c"># Construction du circuit avec son affichage</span>
+
+qc = quantum_circuit(code)
+qc.draw(general=<span class="py-k">True</span>)
+
+qc.replace_values([<span class="py-n">0.2</span>, <span class="py-n">0.5</span>,<span class="py-n">0.6</span>,<span class="py-n">5</span>, <span class="py-n">0.3</span>, <span class="py-n">0.6</span>, <span class="py-n">0.3</span>])
+qc.apply_circuit()</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>| Name     | Code/Function                                 |
+|----------|-----------------------------------------------|
+| I        | quantum_door.I                                |
+| *        | quantum_door.I                                |
+| X        | quantum_door.Pauli_X                          |
+| Y        | quantum_door.Pauli_Y                          |
+| Z        | quantum_door.Pauli_Z                          |
+| H        | quantum_door.Hadamard                         |
+| S        | composite_gate                                |
+| T        | quantum_door.T                                |
+| RX       | quantum_door.RX                               |
+| RY       | quantum_door.RY                               |
+| RZ       | quantum_door.RZ                               |
+| CNOT     | quantum_entangling_gate.CNOT                  |
+| CX       | quantum_entangling_gate.CNOT                  |
+| CCNOT    | quantum_entangling_gate.CCNOT                 |
+| CCX      | quantum_entangling_gate.CCNOT                 |
+| CZ       | quantum_entangling_gate.CZ                    |
+| SWAP     | quantum_entangling_gate.SWAP                  |
+| ISWAP    | quantum_entangling_gate.ISWAP                 |
+| CSWAP    | quantum_entangling_gate.CSWAP                 |
+| GHZ      | quantum_entangling_gate.GHZ                   |
+| G        | composite_gate                                |
+| W        | composite_gate                                |
+
+
+--- Circuit ---
+|0⟩—[W(0j, 0j, 0j)]—[G(0j)]—[W(0j, 0j, 0j)]—&gt; M</pre><pre>[array([-0.45716642+0.50645903j, -0.4240708 -0.59553517j])]</pre></div></figure>
+<div class="md"><h2 id="Les-circuits-avec-plusieurs-qubits">Les circuits avec plusieurs qubits</h2>
+</div>
+<div class="md"><p>Notre simulation a la capacité de modéliser plusieurs qubits dans le circuit et de leur faire subir des opérations complexes.</p>
+<p>On va réutiliser le code que nous avons mis en place pour la représentation sur le site, mais de la manière suivante :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[4]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Pour assurer un bon fonctionnement du programme, on supprime les nouvelles au début pour éviter</span>
+<span class="py-c"># la saturation du dictionnaire avec des exécutions consécutives dans le notebook.</span>
+
+quantum_circuit.clear_gates()
+
+
+
+code  = <span class="py-s">"""
+H-I-Z-I-I-X-H
+X-H-X-I-I-I-H
+I-X-H-Y-H-I-H
+H-I-I-X-X-H-Z
+"""</span>
+
+<span class="py-c"># Construction du circuit avec son affichage</span>
+
+qc = quantum_circuit(code)
+qc.draw(general=<span class="py-k">True</span>)
+
+qc.apply_circuit()</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>--- Circuit ---
+|0⟩—[H]—————[Z]——————————⬤——[H]—&gt; M
+                                   
+|1⟩——⬤——[H]——⬤——————————————[H]—&gt; M
+                                   
+|2⟩——————⬤——[H]—[Y]—[H]—————[H]—&gt; M
+                                   
+|3⟩—[H]——————————⬤———⬤——[H]—[Z]—&gt; M</pre><pre>[array([ 0.+0.j, -1.+0.j]),
+ array([ 0.+0.j, -1.+0.j]),
+ array([0.-0.70710678j, 0.-0.70710678j]),
+ array([1.+0.j, 0.+0.j])]</pre></div></figure>
+<nav class="suite" aria-label="Chapitres voisins"><a class="precedent" href="06-premier-modele-a-un-qubit.html"><span>← Étape 06</span>Premier modèle à un seul qubit</a><a class="suivant" href="08-les-portes-entremelees.html"><span>Étape 08 →</span>Les portes entremêlées</a></nav>
+</main></div>
+<footer class="pied-page"><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
+<script src="../assets/coloration.js?v=202611291432"></script>
+<script src="../assets/python.js?v=202611291432"></script>
+<script src="../assets/cours.js?v=202611291432"></script>
+</body>
+</html>

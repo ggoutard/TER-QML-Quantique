@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L&#x27;encodage des données · TER QML</title>
+<meta name="description" content="Faire entrer une donnée classique dans un qubit : la porte d&#x27;encodage G(x), construite à partir d&#x27;un hamiltonien, puis les portes entraînables W, essayées sur le jeu des chiffres manuscrits.">
+<meta name="theme-color" content="#0B1224">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=202611291432">
+<link rel="stylesheet" href="../assets/page.css?v=202611291432">
+<script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,packages:{"[+]":["braket"]}},loader:{load:["[tex]/braket"]},options:{ignoreHtmlClass:"tex2jax_ignore"},chtml:{scale:0.98}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html" aria-current="page">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a></nav></header>
+<section class="tete"><div class="tete__tache" aria-hidden="true"></div><div class="tete__in">
+<span class="tete__k">Étape 03 / 12 · Partie II · De l&#x27;encodage à Fourier</span>
+<h1>L&#x27;encodage des données</h1><p>Faire entrer une donnée classique dans un qubit : la porte d&#x27;encodage G(x), construite à partir d&#x27;un hamiltonien, puis les portes entraînables W, essayées sur le jeu des chiffres manuscrits.</p></div></section>
+<div class="chap">
+<details class="sommaire" open><summary>Les 12 étapes</summary><nav aria-label="Étapes du cours"><ol><li><a href="01-le-qubit.html"><b>01</b>Le qubit</a></li><li><a href="02-les-portes-quantiques.html"><b>02</b>Les portes quantiques</a></li><li><a href="03-l-encodage-des-donnees.html" aria-current="page"><b>03</b>L&#x27;encodage des données</a></li><li><a href="04-la-serie-de-fourier.html"><b>04</b>La série de Fourier</a></li><li><a href="05-la-serie-de-fourier-quantique.html"><b>05</b>De l&#x27;encodage quantique à la série de Fourier quantique</a></li><li><a href="06-premier-modele-a-un-qubit.html"><b>06</b>Premier modèle à un seul qubit</a></li><li><a href="07-les-circuits-quantiques.html"><b>07</b>Les circuits quantiques</a></li><li><a href="08-les-portes-entremelees.html"><b>08</b>Les portes entremêlées</a></li><li><a href="09-le-modele-d-approximation.html"><b>09</b>Le modèle d&#x27;approximation quantique</a></li><li><a href="10-l-expressivite.html"><b>10</b>L&#x27;expressivité des modèles quantiques</a></li><li><a href="11-l-ansatz.html"><b>11</b>L&#x27;ansatz</a></li><li><a href="12-vers-le-deep-learning.html"><b>12</b>Vers le deep learning</a></li></ol></nav></details>
+<main id="contenu" class="nb">
+<div class="md"><p>Pour entrer les données dans un circuit quantique, on pose l'expression suivante, provenant de notre article de référence :</p>
+<p>$$ U(x) = W^{(2)} G(x) W^{(1)} $$</p>
+<p>Cette expression ne dispose pas de référence connue sur le web ; néanmoins, elle est typique de ce qui se fait en matière d'encodage de données dans le domaine quantique.</p>
+<p>Pour plus de détails, nous allons décomposer cette expression en deux étapes.</p>
+</div>
+<div class="md"><h2 id="L'Expression-G(x)">L'Expression G(x)</h2>
+</div>
+<div class="md"><p>Dans l'article support de cette étude, la porte encodeuse de données est assurée par cette expression :</p>
+<p>$$
+G(x) = e^{ixH}
+$$</p>
+<ul>
+<li><em>i</em> : valeur irréelle telle que $ i^2 = -1 $</li>
+<li><em>x</em> : ce sont les données à encoder</li>
+<li><em>H</em> : l'opérateur Hamiltonien, choisi de manière arbitraire</li>
+</ul>
+<p>D'après le <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://hillside.net/plop/2020/papers/proceedings/papers/02-weigold.pdf">document</a>, cet encodage nous garantit une évolution unitaire. Elle est primordiale pour notre simulation quantique.</p>
+<p>Lorsque l'on effectue des opérations, l'évolution unitaire conserve la norme de l'état, qui reste exactement égale à 1 : les probabilités restent entre 0 et 1 et leur somme vaut toujours 1, ce qui garantit la stabilité des calculs.</p>
+<p>On respecte la normalisation grâce à <em>H</em>, qui dépend des portes quantiques et repose elle-même sur cette normalisation. Nous détaillerons ensuite la représentation de <em>H</em>.</p>
+<p>Cette équation trouve ses origines dans <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://math.univ-lyon1.fr/~aubrun/enseignement/operateurs/cours.pdf">la théorie des opérateurs</a>. Nous ne détaillerons pas ici cette théorie.</p>
+<p>On reste dans le cadre de la transformation unitaire : on modifie l'état d'un seul qubit et on respecte les règles fondamentales de la mécanique quantique en conservant la norme entre 0 et 1.</p>
+</div>
+<div class="md"><h3 id="Les-Caract%C3%A9ristiques">Les Caractéristiques</h3>
+</div>
+<div class="md"><p>Comme on l'a déjà dit, les caractéristiques sont représentées par la variable (<em>x</em>) dans notre fonction d'encodage.<br>
+On sait que $ x \in \mathbb{R} $.</p>
+<p>D'un point de vue mathématique, (<em>x</em>) est un vecteur de caractéristiques réelles.</p>
+<p>$$ x = \begin{bmatrix} x_1, &amp; x_2, &amp; x_3, &amp; \dots &amp; x_n  \end{bmatrix} $$</p>
+<p>En programmation, on pourrait représenter (<em>x</em>), les <em>input features</em>, par :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[1]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+
+input_feature =  <span class="py-b">np</span>.array([<span class="py-n">1</span>,<span class="py-n">2</span>,<span class="py-n">3</span>])</code></pre></figure>
+<div class="md"><h3 id="L'op%C3%A9rateur-Hamiltonien-(H)">L'opérateur Hamiltonien (H)</h3>
+</div>
+<div class="md"><p>L'opérateur Hamiltonien est <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://docs.pennylane.ai/en/stable/code/api/pennylane.Hamiltonian.html">une combinaison linéaire</a> simple des portes quantiques que l'on applique sur un seul qubit.</p>
+<p>D'après notre article, on définit <em>H</em> de la manière suivante :</p>
+<p>$$ H = \gamma \sigma $$</p>
+<p>avec  $\ \ \  \sigma \in \{\sigma_x, \sigma_y, \sigma_z\}\ \ \ \ \  $  et  $ \ \ \ \ \  \gamma = \frac{1}{2} \ \ \ \ \  $</p>
+<p>Si vous lisez l'article (p4-(<em>)13), on retrouve un *gamma</em> défini arbitrairement à 0.5. Ce n'est pas un facteur de perte d'énergie : ce ½ vient de l'écriture des rotations, $e^{-i\frac{\theta}{2}\sigma}$, et donne au générateur $H$ les valeurs propres $\pm\frac{1}{2}$.</p>
+<p>En règle générale, le qubit est défini sur les opérations de <em>Sigma</em>, les opérations <em>Pauli-x, y et z</em>, qui sont ni plus ni moins que des produits de matrices hermitiennes.</p>
+<p>On retient que l'opérateur Hamiltonien est défini sur une décomposition arbitraire de <em>sigma</em>, d'opérations sur le qubit, les portes.</p>
+<p>Comme le fait PennyLane <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://docs.pennylane.ai/en/stable/code/api/pennylane.Hamiltonian.html">ici</a>, <em>H</em> se représente de la manière suivante :</p>
+<p>$$ H = \sum_{k=0}^{N-1} c_k O_k $$</p>
+<p>$c_k$ : Étant les coefficients multiplicateurs des opérations de rotation<br>
+$O_k$ : Les opérations à appliquer sur le qubit</p>
+<p>Comme nous avons un seul opérateur :</p>
+<p>$$ H =  k_{1} O_1  $$</p>
+<p>Et que notre constante <em>gamma</em> est fixée à 0.5 :</p>
+<p>$$ \gamma  = k_{1} = 0.5  $$</p>
+<p>$$ H = \frac{1}{2} \ (X \mid Y \mid Z) $$</p>
+<p>$$ H = \frac{1}{2}O_1 \quad \text{avec} \quad O_{1} \in \{X, Y, Z\}  $$</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[2]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> source.quantum_doors <span class="py-k">import</span> *
+
+<span class="py-k">class</span> <span class="py-f">Pauli</span>:
+    X = quantum_door.X
+    Y = quantum_door.Y
+    Z = quantum_door.Z
+
+<span class="py-c"># Définition de la fonction Hamiltonian</span>
+
+<span class="py-k">def</span> <span class="py-f">Hamiltonian</span>(pauli):
+
+    <span class="py-c"># Liste des valeurs valides</span>
+    valid = [Pauli.X, Pauli.Y, Pauli.Z]
+
+    <span class="py-c"># Parcourt chaque valeur valide et on retourne la porte Pauli modifiée</span>
+    <span class="py-k">if</span> any(<span class="py-b">np</span>.array_equal(pauli, valid_pauli) <span class="py-k">for</span> valid_pauli <span class="py-k">in</span> valid):
+
+        <span class="py-k">return</span> (<span class="py-n">1</span>/<span class="py-n">2</span>) * pauli
+
+    <span class="py-k">else</span>:
+
+        <span class="py-c"># On lève une exception dans le cas contraire</span>
+        <span class="py-k">raise</span> ValueError(<span class="py-s">f"Erreur : {pauli} n'est pas un Pauli valide"</span>)</code></pre></figure>
+<div class="md"><h3 id="D%C3%A9finition-de-la-fonction-de-l'encodage-des-donn%C3%A9es">Définition de la fonction de l'encodage des données</h3>
+</div>
+<div class="md"><p>Avec cette nouvelle définition de l'opérateur Hamiltonien, notre fonction d'encodage devient :</p>
+<p>$$e^{ix\frac{1}{2}O_1}$$</p>
+<p>soit</p>
+<p>$$e^{i\frac{x}{2}O_1}$$</p>
+<p>Avec cette nouvelle équation, on peut faire le lien avec l’opérateur de rotation de spin :</p>
+<p>$$\mathrm{D}(y, t) = \exp \left( -i\frac{t}{2} \sigma_y \right)$$</p>
+<p>$ y $ : une variable désignant une porte de Pauli, $ y \in \{X, Y, Z\} $<br>
+$ t $ : étant les <em>input features</em>, notre $ x $</p>
+<p>C'est ni plus ni moins que l'expression des opérateurs de rotation $Rx$, $Ry$, $Rz$, liés à $H$ dans notre cas.</p>
+<p>On la représente sous forme matricielle avec :
+$$
+   D(y,t)=\begin{pmatrix} \cos\left(\frac{t}{2}\right) &amp; -\sin\left(\frac{t}{2}\right) \\ \sin\left(\frac{t}{2}\right) &amp; \cos\left(\frac{t}{2}\right) \end{pmatrix} \times y
+$$</p>
+<p>Pour en savoir plus sur les rotations de spin et les matrices de Pauli, consultez <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://en.wikipedia.org/wiki/Pauli_matrices">cet article sur Wikipedia</a>.</p>
+<p>Nous la programmons de la manière suivante :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[3]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">import</span> numpy <span class="py-k">as</span> <span class="py-b">np</span>
+<span class="py-k">from</span> scipy.linalg <span class="py-k">import</span> expm <span class="py-k">as</span> exp
+
+<span class="py-c"># On définit la fonction de la porte d'encodage G(x)</span>
+
+<span class="py-k">def</span> <span class="py-f">G</span>(qubit, x, pauli_operator=Pauli.X):
+
+    <span class="py-c"># On construit la porte Hamiltonienne</span>
+
+    H = Hamiltonian(pauli_operator)
+
+    encoded_matrix = <span class="py-b">np</span>.eye(<span class="py-n">2</span>, dtype=complex)  <span class="py-c"># Matrice identité 2x2</span>
+    encoded_matrix = encoded_matrix @ exp(<span class="py-n">1j</span> * x * H)
+
+    <span class="py-k">return</span> encoded_matrix @ qubit</code></pre></figure>
+<div class="md"><h2 id="L'ajout-des-portes-W">L'ajout des portes W</h2>
+</div>
+<div class="md"><p>D'après l'expression d'encodage générale :</p>
+<p>$$
+U(x) = W^{(2)} G(x) W^{(1)}
+$$</p>
+<blockquote>
+<p>"coefficients cω are determined by the arbitrary gates W(1) ...W(L+1)" - Page 4 sous la mention 11</p>
+</blockquote>
+<p>On définit les valeurs <em>W</em> comme une porte arbitraire. Cette argumentation repose sur ce <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://github.com/XanaduAI/expressive_power_of_quantum_models/blob/master/tutorial_expressivity_fourier_series.ipynb">document</a> :</p>
+<p>On définit la porte de rotation <em>W</em> comme une porte de rotation <em>R</em> d'après <!---# 🔗 Ajout d'un lien avec ouverture dans un nouvel onglet (target="_blank")
+# Cette sortie permet d'accéder à une ressource externe sans quitter le notebook,
+# améliorant ainsi l'expérience utilisateur et la fluidité de navigation.
+!--><a target="_blank" href="https://docs.pennylane.ai/en/stable/code/api/pennylane.Rot.html">PennyLane</a> :</p>
+<p>$$
+R(ϕ, θ, ω) = RZ(ω)\  RY(θ)\  RZ(ϕ) = 
+\begin{pmatrix} 
+e^{iϕ} \cos\left(\frac{\theta}{2}\right) &amp; -e^{iω} \sin\left(\frac{\theta}{2}\right)  \\ 
+e^{-iω} \sin\left(\frac{\theta}{2}\right) &amp; e^{-iϕ} \cos\left(\frac{\theta}{2}\right) 
+\end{pmatrix}
+$$</p>
+<p>La porte <em>R</em> est une combinaison de trois portes de rotation qui expriment une rotation arbitraire selon l'encodage que l'on souhaite mettre dans le code, où <em>ϕ</em> (<em>phi</em>), <em>θ</em> (<em>theta</em>) et <em>ω</em> (<em>omega</em>) sont les angles de rotation des qubits.</p>
+<p>Généralement, les portes <em>R</em> prennent un <em>wire</em>, mais comme dans le code de configuration, nous passons cette étape pour éviter du code inutile.</p>
+<p>On définit les portes <em>W</em> en Python de cette manière :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[4]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition de la porte R</span>
+
+<span class="py-k">def</span> <span class="py-f">R</span>(qubit, phi, theta, omega):
+    new_qubit = quantum_door.RZ(qubit, omega)
+    new_qubit = quantum_door.RY(new_qubit, theta)
+    <span class="py-k">return</span> quantum_door.RZ(new_qubit, phi)
+
+<span class="py-c"># Définition de la porte W</span>
+
+<span class="py-k">def</span> <span class="py-f">W</span>(qubit, theta):
+    <span class="py-k">return</span> R(qubit, theta[<span class="py-n">0</span>], theta[<span class="py-n">1</span>], theta[<span class="py-n">2</span>])</code></pre></figure>
+<div class="md"><p>Et la fonction générale d'encodage U(X) :</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[5]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-c"># Définition de U</span>
+
+<span class="py-k">def</span> <span class="py-f">U</span>(qubit, weights, X=<span class="py-k">None</span>):
+
+    <span class="py-c"># On définit les portes W selon les paramètres arbitraires</span>
+
+    <span class="py-k">for</span> theta <span class="py-k">in</span> weights:
+
+        <span class="py-k">for</span> x <span class="py-k">in</span> X :
+            qubit = W(qubit, theta)
+            qubit = G(qubit, x)
+
+    qubit = W(qubit, weights[-<span class="py-n">1</span>])
+
+    <span class="py-c"># On applique la fonction U</span>
+
+    <span class="py-k">return</span> qubit</code></pre></figure>
+<div class="md"><h3 id="Exemple-d'utilisation-de-la-fonction-d'encodage">Exemple d'utilisation de la fonction d'encodage</h3>
+</div>
+<div class="md"><p>Nous allons utiliser l'encodage d'une image du numéro du dataset connu de digits dans la bibliothèque de Scikit-learn.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[6]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre><code><span class="py-k">from</span> sklearn.datasets <span class="py-k">import</span> load_digits
+<span class="py-k">import</span> matplotlib.pyplot <span class="py-k">as</span> <span class="py-b">plt</span>
+
+<span class="py-c"># On charge le dataset des digits</span>
+digits = load_digits()
+
+<span class="py-c"># On prend la première image que l'on convertit en matrice carrée</span>
+image = <span class="py-b">np</span>.array(digits.data[<span class="py-n">0</span>]).reshape(<span class="py-n">8</span>, <span class="py-n">8</span>)
+
+<span class="py-c"># On l'affiche</span>
+<span class="py-b">print</span>(<span class="py-s">"Image à encoder :"</span>)
+<span class="py-b">plt</span>.imshow(image, cmap=<span class="py-s">"gray"</span>, interpolation=<span class="py-s">"nearest"</span>)
+<span class="py-b">plt</span>.show()</code></pre><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>Image à encoder :</pre><figure><img src="img/03-01.webp" width="408" height="413" loading="lazy" alt="Graphique produit par la cellule 6"></figure></div></figure>
+<div class="md"><p>Maintenant que nous avons l'image, on va l'encoder en définissant un qubit en position fondamentale $|0\rangle$.</p>
+<p>Dans tout processus d'encodage quantique ou de deep learning quantique, les qubits seront initialisés de cette manière. Elles servent de point initial, comme pour le bit classique avec une valeur à 0.</p>
+</div>
+<figure class="cellule tex2jax_ignore"><div class="cellule__barre"><span>Entrée <em>[7]</em> · python</span><button type="button" class="cellule__copier">Copier</button></div><pre class="replie"><code><span class="py-k">from</span> source.quantum_utils <span class="py-k">import</span> *
+<span class="py-k">from</span> source.qubit_3D_simulation <span class="py-k">import</span> *
+
+<span class="py-c"># On initialise le qubit en position fondamentale</span>
+
+alpha = <span class="py-n">1</span>
+beta = <span class="py-n">0</span>
+
+qubit_fondamental = <span class="py-b">np</span>.array([alpha, beta])
+
+<span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit avant l'encodage : "</span>)
+quantum.show(qubit_fondamental)
+
+<span class="py-c"># On extrait les features de l'image de manière très simple, en calculant la variance sur une redimension en 2 colonnes de l'image</span>
+
+input_features = image.reshape(-<span class="py-n">1</span>, <span class="py-n">1</span>)
+
+weights = <span class="py-n">2</span> * <span class="py-b">np</span>.pi * <span class="py-b">np</span>.random.random(size=(<span class="py-n">2</span>, <span class="py-n">3</span>))
+<span class="py-c"># On définit la porte sur les features extraites avec une rotation arbitraire X</span>
+
+new_qubit = U(qubit_fondamental, weights, input_features)
+
+<span class="py-c"># On fait un produit scalaire de la nouvelle porte sur le qubit en état fondamental</span>
+
+<span class="py-b">print</span>(<span class="py-s">"\nÉtat du qubit après l'encodage : "</span>)
+quantum.show(new_qubit)
+
+plot_combined_snapshots(qubit_fondamental, new_qubit,
+                        <span class="py-s">"Diagrammes combinés des orientations des états du qubit"</span>)</code></pre><button type="button" class="cellule__plus" aria-expanded="false">Afficher tout le code</button><div class="sortie"><span class="sortie__k">Sortie du notebook</span><pre>État du qubit avant l'encodage : 
+[1 0]
+phi(0.0), theta(0.0)
+Probabilité d'avoir 0 : 100 %
+Probabilité d'avoir 1 : 0 %
+
+État du qubit après l'encodage : 
+[ 0.52756186-0.80109485j -0.28261444+0.00738932j]
+phi(178.50226854141064), theta(133.16545987982806)
+Probabilité d'avoir 0 : 92.00744744052305 %
+Probabilité d'avoir 1 : 7.992552559477358 %</pre><figure><img src="img/03-02.webp" width="1104" height="606" loading="lazy" alt="Graphique produit par la cellule 7"></figure></div></figure>
+<nav class="suite" aria-label="Chapitres voisins"><a class="precedent" href="02-les-portes-quantiques.html"><span>← Étape 02</span>Les portes quantiques</a><a class="suivant" href="04-la-serie-de-fourier.html"><span>Étape 04 →</span>La série de Fourier</a></nav>
+</main></div>
+<footer class="pied-page"><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
+<script src="../assets/coloration.js?v=202611291432"></script>
+<script src="../assets/python.js?v=202611291432"></script>
+<script src="../assets/cours.js?v=202611291432"></script>
+</body>
+</html>
