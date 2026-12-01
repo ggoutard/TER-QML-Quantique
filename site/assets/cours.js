@@ -54,7 +54,7 @@
     cellulesPy.forEach((c, k) => {
       const barre = c.querySelector(".cellule__barre"), pre = c.querySelector("pre"), code = pre.querySelector("code");
       const run = document.createElement("button"); run.type = "button"; run.className = "cellule__run"; run.textContent = "▶ Exécuter";
-      const ed = document.createElement("button"); ed.type = "button"; ed.className = "cellule__copier"; ed.textContent = "Éditeur ↗"; ed.title = "Bientôt disponible"; ed.disabled = true; ed.classList.add("est-bloque");
+      const ed = document.createElement("button"); ed.type = "button"; ed.className = "cellule__copier"; ed.textContent = "Éditeur ↗"; ed.title = "Ouvrir ce code dans l'éditeur";
       barre.insertBefore(run, barre.querySelector(".cellule__copier")); barre.append(ed);
       code.contentEditable = "plaintext-only"; if (code.contentEditable !== "plaintext-only") code.contentEditable = "true";
       code.spellcheck = false; code.setAttribute("autocapitalize", "off"); code.setAttribute("aria-label", `Code de la cellule ${k + 1}, modifiable`);
@@ -65,6 +65,10 @@
         if (e.key === "Tab") { e.preventDefault(); document.execCommand("insertText", false, "    "); }
       });
       run.addEventListener("click", () => executerCellule(c));
+      ed.addEventListener("click", () => {
+        try { localStorage.setItem("terqml-editeur-arrivee", code.textContent); } catch (e) { /* rien */ }
+        window.open(racine + "editeur/index.html#cellule", "terqml-editeur");
+      });
     });
     // bandeau en tête du chapitre
     const premier = cellulesPy[0], bandeau = document.createElement("div");

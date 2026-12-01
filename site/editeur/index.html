@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Éditeur Python · TER QML</title>
+<meta name="description" content="Éditeur Python dans le navigateur, avec NumPy, Matplotlib et la bibliothèque du cours calculée en C++.">
+<meta name="theme-color" content="#0B1224">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=202612011446">
+<link rel="stylesheet" href="../assets/page.css?v=202612011446">
+</head>
+<body class="ed-page">
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a><a href="../editeur/index.html" aria-current="page">Éditeur</a><a href="../qubo/index.html">Qubo</a></nav></header>
+<main id="contenu" class="ed">
+<div id="ed-charge" class="ed__charge" role="status" aria-live="polite">
+  <div class="ed__charge-carte">
+    <span class="ed__charge-k">Environnement Python local</span>
+    <strong id="ed-charge-etape">Initialisation de l'éditeur…</strong>
+    <div class="ed__charge-piste"><span id="ed-charge-barre" style="width:8%"></span></div>
+    <div class="ed__charge-meta"><span id="ed-charge-detail">Préparation de Pyodide (WebAssembly)…</span><span id="ed-charge-pct">8 %</span></div>
+    <button id="ed-charge-forcer" type="button" class="ed__btn" hidden>Continuer sans Python</button>
+  </div>
+</div>
+<div class="ed__outils">
+  <h1 class="ed__titre">Éditeur Python</h1>
+  <label class="sr" for="ed-exemples">Charger un exemple</label>
+  <select id="ed-exemples" disabled><option value="">Exemples…</option></select>
+  <button id="ed-raz" type="button" class="ed__btn" disabled>Réinitialiser</button>
+  <button id="ed-run" type="button" class="ed__btn ed__btn--run" disabled>▶ Exécuter</button>
+</div>
+<div class="ed__bascule" role="group" aria-label="Panneau affiché"><button id="ed-voir-code" type="button" class="ed__btn">Code</button><button id="ed-voir-sortie" type="button" class="ed__btn">Sortie</button></div>
+<div class="ed__corps" id="ed-corps">
+  <section class="ed__panneau ed__panneau--code" aria-label="Code">
+    <div class="ed__onglet">
+      <b id="ed-nom">main.py</b><span>· Python 3.12 · NumPy · bibliothèque du cours</span>
+      <input id="ed-fichier" type="file" accept=".py,.txt" hidden>
+      <button id="ed-ouvrir" type="button" class="ed__btn" title="Ouvrir un fichier .py depuis ta machine">Ouvrir</button>
+      <button id="ed-telecharger" type="button" class="ed__btn" title="Télécharger le script en .py">Télécharger</button>
+      <button id="ed-copier" type="button" class="ed__btn" title="Copier tout le code">Copier</button>
+    </div>
+    <div class="ed__zone"><div id="ed-num" class="ed__num" aria-hidden="true"><span>1</span></div>
+      <div class="ed__boite">
+        <div id="ed-ligne-active" class="ed__surligne ed__surligne--active" aria-hidden="true"></div>
+        <div id="ed-ligne-err" class="ed__surligne ed__surligne--err" aria-hidden="true" hidden></div>
+        <pre id="ed-calque" class="ed__calque" aria-hidden="true"><code></code></pre>
+        <textarea id="ed-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code Python"></textarea>
+      </div></div>
+  </section>
+  <div id="ed-sep" class="ed__sep" role="separator" aria-orientation="vertical" aria-label="Redimensionner les panneaux" tabindex="0" title="Glisser pour redimensionner · Double-clic pour réinitialiser"></div>
+  <section class="ed__panneau ed__panneau--sortie" aria-label="Sortie">
+    <div class="ed__onglet"><b>Sortie</b><button id="ed-effacer" type="button" class="ed__btn">Effacer</button></div>
+    <div id="ed-console" class="ed__console" aria-live="polite"></div>
+  </section>
+</div>
+<div class="ed__aide">
+  <span><kbd>Ctrl</kbd>+<kbd>Entrée</kbd> exécuter · <kbd>Ctrl</kbd>+<kbd>Espace</kbd> suggestions · <kbd>Tab</kbd>/<kbd>Maj</kbd>+<kbd>Tab</kbd> indenter · <kbd>Ctrl</kbd>+<kbd>/</kbd> commenter · Python local (Pyodide)</span>
+  <span id="ed-pos" class="ed__pos">Ln 1, Col 1</span>
+</div>
+<div class="ed__bas"><button id="ed-run-bas" type="button" class="ed__btn ed__btn--run">▶ Exécuter</button></div>
+</main>
+<footer class="pied-page" hidden><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
+<script src="../assets/coloration.js?v=202612011446"></script>
+<script src="../assets/python.js?v=202612011446"></script>
+<script src="../assets/editeur.js?v=202612011446"></script>
+</body>
+</html>

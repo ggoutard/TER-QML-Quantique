@@ -1,5 +1,6 @@
 // Qubo, l'assistant du cours : sa mascotte (SVG animé) et son chat.
-// Sur qubo/index.html : recherche BM25 dans assets/qubo-index.json (version publiée, sans modèle de langage).
+// Sur qubo/index.html : recherche BM25 dans assets/qubo-index.json + génération locale en WebGPU
+// par notre modèle ternaire 0,9B chirurgical (zéro serveur, zéro API) avec repli BM25 instantané si WebGPU absent.
 (() => {
   "use strict";
   const SCRIPT = document.currentScript, RACINE = new URL("..", SCRIPT.src).href;
@@ -80,29 +81,125 @@
     "toi moi te me tu je ton ta tes mon ma mes selon peux peut pourrais pourrait donner donne dis dit explique expliquer " +
     "veut dire quand alors bien tres tout tous chose truc forme sous expression").split(" "));
   const GRECS = { "α": " alpha ", "β": " beta ", "γ": " gamma ", "θ": " theta ", "φ": " phi ", "ψ": " psi ", "π": " pi ", "σ": " sigma ", "λ": " lambda ", "½": " 1/2 " };
-  const jetons = (t) => t.replace(/[αβγθφψπσλ½]/g, (c) => GRECS[c])
+  const jetonsBruts = (t) => t.replace(/[αβγθφψπσλ½]/g, (c) => GRECS[c])
     .replace(/\b(?:pas|non|plutot que)\s+(?:la\s+porte\s+)?[A-Za-z0-9_-]+/gi, " ")
     .replace(/(^|[^A-Za-z])([XYZHSTIWGL])(?![A-Za-z])/g, "$1 porte$2 ")
     .toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/)
-    .filter((w) => w.length > 1 && !MOTS_OUTILS.has(w))
-    .map((w) => (w.length > 4 ? w.replace(/(s|x)$/, "") : w));
+    .filter((w) => w.length > 1 && !MOTS_OUTILS.has(w));
+  const stem = (w) => (w.length > 4 && !/^porte[a-z]$/.test(w) ? w.replace(/(s|x)$/, "") : w);
+  const jetons = (t) => jetonsBruts(t).map(stem);
+
+  // Distance de Damerau-Levenshtein (gère insertions, suppressions, substitutions et inversions de lettres adjacentes)
+  function damerau(a, b, maxD = 2) {
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > maxD) return maxD + 1;
+    const dp = Array.from({ length: la + 1 }, () => new Uint8Array(lb + 1));
+    for (let i = 0; i <= la; i++) dp[i][0] = i;
+    for (let j = 0; j <= lb; j++) dp[0][j] = j;
+    for (let i = 1; i <= la; i++) {
+      let rowMin = maxD + 1;
+      for (let j = 1; j <= lb; j++) {
+        const c = a[i - 1] === b[j - 1] ? 0 : 1;
+        let v = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + c);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          v = Math.min(v, dp[i - 2][j - 2] + 1);
+        }
+        dp[i][j] = v;
+        if (v < rowMin) rowMin = v;
+      }
+      if (rowMin > maxD) return maxD + 1;
+    }
+    return dp[la][lb];
+  }
 
   class BM25 {
     constructor(p, k1 = 1.2, b = 0.75) {
       this.p = p; this.k1 = k1; this.b = b;
+      this.secJetons = p.map((x) => [...new Set(jetons(x.section || ""))]);
       this.tf = p.map((x) => { const m = new Map(); for (const w of jetons(`${x.section} ${x.section} ${x.section} ${x.titre} ${x.texte}`)) m.set(w, (m.get(w) || 0) + 1); return m; });
       this.len = this.tf.map((m) => [...m.values()].reduce((a, c) => a + c, 0));
       this.moy = this.len.reduce((a, c) => a + c, 0) / this.len.length;
       this.df = new Map(); for (const m of this.tf) for (const w of m.keys()) this.df.set(w, (this.df.get(w) || 0) + 1);
+      // Ne pas laisser une coquille d'identifiant Python (ex. fourrier) bloquer la correction orthographique vers le cours
+      this.dfCours = new Map();
+      this.tf.forEach((m, i) => { if (p[i].kind !== "doc") for (const w of m.keys()) this.dfCours.set(w, (this.dfCours.get(w) || 0) + 1); });
+      this.vocab = [...this.df.keys()].filter((w) => w.length >= 4);
     }
     idf(w) { const N = this.p.length, d = this.df.get(w) || 0; return Math.log(1 + (N - d + 0.5) / (d + 0.5)); }
+    corrigerJeton(brut, prefereDoc = false) {
+      const st = stem(brut);
+      if (prefereDoc ? this.df.has(st) : this.dfCours.has(st)) return st;
+      if (brut.length < 4) return st;
+      const maxD = brut.length >= 5 ? 2 : 1;
+      let best = st, bestD = maxD + 1, bestScore = -1;
+      for (const cand of this.vocab) {
+        if (!prefereDoc && !this.dfCours.has(cand)) continue;
+        const d = Math.min(damerau(brut, cand, maxD), damerau(st, cand, maxD));
+        if (d > maxD) continue;
+        if (d === 2 && cand[0] !== brut[0]) continue;
+        const pref = (cand[0] === brut[0] ? 2 : 0) + (cand.slice(0, 2) === brut.slice(0, 2) ? 3 : 0);
+        const dom = DOMAINE.has(cand) ? 5 : 0;
+        const sc = dom + pref + Math.min(this.df.get(cand) || 0, 20) * 0.05;
+        if (d < bestD || (d === bestD && sc > bestScore)) {
+          best = cand; bestD = d; bestScore = sc;
+        }
+      }
+      return best;
+    }
+    jetonsCorriges(q) {
+      const pd = DOC_INTENT_RE.test(q);
+      return [...new Set(jetonsBruts(q).map((w) => this.corrigerJeton(w, pd)))];
+    }
     chercher(q, k = 4) {
-      const qs = [...new Set(jetons(q))];
-      return this.tf.map((m, i) => {
+      const qs = this.jetonsCorriges(q);
+      const qSet = new Set(qs);
+      const veutDoc = DOC_INTENT_RE.test(q);
+      // Termes métier/sujet de la question (hors mots génériques "python", "code", "appliquer", "porte"…)
+      const MOTS_INTENT_DOC = new Set(["python", "code", "coder", "fonction", "methode", "classe", "doc", "documentation", "bibliotheque", "api", "importer", "import", "signature", "parametre", "exemple", "executable", "appliquer", "utiliser", "porte", "portes", "stp", "peux", "comment", "montre", "donne", "ecris"]);
+      const sujetQ = qs.filter((w) => !MOTS_INTENT_DOC.has(w) && w.length >= 2);
+      const all = this.tf.map((m, i) => {
         let s = 0;
         for (const w of qs) { const f = m.get(w); if (f) s += this.idf(w) * f * (this.k1 + 1) / (f + this.k1 * (1 - this.b + this.b * this.len[i] / this.moy)); }
-        return { score: s, _p: this.p[i], ...this.p[i] };
-      }).sort((a, b) => b.score - a.score).slice(0, k);
+        const sec = this.secJetons[i];
+        const estDoc = this.p[i].kind === "doc";
+        const aCode = !!this.p[i].code;
+        if (s > 0 && sec.length > 0 && (!estDoc || veutDoc) && sec.every((w) => qSet.has(w))) {
+          const spec = sec.reduce((acc, w) => acc + this.idf(w), 0);
+          s += 3.5 + spec * 1.4;
+        }
+        // Sur une fiche doc (ex. "quantum_door.Hadamard" ou "quantum_door.Pauli_X"), reconnaître le nom court après le point
+        if (s > 0 && estDoc && veutDoc) {
+          const nomCourt = (this.p[i].section || "").split(".").pop().replace(/^Classe\s+/i, "");
+          const courtJetons = jetonsBruts(nomCourt).filter((w) => w !== "get" && w !== "door" && w !== "torch");
+          const estPauliLettre = /^pauli_([xyz])$/i.exec(nomCourt);
+          if (courtJetons.length > 0 && courtJetons.every((w) => qSet.has(w))) {
+            const specC = courtJetons.reduce((acc, w) => acc + this.idf(w), 0);
+            s += 6.0 + specC * 1.8;
+          } else if (estPauliLettre && qSet.has("porte" + estPauliLettre[1].toLowerCase())) {
+            s += 7.5;
+          }
+          // Bonus si la fiche doc contient un exemple Python exécutable
+          if (aCode) s += 3.5;
+        }
+        if (s > 0) {
+          if (veutDoc && estDoc) s += 4.5;
+          else if (veutDoc && aCode) s += 2.0;
+          else if (!veutDoc && !estDoc) s += 3.5;
+        }
+        const matchSujet = sujetQ.length === 0 || sujetQ.some((w) => m.has(w));
+        return { score: s, _matchSujet: matchSujet, _p: this.p[i], ...this.p[i] };
+      }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score);
+      // Routage strict :
+      // - hors intention code/doc → privilégier les passages de cours
+      // - intention code/doc → privilégier les fiches doc (ou passages cours avec code) qui portent sur le sujet demandé
+      let filt = all;
+      if (!veutDoc && all.some((x) => x.kind !== "doc")) {
+        filt = all.filter((x) => x.kind !== "doc");
+      } else if (veutDoc) {
+        const docsSujet = all.filter((x) => (x.kind === "doc" || x.code) && x._matchSujet);
+        if (docsSujet.length) filt = docsSujet;
+      }
+      return filt.slice(0, k);
     }
   }
 
@@ -110,12 +207,21 @@
     .replace(/\\(alpha|beta|gamma|theta|phi|psi|pi|sigma|lambda)/g, (_, g) => ({ alpha: "α", beta: "β", gamma: "γ", theta: "θ", phi: "φ", psi: "ψ", pi: "π", sigma: "σ", lambda: "λ" })[g])
     .replace(/\\times/g, "×").replace(/\\(,|;|!|quad|qquad| )/g, " ").replace(/\\[a-zA-Z]+/g, "").replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
   const nomSection = (r) => { const l = lisible(r.section || ""); return l.length >= 3 ? l : r.titre; };
+  const libelleSource = (r) => (r.kind === "doc" ? `Doc · ${r.titre} · ${nomSection(r)}` : `Étape ${r.ch} · ${nomSection(r)}`);
+  const traceOutil = (r) => {
+    if (!r) return "";
+    const ico = r.kind === "doc" ? "Outil doc Python" : "Outil recherche cours";
+    const cible = r.kind === "doc" ? `${r.titre} → ${nomSection(r)}` : `Étape ${r.ch} → ${nomSection(r)}`;
+    return `<p class="qubo-msg__outil"><span>${ico}</span> · ${esc(cible)}</p>`;
+  };
+  const DOC_INTENT_RE = /\b(python|code|fonction|m[ée]thode|classe|doc(?:umentation)?|biblioth[èe]que|api|import(?:er)?|signature|param[èe]tre|quantum_door|quantum_circuit|quantum_entangling|quantum_model|quantum_encoding|quantum_fourier|add_door|apply_circuit|replace_values|clear_gates|pauli_[xyz])\b/i;
 
   const DOMAINE = new Set(jetons("qubit qubits porte portes cnot ccnot toffoli hadamard pauli swap cswap circuit circuits encodage données modèle modele " +
     "fourier série coefficient coefficients ansatz intrication intriqué superposition mesure amplitude amplitudes probabilité bloch sphère " +
     "rotation rotations phase gamma hamiltonien optimiseur adam gradient apprentissage entraînement expressivité fréquence fréquences " +
     "notebook notebooks article quantique quantiques numpy torch pytorch diabetes pca régression approximation fonction état états " +
-    "porteX porteY porteZ porteH porteS porteT"));
+    "porteX porteY porteZ porteH porteS porteT python code méthode classe documentation bibliothèque source quantum_door quantum_circuit " +
+    "quantum_entangling_gate quantum_model quantum_encoding add_door apply_circuit replace_values clear_gates pauli_x pauli_y pauli_z"));
 
   const SALUT_RE = /^\s*(salut|bonjour|bonsoir|coucou|hello|hey|yo|ça va|ca va|merci|qui es[- ]tu|tu es qui|aide|help)\b/i;
   const RELANCE_RE = /\b(sa|son|ses|elle|il|celle|celui|ça|ca|matrice|formule|équation|equation|exemple|détail|detail|plus|pareil|même)\b/i;
@@ -129,7 +235,7 @@
   function salutation(q) {
     if (!SALUT_RE.test(q) || q.length > 48) return null;
     if (/merci/i.test(q)) return "Avec plaisir ! Si tu as une autre question sur le cours TER-QML, je suis là.";
-    if (/qui es|tu es qui/i.test(q)) return "Je suis **Qubo**, l'assistant du cours TER-QML. Je retrouve dans les 12 étapes du cours le passage qui répond à ta question, je le cite et je t'emmène à la bonne étape.";
+    if (/qui es|tu es qui/i.test(q)) return "Je suis **Qubo**, l'assistant du cours TER-QML. Je combine une recherche dans les 12 étapes du cours avec un modèle de langage ternaire (K2-0.9B chirurgical, 387 Mo) qui tourne directement dans ton navigateur en WebGPU, sans aucun serveur.";
     return "Salut ! Pose-moi une question sur le cours TER-QML (portes X, Hadamard, CNOT, encodage, série de Fourier, ansatz…) : je m'appuie directement sur les passages du cours pour te répondre.";
   }
 
@@ -153,7 +259,7 @@
   }
 
   function passagesPour(q, contextePrecedent = "", derniereSection = null) {
-    const motsQ = [...new Set(jetons(q))];
+    const motsQ = index.jetonsCorriges(q);
     const aUnSujet = motsQ.some((w) => DOMAINE.has(w));
     const estRelance = !!contextePrecedent && (PRONOM_DEBUT_RE.test(q) || (!aUnSujet && RELANCE_RE.test(q)));
     const requete = estRelance ? `${contextePrecedent} ${q}` : q;
@@ -169,7 +275,7 @@
         if (p0) res.unshift({ score: (res[0]?.score || 2) + 0.1, _p: p0, ...p0 });
       }
     }
-    const mots = [...new Set(jetons(requete))], N = index.p.length;
+    const mots = index.jetonsCorriges(requete), N = index.p.length;
     const poids = (w) => (index.df.has(w) ? index.idf(w) : Math.log(1 + N));
     const total = mots.reduce((a, w) => a + poids(w), 0);
     const couvert = res.length ? mots.filter((w) => index.tf[index.p.indexOf(res[0]._p)]?.has(w)).reduce((a, w) => a + poids(w), 0) : 0;
@@ -201,15 +307,53 @@
     return { texte: extrait || lisible(best.texte).slice(0, 300) + "…", etape: best.ch, section: nomSection(best), sources };
   }
 
-  // Rendu sûr Markdown léger + préservation des blocs LaTeX ($...$ et $$...$$) pour MathJax
+  // Rendu sûr Markdown léger + blocs de code (avec bouton Éditeur) + préservation des blocs LaTeX ($...$, $$...$$, \(...\), \[...\]) pour MathJax
   const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const escAttr = (t) => esc(t).replace(/"/g, "&quot;");
+  const MATH_RE = /\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]+?\$/g;
+
   function nettoyerMath(m) {
     // Normalise les caractères Unicode des notebooks (∣, ⟨, ⟩) et échappe < > pour éviter toute balise HTML cassée
     return esc(m.replace(/∣/g, "|").replace(/⟨/g, "\\langle ").replace(/⟩/g, "\\rangle "));
   }
-  function rendreReponse(brut) {
+
+  // Noms de la bibliothèque du cours mis en valeur en menthe par coloration.js
+  if (typeof window !== "undefined") {
+    window.TERNoms = window.TERNoms || new Set();
+    ["source", "quantum_door", "quantum_circuit", "quantum_entangling_gate", "quantum_model", "quantum_encoding", "quatum_fourrier_serie", "quantum", "AdamOptimizer"].forEach((n) => window.TERNoms.add(n));
+  }
+
+  function blocCodeHtml(lang, code, enCours = false) {
+    const propre = code.replace(/^\n+|\n+$/g, "");
+    const estPy = !lang || /^(py|python)$/i.test(lang);
+    const btn = !enCours && estPy
+      ? `<button type="button" class="qubo-code__btn" data-qubo-editeur="${escAttr(propre + "\n")}">▶ Tester dans l'Éditeur</button>`
+      : "";
+    const cls = enCours ? "qubo-code qubo-code--cours tex2jax_ignore" : "qubo-code tex2jax_ignore";
+    const cur = enCours ? '<span class="qubo-curseur" aria-hidden="true"></span>' : "";
+    const rendu = estPy && typeof window !== "undefined" && typeof window.TERColorer === "function"
+      ? window.TERColorer(propre)
+      : esc(propre);
+    return `<div class="${cls}"><div class="qubo-code__tete"><span>${esc(lang || "python")}</span>${btn}</div><pre><code>${rendu}${cur}</code></pre></div>`;
+  }
+
+  function rendreReponse(brut, enCours = false) {
+    const codes = [];
+    let blocOuvert = false;
+    let s = (brut || "").replace(/```([a-zA-Z0-9_-]*)[ \t]*\n([\s\S]*?)```/g, (_, lang, code) => {
+      const id = codes.push(blocCodeHtml(lang, code, false)) - 1;
+      return `\n@@CODE${id}@@\n`;
+    });
+    // Pendant le streaming, rendre immédiatement un bloc ``` ouvert avant sa fermeture
+    if (enCours) {
+      s = s.replace(/```([a-zA-Z0-9_-]*)(?:\n([\s\S]*))?$/, (_, lang, code) => {
+        blocOuvert = true;
+        const id = codes.push(blocCodeHtml(lang, code || "", true)) - 1;
+        return `\n@@CODE${id}@@\n`;
+      });
+    }
     const maths = [];
-    let s = brut.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+?\$/g, (m) => {
+    s = s.replace(MATH_RE, (m) => {
       const id = maths.push(nettoyerMath(m)) - 1;
       return `@@MATH${id}@@`;
     });
@@ -230,6 +374,19 @@
     for (const raw of lignes) {
       const l = raw.trim();
       if (!l) { viderPara(); continue; }
+      const mCode = /^@@CODE(\d+)@@$/.exec(l);
+      if (mCode) {
+        viderPara(); viderListe();
+        blocs.push(codes[Number(mCode[1])]);
+        continue;
+      }
+      const mTitre = /^(#{1,4})\s+(.+)$/.exec(l);
+      if (mTitre) {
+        viderPara(); viderListe();
+        const tag = mTitre[1].length <= 2 ? "h3" : "h4";
+        blocs.push(`<${tag}>${inlineFmt(mTitre[2])}</${tag}>`);
+        continue;
+      }
       const mUl = /^[-*•]\s+(.+)$/.exec(l);
       const mOl = /^\d+[.)]\s+(.+)$/.exec(l);
       if (mUl || mOl) {
@@ -246,8 +403,35 @@
     viderPara();
     viderListe();
     let html = blocs.join("") || `<p>${inlineFmt(s)}</p>`;
+    if (enCours && !blocOuvert) {
+      const cur = '<span class="qubo-curseur" aria-hidden="true"></span>';
+      if (/<\/(p|li|h3|h4)>$/.test(html)) html = html.replace(/<\/(p|li|h3|h4)>$/, cur + "</$1>");
+      else html += cur;
+    }
     html = html.replace(/@@MATH(\d+)@@/g, (_, i) => maths[Number(i)]);
+    html = html.replace(/@@CODE(\d+)@@/g, (_, i) => codes[Number(i)]);
     return html;
+  }
+
+  async function typesetMath(el) {
+    if (!el) return;
+    try {
+      if (window.MathJax?.startup?.promise) await window.MathJax.startup.promise;
+      if (window.MathJax?.typesetClear) window.MathJax.typesetClear([el]);
+      if (window.MathJax?.typesetPromise) await window.MathJax.typesetPromise([el]);
+    } catch {}
+  }
+
+  function codeDeSection(best) {
+    if (!best || !index) return "";
+    if (best.code) return best.code;
+    const autre = index.p.find((p) => p.ch === best.ch && p.section === best.section && p.code);
+    return autre ? autre.code : "";
+  }
+
+  function ouvrirDansEditeur(code) {
+    try { localStorage.setItem("terqml-editeur-arrivee", code); } catch {}
+    window.open(new URL("editeur/index.html", RACINE).href, "_blank");
   }
 
   function nettoyerPassage(complet) {
@@ -258,9 +442,7 @@
 
   function blocCitation(best, complet, q) {
     if (!best || !complet) return "";
-    // Nettoie les amorces de code/démonstration en fin de passage
-    const propre = nettoyerPassage(complet);
-    // Choisit un extrait lisible (1 à 2 phrases les plus pertinentes autour de la question)
+    const propre = best.kind === "doc" ? complet.trim() : nettoyerPassage(complet);
     const qs = new Set(jetons(q || ""));
     const phrases = propre.split(/(?<=[.!?])\s+(?=[A-ZÉÈÀÂÊÎÔÛÇ$|])/).map((s) => s.trim()).filter((s) => s.length > 18);
     let extrait = propre;
@@ -275,9 +457,14 @@
     if (extrait.length > 340) extrait = extrait.slice(0, 320).replace(/\s\S*$/, "") + "…";
     const lien = new URL(best.lien, RACINE).href;
     const plusLong = propre.length > extrait.length + 40;
+    const codeEx = codeDeSection(best);
+    const lblLien = best.kind === "doc" ? "Ouvrir la doc →" : "Ouvrir l'étape →";
+    const btnEd = codeEx
+      ? `<button type="button" class="qubo-code__btn" data-qubo-editeur="${escAttr(codeEx)}">▶ Tester dans l'Éditeur</button>`
+      : "";
     return `<blockquote class="qubo-msg__cite">` +
-      `<div class="qubo-msg__cite-tete"><span>Extrait cité · Étape ${best.ch} · ${esc(nomSection(best))}</span>` +
-      `<a href="${lien}">Ouvrir l'étape →</a></div>` +
+      `<div class="qubo-msg__cite-tete"><span>Extrait cité · ${esc(libelleSource(best))}</span>` +
+      `<span class="qubo-msg__cite-actions">${btnEd}<a href="${lien}">${lblLien}</a></span></div>` +
       `<p class="qubo-msg__cite-txt">« ${rendreInline(extrait)} »</p>` +
       (plusLong ? `<details><summary>Lire tout le passage utilisé ▾</summary><div class="qubo-msg__cite-tout">${rendreReponse(propre)}</div></details>` : "") +
       `</blockquote>`;
@@ -285,7 +472,7 @@
 
   function rendreInline(brut) {
     const maths = [];
-    let s = brut.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+?\$/g, (m) => {
+    let s = brut.replace(MATH_RE, (m) => {
       // Dans l'extrait en citation inline, garde les formules courtes en inline si $$ sans matrice
       const inline = m.startsWith("$$") && !/\\begin\{/.test(m) ? `$${m.slice(2, -2).trim()}$` : m;
       const id = maths.push(nettoyerMath(inline)) - 1;
@@ -388,7 +575,7 @@
       vitesseAnneaux(chargeMasc, "reflechit");
 
       try {
-        throw new Error("modèle de langage absent de la version publiée");
+        llmMod = await import(new URL("qubo-llm.js?v=202612011425", SCRIPT.src).href);
         await llmMod.chargerModele({
           onProgress: (p) => {
             if (chatOuvert) return;
@@ -444,7 +631,7 @@
       }
     }
 
-    
+    btnLancer?.addEventListener("click", demarrerChargement);
     btnsBM25.forEach((b) => b.addEventListener("click", () => ouvrirChat(false)));
 
     let occupe = false, dernierSujet = "", derniereSection = null;
@@ -486,8 +673,12 @@
         let docs = "";
         if (recherche.res.length) {
           const p0 = recherche.res[0];
-          const complet = nettoyerPassage(texteSectionComplete(p0.ch, p0.section));
-          docs = `[Étape ${p0.ch} · ${nomSection(p0)}]\n${complet}`.slice(0, 2400);
+          const brut = texteSectionComplete(p0.ch, p0.section);
+          const veutCode = DOC_INTENT_RE.test(q);
+          const complet = p0.kind === "doc" ? brut : nettoyerPassage(brut);
+          const codeEx = codeDeSection(p0);
+          docs = `[${libelleSource(p0)}]\n${complet}` + (codeEx && (p0.kind === "doc" || veutCode) ? `\n\nExemple Python :\n\`\`\`python\n${codeEx.trim()}\n\`\`\`` : "");
+          docs = docs.slice(0, 2400);
         }
         const qPourModele = recherche.relance && derniereSection
           ? `(Sujet : ${nomSection(derniereSection)}) ${q}`
@@ -495,8 +686,22 @@
         const userPrompt = docs
           ? `Document :\n${docs}\n\nQuestion : ${qPourModele}`
           : `Document :\nAucun passage pertinent n'a été trouvé dans le cours TER-QML pour cette question.\n\nQuestion : ${qPourModele}`;
-        const entete = best ? `<p class="qubo-msg__ou">Étape ${best.ch} · ${esc(nomSection(best))}</p>` : "";
-        let premier = true;
+        const entete = best ? traceOutil(best) : "";
+        let premier = true, rafMd = 0, dernierCumul = "", mathEnCours = false, dernierMathT = 0, nbMathsRendus = 0;
+        const peindreFlux = () => {
+          rafMd = 0;
+          const coller = presDuBas();
+          d.innerHTML = entete + rendreReponse(dernierCumul, true);
+          if (coller) suivreBas(true);
+          const nMaths = (dernierCumul.match(MATH_RE) || []).length;
+          const t = performance.now();
+          if (nMaths > 0 && !mathEnCours && (nMaths > nbMathsRendus || t - dernierMathT > 420)) {
+            mathEnCours = true;
+            nbMathsRendus = nMaths;
+            dernierMathT = t;
+            typesetMath(d).finally(() => { mathEnCours = false; });
+          }
+        };
         try {
           const { texte, stats } = await llmMod.generer([
             { role: "system", content: SYS_RAG },
@@ -505,41 +710,43 @@
             maxTokens: 240,
             signal: ctrl.signal,
             onToken: (cumul) => {
-              const coller = presDuBas();
               if (premier) {
                 premier = false;
                 humeur("ecrit", "Qubo écrit…");
               }
-              d.innerHTML = entete + rendreReponse(cumul);
-              if (coller) suivreBas(true);
+              dernierCumul = cumul;
+              if (!rafMd) rafMd = requestAnimationFrame(peindreFlux);
             },
           });
+          if (rafMd) { cancelAnimationFrame(rafMd); rafMd = 0; }
           const collerFin = presDuBas();
           const estRefus = /ne précise pas|ne mentionne pas|ne contient pas|ne figure pas|aucune information/i.test(texte || "");
-          d.innerHTML = entete + rendreReponse(texte || "Le document ne précise pas cette information.");
+          d.innerHTML = entete + rendreReponse(texte || "Le document ne précise pas cette information.", false);
           if (best && !estRefus && docs) {
             const complet = texteSectionComplete(best.ch, best.section);
             d.insertAdjacentHTML("beforeend", blocCitation(best, complet, q));
           }
           const autresSources = recherche.sources.filter((x) => !best || x.lien !== best.lien);
           if (autresSources.length && !estRefus) {
-            d.insertAdjacentHTML("beforeend", `<ul class="qubo-msg__sources">${autresSources.map((x) => `<li><a href="${new URL(x.lien, RACINE).href}">Étape ${x.ch} · ${esc(nomSection(x))} →</a></li>`).join("")}</ul>`);
+            d.insertAdjacentHTML("beforeend", `<ul class="qubo-msg__sources">${autresSources.map((x) => `<li><a href="${new URL(x.lien, RACINE).href}">${esc(libelleSource(x))} →</a></li>`).join("")}</ul>`);
           }
           if (stats?.tokPerSec) {
             d.insertAdjacentHTML("beforeend", `<p class="qubo-msg__meta">${stats.tokPerSec.toFixed(1)} tok/s · local</p>`);
           }
-          if (window.MathJax?.typesetPromise) {
-            try { await window.MathJax.typesetPromise([d]); } catch {}
-          }
+          await typesetMath(d);
           if (collerFin) suivreBas(true);
         } catch (err) {
+          if (rafMd) { cancelAnimationFrame(rafMd); rafMd = 0; }
           if (ctrl?.signal?.aborted) {
+            if (dernierCumul) d.innerHTML = entete + rendreReponse(dernierCumul, false);
             d.insertAdjacentHTML("beforeend", '<p class="qubo-msg__meta">Génération interrompue.</p>');
+            await typesetMath(d);
           } else {
             console.error("[Qubo WebGPU] Erreur génération :", err);
             const r = repondreBM25(q, dernierSujet);
-            d.innerHTML = (r.etape ? `<p class="qubo-msg__ou">Étape ${r.etape} · ${esc(r.section)}</p>` : "") + rendreReponse(r.texte) +
+            d.innerHTML = (r.sources?.[0] ? traceOutil(r.sources[0]) : "") + rendreReponse(r.texte) +
               '<p class="qubo-msg__meta">Repli recherche directe.</p>';
+            await typesetMath(d);
           }
           suivreBas();
         }
@@ -548,35 +755,48 @@
         return;
       }
 
-      // ——— Chemin 2 : Repli BM25 instantané ———
-      await attendre(500);
+      // ——— Chemin 2 : Repli BM25 instantané avec aperçu Markdown dynamique ———
+      await attendre(350);
       const r = repondreBM25(q, dernierSujet);
       humeur("ecrit", "Qubo écrit…");
-      d.innerHTML = (r.etape ? `<p class="qubo-msg__ou">Étape ${r.etape} · ${esc(r.section)}</p>` : "") + "<p></p>";
-      const p = d.lastElementChild, mots = r.texte.split(/(\s+)/);
+      const bestBM0 = r.sources?.[0] || null;
+      const enteteBM = bestBM0 ? traceOutil(bestBM0) : "";
+      const mots = r.texte.split(/(\s+)/);
+      let cumulBM = "";
       for (let k = 0; k < mots.length; k++) {
         if (ctrl?.signal?.aborted) break;
         const coller = presDuBas();
-        p.textContent += mots[k];
-        if (coller) suivreBas(true);
-        if (/\S/.test(mots[k])) await attendre(18 + Math.random() * 25);
+        cumulBM += mots[k];
+        if (/\S/.test(mots[k]) || k === mots.length - 1) {
+          d.innerHTML = enteteBM + rendreReponse(cumulBM, true);
+          if (coller) suivreBas(true);
+          await attendre(16 + Math.random() * 20);
+        }
       }
+      d.innerHTML = enteteBM + rendreReponse(cumulBM || r.texte, false);
       if (r.sources.length) {
         const bestBM = r.sources[0];
         const completBM = texteSectionComplete(bestBM.ch, bestBM.section);
         d.insertAdjacentHTML("beforeend", blocCitation(bestBM, completBM, q));
         const autresBM = r.sources.slice(1);
-        if (autresBM.length) d.insertAdjacentHTML("beforeend", `<ul class="qubo-msg__sources">${autresBM.map((x) => `<li><a href="${new URL(x.lien, RACINE).href}">Étape ${x.ch} · ${esc(nomSection(x))} →</a></li>`).join("")}</ul>`);
-        if (window.MathJax?.typesetPromise) {
-          try { await window.MathJax.typesetPromise([d]); } catch {}
+        if (autresBM.length) {
+          d.insertAdjacentHTML("beforeend", `<ul class="qubo-msg__sources">${autresBM.map((x) => `<li><a href="${new URL(x.lien, RACINE).href}">${esc(libelleSource(x))} →</a></li>`).join("")}</ul>`);
         }
       }
+      await typesetMath(d);
       suivreBas();
       humeur("", "");
       occupe = false; ctrl = null; btnEnv.textContent = "Envoyer"; champ.focus();
     }
 
-    ["Que fait la porte X et quelle est sa matrice ?", "Quelle porte met un qubit en superposition ?", "Pourquoi γ vaut ½ ?", "Combien de qubits a le dernier ordinateur IBM ?"].forEach((t) => {
+    fil.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-qubo-editeur]");
+      if (!btn) return;
+      const code = btn.getAttribute("data-qubo-editeur");
+      if (code) ouvrirDansEditeur(code);
+    });
+
+    ["Que fait la porte X et quelle est sa matrice ?", "Comment utiliser quantum_circuit.add_door en Python ?", "Pourquoi γ vaut ½ ?", "Combien de qubits a le dernier ordinateur IBM ?"].forEach((t) => {
       const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => poser(t)); idees.append(b);
     });
     form.addEventListener("submit", (e) => {
@@ -586,7 +806,6 @@
     });
     charger();
     window.QuboChat = { poser, ouvrirChat, demarrerChargement };
-    ouvrirChat(false);   // version publiée : chat direct
   }
 
   window.Qubo = { repondre: async (q) => { await charger(); return repondreBM25(q); } };

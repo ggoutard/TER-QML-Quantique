@@ -273,7 +273,9 @@ a.carte--violet:hover { transform: translateY(-8px) rotate(-0.6deg); color: #FFF
 /* ——— Bandeau-citation : Pasteur ——— */
 .pasteur { position: relative; overflow: hidden; background: #0B1224; color: #FFFFFF; padding: 110px 32px; }
 .pasteur__in { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: center; }
-@media (min-width: 900px) { .pasteur__in { grid-template-columns: minmax(260px, 400px) minmax(0, 1fr); gap: 72px; } }
+@media (min-width: 900px) { .pasteur__in { grid-template-columns: minmax(260px, 400px) minmax(0, 1fr); gap: 72px; } .pasteur--inverse .pasteur__in { grid-template-columns: minmax(0, 1fr) minmax(260px, 400px); } }
+.pasteur--inverse .pasteur__anneau { right: auto; left: -26px; }
+@media (max-width: 760px) { .pasteur--inverse .pasteur__anneau { left: -10px; } }
 .pasteur__portrait { position: relative; margin: 0 auto; width: min(100%, 400px); }
 .pasteur__cadre { position: relative; aspect-ratio: 1; overflow: hidden; border: 4px solid #2EDDB0; animation: gMorph 14s ease-in-out infinite; }
 .pasteur__cadre img { width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.05); }
@@ -583,6 +585,15 @@ a.carte--violet:hover { transform: translateY(-8px) rotate(-0.6deg); color: #FFF
 .qubo-msg--qubo { align-self: flex-start; background: var(--card); border: 1px solid var(--line); color: var(--text); border-bottom-left-radius: 6px; }
 .qubo-msg--moi { align-self: flex-end; background: #5B2EE0; color: #FFFFFF; border-bottom-right-radius: 6px; }
 .qubo-msg__ou { font-family: var(--f-code); font-size: 12px; letter-spacing: 0.04em; color: var(--mint-text); }
+.qubo-msg__outil { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px !important; padding: 3px 10px; border-radius: 999px; background: rgba(46, 221, 176, 0.08); border: 1px solid rgba(46, 221, 176, 0.25); font-family: var(--f-code); font-size: 11.5px; color: #C5CBE0; }
+.qubo-msg__outil span { color: var(--mint-text); font-weight: 600; }
+.qubo-code { margin: 10px 0; border-radius: 12px; overflow: hidden; border: 1px solid #242B47; background: #080A12; }
+.qubo-code__tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; border-bottom: 1px solid #1E2338; background: #0F1430; font-family: var(--f-code); font-size: 11.5px; color: var(--muted); }
+.qubo-code pre { margin: 0; padding: 10px 12px; overflow-x: auto; font-family: var(--f-code); font-size: 12.5px; line-height: 1.5; color: #D7DEEA; }
+.qubo-code pre code { padding: 0; background: none; color: inherit; font-size: inherit; }
+.qubo-code__btn { padding: 3px 9px; border-radius: 8px; border: 1px solid rgba(46, 221, 176, 0.45); background: rgba(46, 221, 176, 0.12); color: #2EDDB0; font: 600 11.5px var(--f-code); cursor: pointer; white-space: nowrap; transition: background 0.15s, color 0.15s; }
+.qubo-code__btn:hover { background: #2EDDB0; color: #0B1224; }
+.qubo-msg__cite-actions { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .qubo-msg__cite { margin: 14px 0 0; padding: 11px 14px 11px 15px; border-left: 2.5px solid #2EDDB0; border-radius: 0 12px 12px 0; background: rgba(255,255,255,0.03); color: var(--muted); font-size: 13.5px; line-height: 1.55; }
 .qubo-msg__cite-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 5px; font-family: var(--f-code); font-size: 11px; letter-spacing: 0.04em; color: #A48BFF; }
 .qubo-msg__cite-tete a { color: var(--mint-text); text-decoration: none; white-space: nowrap; }
@@ -599,6 +610,12 @@ a.carte--violet:hover { transform: translateY(-8px) rotate(-0.6deg); color: #FFF
 .qubo-msg__points i { width: 7px; height: 7px; border-radius: 50%; background: #2EDDB0; animation: quboPoint 1s infinite ease-in-out; }
 .qubo-msg__points i:nth-child(2) { animation-delay: 0.15s; } .qubo-msg__points i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes quboPoint { 0%, 100% { transform: translateY(0); opacity: 0.5; } 50% { transform: translateY(-4px); opacity: 1; } }
+.qubo-msg h3, .qubo-msg h4 { margin: 12px 0 6px; font-family: var(--f-titre); font-weight: 700; color: var(--head); line-height: 1.25; }
+.qubo-msg h3 { font-size: 16.5px; } .qubo-msg h4 { font-size: 15px; color: #2EDDB0; }
+.qubo-msg h3:first-child, .qubo-msg h4:first-child { margin-top: 0; }
+.qubo-curseur { display: inline-block; width: 7px; height: 1em; margin-left: 3px; vertical-align: -2px; border-radius: 2px; background: #2EDDB0; animation: quboClignote 0.85s steps(2, start) infinite; }
+@keyframes quboClignote { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.12; } }
+.qubo-code--cours .qubo-code__tete::after { content: "écriture…"; font-size: 10.5px; color: #2EDDB0; opacity: 0.85; }
 .qc__idees { flex: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .qc__idees[hidden] { display: none; }
 .qc__idees button { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line2); background: var(--card); color: var(--head); font: 500 13.5px var(--f-corps); cursor: pointer; }
@@ -647,6 +664,3 @@ html, body { overflow-x: clip; }
   .pasteur { padding: 56px 16px; }
   .pied { padding: 36px 16px; }
 }
-
-/* publication : fonctions pas encore ouvertes */
-.est-bloque, .est-bloque:hover { opacity: .45; cursor: not-allowed; filter: grayscale(.35); transform: none; }

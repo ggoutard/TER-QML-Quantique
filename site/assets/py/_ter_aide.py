@@ -65,6 +65,30 @@ def _modules(paquet):
         return []
 
 
+def _rang(nom, debut):
+    """Classement insensible à la casse : 0 = préfixe exact, 1 = préfixe insensible, 2 = sous-chaîne (len>=2)."""
+    if not debut:
+        return 0
+    if nom.startswith(debut):
+        return 0
+    nl, dl = nom.lower(), debut.lower()
+    if nl.startswith(dl):
+        return 1
+    if len(dl) >= 2 and dl in nl:
+        return 2
+    return None
+
+
+def _filtrer(noms, debut):
+    trouves = []
+    for n in noms:
+        r = _rang(n, debut)
+        if r is not None:
+            trouves.append((r, n.lower(), n))
+    trouves.sort()
+    return [n for _, _, n in trouves]
+
+
 def completer(code, pos, glob):
     avant = code[:pos]
     ligne = avant.split("\n")[-1]
@@ -73,23 +97,25 @@ def completer(code, pos, glob):
     if m:
         chemin = m.group(1); paquet, _, debut = chemin.rpartition(".")
         noms = _modules(paquet) if paquet else sorted({x.name for x in pkgutil.iter_modules() if not x.name.startswith("_")} | {"source"})
-        return {"debut": len(avant) - len(debut), "liste": [{"nom": n, "genre": "module", "signature": (paquet + "." if paquet else "") + n, "doc": _doc(_sans_effet((paquet + "." if paquet else "") + n))} for n in noms if n.startswith(debut) and n not in _A_EFFETS][:60]}
+        candidats = [n for n in _filtrer(noms, debut) if n not in _A_EFFETS][:60]
+        return {"debut": len(avant) - len(debut), "liste": [{"nom": n, "genre": "module", "signature": (paquet + "." if paquet else "") + n, "doc": _doc(_sans_effet((paquet + "." if paquet else "") + n))} for n in candidats]}
     # « from module import nom »
     m = re.match(r"\s*from\s+([\w.]+)\s+import\s+(?:.*,\s*)?(\w*)$", ligne)
     if m:
         mod = _essai_import(m.group(1)); debut = m.group(2)
         if mod is None: return {"debut": pos, "liste": []}
-        noms = [n for n in dir(mod) if not n.startswith("_") and n.startswith(debut)]
-        return {"debut": pos - len(debut), "liste": [_entree(n, getattr(mod, n)) for n in noms][:60]}
+        noms = _filtrer([n for n in dir(mod) if not n.startswith("_")], debut)[:60]
+        return {"debut": pos - len(debut), "liste": [_entree(n, getattr(mod, n)) for n in noms]}
     # expression pointée : objet.attribut
     m = re.search(r"([A-Za-z_][\w]*(?:\.[A-Za-z_]\w*)*)\.(\w*)$", avant)
     ns = _espace(code, glob)
     if m:
         obj = _resoudre(m.group(1), ns); debut = m.group(2)
         if obj is None: return {"debut": pos, "liste": []}
-        noms = [n for n in dir(obj) if n.startswith(debut) and (debut.startswith("_") or not n.startswith("_"))]
+        pool = [n for n in dir(obj) if (debut.startswith("_") or not n.startswith("_"))]
+        noms = _filtrer(pool, debut)[:80]
         liste = []
-        for n in noms[:80]:
+        for n in noms:
             try: liste.append(_entree(n, getattr(obj, n)))
             except Exception: liste.append({"nom": n, "genre": "", "signature": n, "doc": ""})
         return {"debut": pos - len(debut), "liste": liste}
@@ -97,13 +123,19 @@ def completer(code, pos, glob):
     m = re.search(r"([A-Za-z_]\w*)$", avant)
     if not m: return {"debut": pos, "liste": []}
     debut = m.group(1)
-    vus, liste = set(), []
+    vus, items = set(), []
     for n, o in list(ns.items()) + [(k, getattr(builtins, k)) for k in dir(builtins)]:
-        if n.startswith(debut) and not n.startswith("_") and n not in vus and n != debut:
-            vus.add(n); liste.append(_entree(n, o))
-    liste += [{"nom": k, "genre": "mot-clé", "signature": k, "doc": ""} for k in _MOTS_CLES if k.startswith(debut) and k != debut]
-    liste.sort(key=lambda e: (e["genre"] == "mot-clé", e["nom"].lower()))
-    return {"debut": pos - len(debut), "liste": liste[:60]}
+        if not n.startswith("_") and n not in vus and n != debut:
+            r = _rang(n, debut)
+            if r is not None:
+                vus.add(n); items.append((r, False, n.lower(), _entree(n, o)))
+    for k in _MOTS_CLES:
+        if k != debut:
+            r = _rang(k, debut)
+            if r is not None:
+                items.append((r, True, k.lower(), {"nom": k, "genre": "mot-clé", "signature": k, "doc": ""}))
+    items.sort(key=lambda t: (t[0], t[1], t[2]))
+    return {"debut": pos - len(debut), "liste": [e for _, _, _, e in items[:60]]}
 
 
 # Modules qui agissent dès leur import (antigravity ouvre xkcd, this imprime le Zen) : jamais proposés ni importés.

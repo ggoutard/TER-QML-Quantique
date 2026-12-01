@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "file": "k2_09b_chirurgical_385.gguf",
+  "totalBytes": 386888224,
+  "chunkBytes": 83886080,
+  "sha256": "557314786be81b33832dca7627a336d38b7c4b62fae01c01d702654558fcea07",
+  "parts": [
+    {
+      "file": "k2_09b_chirurgical_385.gguf.part00",
+      "bytes": 83886080
+    },
+    {
+      "file": "k2_09b_chirurgical_385.gguf.part01",
+      "bytes": 83886080
+    },
+    {
+      "file": "k2_09b_chirurgical_385.gguf.part02",
+      "bytes": 83886080
+    },
+    {
+      "file": "k2_09b_chirurgical_385.gguf.part03",
+      "bytes": 83886080
+    },
+    {
+      "file": "k2_09b_chirurgical_385.gguf.part04",
+      "bytes": 51343904
+    }
+  ]
+}

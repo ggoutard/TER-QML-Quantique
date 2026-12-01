@@ -10,12 +10,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=202611292030">
-<link rel="stylesheet" href="../assets/page.css?v=202611292030">
+<link rel="stylesheet" href="../assets/site.css?v=202612011440">
+<link rel="stylesheet" href="../assets/page.css?v=202612011440">
 </head>
 <body>
 <a class="evitement" href="#contenu">Aller au contenu</a>
-<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html" aria-current="page">Créer sa simulation</a></nav></header>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html" aria-current="page">Créer sa simulation</a><a href="../editeur/index.html">Éditeur</a><a href="../qubo/index.html">Qubo</a></nav></header>
 <section class="tete"><div class="tete__tache" aria-hidden="true"></div><div class="tete__tache tete__tache--menthe" aria-hidden="true"></div><div class="tete__in"><span class="tete__k">Créer sa simulation · cours</span><h1>Construis ton propre simulateur quantique.</h1><p>Un cours pas à pas pour écrire un simulateur quantique théorique en Python : la classe Qubit, le dictionnaire de portes, la syntaxe, puis l'orchestration du circuit.</p></div></section><div class="chap"><details class="sommaire" open><summary>Les parties</summary><nav aria-label="Parties du cours"><ol><li><a href="#introduction"><b>I</b>Pourquoi faire une simulation quantique ?</a></li><li><a href="#chapitre-1"><b>1</b>Concevoir une simulation quantique</a></li><li><a href="#chapitre-2"><b>2</b>Le Qubit et les Portes Quantiques</a></li><li><a href="#chapitre-3"><b>3</b>De l’instruction arithmétique à la syntaxe formelle</a></li><li><a href="#chapitre-4"><b>4</b>Une simulation évolutive</a></li><li><a href="#chapitre-final"><b>F</b>Orchestration de la simulation quantique</a></li><li><a href="#conclusion"><b>C</b>La fin d’un voyage quantique</a></li></ol></nav></details><main id="contenu" class="nb"><div class="md">
   <h3>Objectif du cours</h3>
 
@@ -39,13 +39,21 @@
   <p>Le travail d’un développeur est comme un sculpteur, il ne taille pas la pierre, mais il façonne l’invisible. Il donne vie au minéral comme le développeur insuffle une étincelle à l’ordinateur. C’est un orfèvre, qui cisèle des circuits logiques avec la précision d’un maître-joaillier.
 
 En entreprenant une simulation quantique from scratch, le développeur endosse le rôle d’alchimiste moderne. 
-Il part de rien : de la définition des qubits jusqu’à l’assemblage des portes quantiques, chaque ligne de code devient un fil d’or reliant la théorie à la réalité numérique. Cette démarche minutieuse livre une compréhension profonde des phénomènes de superposition et d’intrication, loin de l’abstraction des bibliothèques toutes faites.</p><p>Et surtout, retenez ceci : maîtriser un simulateur quantique est la preuve ultime de votre agilité algorithmique. Et pour emprunter les mots de Richard Feynman :
-Comme le disait Feynman :</p><blockquote class="animated-quote"> « <a href="https://echosciences.nouvelle-aquitaine.science/articles/la-mecanique-quantique" target="_blank" rel="noopener">
-   Si vous croyez comprendre la mécanique quantique c’est que vous ne la comprenez pas</a> »   <a target="_blank" href="https://fr.wikipedia.org/wiki/Richard_Feynman">— Richard Feynman</a>  </blockquote>
-  
-  
-  
-    <p>Si tu fais cette simulation quantique, tu ne comprendras pas l’origine ; tu découvriras un horizon encore inconnu. Tu seras alors le pavise de l’omniscience, non plus un simple concepteur, mais un artisan de l’avenir.</p>
+Il part de rien : de la définition des qubits jusqu’à l’assemblage des portes quantiques, chaque ligne de code devient un fil d’or reliant la théorie à la réalité numérique. Cette démarche minutieuse livre une compréhension profonde des phénomènes de superposition et d’intrication, loin de l’abstraction des bibliothèques toutes faites.</p><p>Et surtout, retenez ceci : maîtriser un simulateur quantique est la preuve ultime de votre agilité algorithmique. Et pour emprunter les mots de Richard Feynman :</p>
+<!-- cr:feynman -->
+<div class="cr-feynman" aria-label="Citation de Richard Feynman">
+  <figure class="cr-feynman__portrait">
+    <div class="cr-feynman__cadre"><img src="../assets/img/feynman.webp" alt="Portrait photographique de Richard Feynman" loading="lazy" width="560" height="560"></div>
+    <span class="cr-feynman__anneau" aria-hidden="true"></span>
+    <figcaption>Portrait : <a href="https://commons.wikimedia.org/wiki/File:RichardFeynman-PaineMansionWoods1984_copyrightTamikoThiel_bw.jpg" target="_blank" rel="noopener">Tamiko Thiel · Wikimedia Commons</a></figcaption>
+  </figure>
+  <blockquote class="cr-feynman__cite">
+    <p>« <a href="https://echosciences.nouvelle-aquitaine.science/articles/la-mecanique-quantique" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">Si vous croyez comprendre la <em>mécanique quantique</em>, c’est que vous ne la comprenez pas.</a> »</p>
+    <footer><a href="https://fr.wikipedia.org/wiki/Richard_Feynman" target="_blank" rel="noopener">Richard Feynman</a><span>1918 – 1988 · Prix Nobel 1965</span></footer>
+  </blockquote>
+</div>
+<!-- /cr:feynman -->
+<p>Si tu fais cette simulation quantique, tu ne comprendras pas l’origine ; tu découvriras un horizon encore inconnu. Tu seras alors le pavise de l’omniscience, non plus un simple concepteur, mais un artisan de l’avenir.</p>
 
 <h3>Réapprendre à apprendre</h3>
 <p>Coder une simulation quantique ou inventer une nouvelle méthode d’apprentissage, 
@@ -849,8 +857,8 @@ I       - H - CNOT#2</code></pre></figure>
 
 <p>Vous avez désormais franchi le seuil d’une odyssée quantique où la compréhension des phénomènes coexiste avec la création algorithmique. Forts de cette maîtrise, vous détenez la clé pour forger un « génome » d’algorithmes : un organisme numérique où chaque qubit en superposition explore des architectures inédites, où la sélection et la mutation s’opèrent au rythme de l’intrication, et où la convergence du deep learning devient une symphonie vivante.</p><p>À l’intersection de la génétique algorithmique et de la physique quantique, vous installez un mécanisme de réflexion informationnelle : un miroir dynamique capable d’affiner sans cesse ses propres modèles. Plus qu’une simple simulation, c’est un acte de création : un voyage intérieur et infiniment ouvert, où chaque itération fait naître un peu plus de lumière dans les arcanes du possible. Plongez, maintenant, dans cette nouvelle ère : celle où la convergence ne se cherche plus, elle se cultive et se pérennise au cœur même de l’intrication.</p></div><nav class="suite" aria-label="Suite"><a class="precedent" href="../parcours.html"><span>← Le cours</span>Les 12 étapes</a><a class="suivant" href="../simulations/qml/index.html"><span>Pour essayer →</span>Le simulateur QML</a></nav></main></div>
 <footer class="pied-page"><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
-<script src="../assets/coloration.js?v=202611292030"></script>
-<script src="../assets/python.js?v=202611292030"></script>
-<script src="../assets/cours.js?v=202611292030"></script>
+<script src="../assets/coloration.js?v=202612011130"></script>
+<script src="../assets/python.js?v=202612011130"></script>
+<script src="../assets/cours.js?v=202612011130"></script>
 </body>
 </html>

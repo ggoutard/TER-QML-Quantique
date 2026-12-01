@@ -4,21 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Qubo · l&#x27;assistant du cours TER QML</title>
-<meta name="description" content="Qubo, l&#x27;assistant du cours TER QML qui retrouve dans le cours le passage qui répond à ta question.">
+<meta name="description" content="Qubo, l&#x27;assistant du cours TER QML propulsé par un modèle de langage ternaire 0,9B (387 Mo) en WebGPU dans le navigateur.">
 <meta name="theme-color" content="#0B1224">
 <link rel="icon" type="image/png" href="../assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=202611292030">
-<link rel="stylesheet" href="../assets/page.css?v=202611292030">
+<link rel="stylesheet" href="../assets/site.css?v=202612011443">
+<link rel="stylesheet" href="../assets/page.css?v=202612011443">
 <script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,packages:{"[+]":["braket"]}},loader:{load:["[tex]/braket"]},options:{ignoreHtmlClass:"tex2jax_ignore"},chtml:{scale:0.98}};</script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
 <a class="evitement" href="#contenu">Aller au contenu</a>
-<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a></nav></header>
+<header class="barre"><a class="barre__logo" href="../index.html"><img class="barre__img" src="../assets/logo.png" alt="" width="23" height="26">TER QML QUANTIQUE</a><nav class="barre__nav" aria-label="Site"><a href="../parcours.html">Le cours</a><a href="../simulations/index.html">Simulations</a><a href="../documentation/index.html">Documentation</a><a href="../creer/index.html">Créer sa simulation</a><a href="../editeur/index.html">Éditeur</a><a href="../qubo/index.html" aria-current="page">Qubo</a></nav></header>
 <main id="contenu" class="qc-page" data-qubo-chat>
+  <section class="qc-accueil" data-qc-accueil aria-labelledby="qc-titre">
+    <div class="qc-accueil__mascotte qubo-scene" data-qubo></div>
+    <h1 id="qc-titre">Qubo, directement sur ta machine.</h1>
+    <p class="qc-accueil__chapo">Un modèle de langage ternaire (K2-0.9B chirurgical, 387 Mo) qui lit le cours TER-QML et te répond en français, entièrement dans ton navigateur en WebGPU, sans aucun serveur.</p>
+    <div class="qc-accueil__infos">
+      <div><strong>Poids à charger · ~387 Mo</strong><span>Le modèle ternaire (découpé en 5 morceaux de 80 Mo compatibles GitHub Pages) est chargé localement puis conservé par ton navigateur (~450 Mo de VRAM).</span></div>
+      <div><strong>Peut commettre des erreurs</strong><span>Même ancré sur les notebooks, un modèle de langage peut se tromper ou simplifier : vérifie toujours avec les étapes du cours citées.</span></div>
+    </div>
+    <div class="qc-accueil__actions">
+      <button type="button" class="btn btn--violet" data-qc-lancer>Charger Qubo (~387 Mo)</button>
+      <button type="button" class="qc-accueil__lien" data-qc-bm25>Continuer sans modèle (recherche rapide)</button>
+    </div>
+    <p class="qc-accueil__err" data-qc-err hidden></p>
+  </section>
+
+  <section class="qc-charge" data-qc-charge hidden aria-live="polite">
+    <div class="qc-charge__mascotte qubo-scene qubo--reflechit" data-qubo></div>
+    <h2 class="qc-charge__titre" data-qc-etape>Préparation de Qubo…</h2>
+    <p class="qc-charge__detail" data-qc-detail>Initialisation de WebGPU sur ta carte graphique</p>
+    <div class="qc-charge__piste"><span data-qc-barre style="width:4%"></span></div>
+    <div class="qc-charge__pied">
+      <span data-qc-pct>0 %</span>
+      <span data-qc-gpu></span>
+    </div>
+    <button type="button" class="qc-accueil__lien" data-qc-bm25>Passer en recherche rapide sans attendre</button>
+  </section>
 
   <div class="qc" data-qc-app hidden>
     <aside class="qc__scene"><div class="qc__mascotte qubo-scene" data-qubo></div>
@@ -37,6 +63,7 @@
   </div>
 </main>
 <footer class="pied-page" hidden><span>TER QML · cours de machine learning quantique, d'après Schuld, Sweke et Meyer (2020)</span><span><a href="../index.html">Accueil</a> · <a href="https://github.com/ggoutard/TER-QML-Quantique" rel="noopener">Dépôt GitHub</a></span></footer>
-<script src="../assets/qubo.js?v=202611301300"></script>
+<script src="../assets/coloration.js?v=202612011443"></script>
+<script src="../assets/qubo.js?v=202612011443"></script>
 </body>
 </html>
